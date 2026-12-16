@@ -32,7 +32,7 @@ on:
       publish_wix:
         description: "Stage (and sync if configured) Wix CMS payload"
         required: false
-        default: true
+        default: false
         type: boolean
 
 permissions:
