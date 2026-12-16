@@ -1,3 +1,6 @@
 date,home_team,away_team,home_last_ten,away_last_ten,h2h_last_ten,bet_type,win_loss,bet_tier,game_url,result_detail
-2026-12-15,MIN,TOR,2,3,3,tie,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382819,
-2026-12-15,UTAH,NYI,4,3,2,tie,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382821,
+2026-12-15,MIN,TOR,2,3,3,tie,WIN,combo,https://www.covers.com/sport/hockey/nhl/matchup/382819,FINAL | OT/SO | 5.5u (0.5)
+2026-12-15,UTAH,NYI,4,3,2,tie,WIN,combo,https://www.covers.com/sport/hockey/nhl/matchup/382821,FINAL | OT/SO | 6.5u (1.5)
+2026-12-16,COL,NYI,4,4,3,tie,PENDING,combo+single,https://www.covers.com/sport/hockey/nhl/matchup/382824,
+2026-12-16,ANA,VAN,9,5,7,over,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382825,
+2026-12-16,VEG,SJ,8,7,7,over,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382826,
