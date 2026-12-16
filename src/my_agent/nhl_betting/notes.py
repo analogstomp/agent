@@ -97,15 +97,29 @@ def format_daily_report(
 
     summary_lines = [
         f"Total Tie Combo Games: {combo_count}",
-        f"Tie Combo Ticket: {combo_count}x2",
-        f"Single Tie Ticket Games: {single_count}",
+        f"Total Tie Single Games: {single_count}",
         f"Total Over Games: {over_count}",
+        f""
     ]
     text_lines.extend(summary_lines)
     html_parts.append(
         "<h2>Ticket Summary</h2><p>" + "<br/>".join(html.escape(s) for s in summary_lines) + "</p>"
     )
 
+    #RMRK : Added Usage Message
+    html_parts.append(
+            "<h3>How to Use</h3><p>" + "<br/>".join(html.escape(s) for s in [
+                "# Games of last 10 which went to overtime, or over, for:",
+                "H:  Home team, A: Away team, H2H: Head to Head (which can be 4+ seasons)",
+                "Single Ties and Overs to be bet as Straights or Combos",
+                "Combo Ties to be bet in Round Robin fashion, without the Straights",
+                "  ex. 4 Tie Combos = bet 4 leg parlay, + 4x 3 leg parlay and/or 10x 2 leg parlay",
+                "  More legs = less profit, albeit with higher hit rate.",
+                "Divisional, and conference games are marked simply for more information",
+                "Bettor discretion is advised"
+            ]) + "</p>"
+    )
+    
     return "\n".join(text_lines) + "\n", "".join(html_parts)
 
 
