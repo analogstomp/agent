@@ -1,4 +1,4 @@
-# My First AI Agent & Daily NHL Betting Workflow
+Daily NHL Betting Agent Workflow
 
 A Python 3.11+ workspace featuring a starter AI agent built on the `google-genai` Interactions API (`gemini-4-hydrogen`) and an automated, ethically rate-limited NHL betting workflow.
 
