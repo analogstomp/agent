@@ -112,7 +112,7 @@ def format_daily_report(
                 "# Games of last 10 (30 total) which went to overtime, or over, for:",
                 "H:  Home team, A: Away team, H2H: Head to Head (which can be 4+ seasons)",
                 "Single Ties (11/30) and Overs (18/30) to be bet as Straights or Combos",
-                "Combo Ties (8/3) to be bet in Round Robin fashion, with or without the Straights",
+                "Combo Ties (8/30) to be bet in Round Robin fashion, with or without the Straights",
                 "  ex. 4 Tie Combos = bet 4 leg parlay, + 4x 3 leg parlay and/or 10x 2 leg parlay",
                 "  More legs = less profit, albeit with higher hit rate.",
                 "Divisional, and conference games are marked to help with close calls",
