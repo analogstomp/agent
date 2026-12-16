@@ -1,0 +1,245 @@
+"""Human-readable report formatting, Apple Notes, and email publishing."""
+
+from __future__ import annotations
+
+import html
+import os
+import smtplib
+import ssl
+import subprocess
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from email.message import EmailMessage
+
+from my_agent.nhl_betting.constants import APPLE_NOTE_TITLE
+from my_agent.nhl_betting.scraper import MatchupAnalysis
+from my_agent.nhl_betting.storage import BetRow
+
+
+def format_daily_report(
+    date_iso: str,
+    analyses: Sequence[MatchupAnalysis],
+    reviewed_bets: Sequence[BetRow] = (),
+) -> tuple[str, str]:
+    """Build plain-text report and HTML body for Apple Notes."""
+    text_lines: list[str] = [f"NHL DAILY REPORT - {date_iso}", ""]
+    html_parts: list[str] = [
+        f"<h1>{html.escape(APPLE_NOTE_TITLE)}</h1>",
+        f"<p><strong>Date:</strong> {html.escape(date_iso)}</p>",
+    ]
+
+    if reviewed_bets:
+        text_lines.append("PREVIOUS DAY REVIEW:")
+        html_parts.append("<h2>Previous Day Results</h2><ul>")
+        for bet in reviewed_bets:
+            summary = (
+                f"{bet.date} | {bet.away_team} @ {bet.home_team} "
+                f"({bet.bet_type.upper()}): {bet.win_loss}"
+            )
+            if bet.result_detail:
+                summary += f" [{bet.result_detail}]"
+            text_lines.append(f"- {summary}")
+            html_parts.append(f"<li>{html.escape(summary)}</li>")
+        text_lines.append("")
+        html_parts.append("</ul>")
+
+    combo_count = 0
+    single_count = 0
+    over_count = 0
+
+    text_lines.append("TODAY'S MATCHUPS:")
+    html_parts.append("<h2>Today's Matchups</h2>")
+
+    if not analyses:
+        text_lines.append("No NHL matchups scheduled today.")
+        html_parts.append("<p>No NHL matchups scheduled today.</p>")
+
+    for matchup in analyses:
+        if matchup.bet_combo:
+            combo_count += 1
+        if matchup.bet_single:
+            single_count += 1
+        if matchup.bet_over:
+            over_count += 1
+
+        text_lines.append(matchup.matchup_label)
+        card_lines = [f"<strong>{html.escape(matchup.matchup_label)}</strong>"]
+
+        if matchup.division_note:
+            text_lines.append(matchup.division_note)
+            card_lines.append(html.escape(matchup.division_note))
+
+        ties_line = (
+            f"Ties: {matchup.tot_ties} "
+            f"(H:{matchup.home_ties}, A:{matchup.away_ties}, H2H:{matchup.h2h_ties})"
+        )
+        overs_line = (
+            f"Overs: {matchup.tot_overs} "
+            f"(H:{matchup.home_overs}, A:{matchup.away_overs}, H2H:{matchup.h2h_overs})"
+        )
+        text_lines.extend([ties_line, overs_line])
+        card_lines.extend([html.escape(ties_line), html.escape(overs_line)])
+
+        picks: list[str] = []
+        if matchup.bet_combo:
+            picks.append("Bet Combo Tie")
+        if matchup.bet_single:
+            picks.append("Bet Single Tie")
+        if matchup.bet_over:
+            picks.append("Bet Over")
+
+        for pick in picks:
+            text_lines.append(pick)
+            card_lines.append(f"<strong>{html.escape(pick)}</strong>")
+
+        text_lines.append("")
+        html_parts.append("<p>" + "<br/>".join(card_lines) + "</p>")
+
+    summary_lines = [
+        f"Total Tie Combo Games: {combo_count}",
+        f"Tie Combo Ticket: {combo_count}x2",
+        f"Single Tie Ticket Games: {single_count}",
+        f"Total Over Games: {over_count}",
+    ]
+    text_lines.extend(summary_lines)
+    html_parts.append(
+        "<h2>Ticket Summary</h2><p>" + "<br/>".join(html.escape(s) for s in summary_lines) + "</p>"
+    )
+
+    return "\n".join(text_lines) + "\n", "".join(html_parts)
+
+
+def _escape_applescript_string(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def update_apple_note(
+    body_html: str,
+    title: str = APPLE_NOTE_TITLE,
+) -> None:
+    """Create or update the named Apple Note in Notes.app."""
+    safe_title = _escape_applescript_string(title)
+    safe_body = _escape_applescript_string(body_html)
+    applescript = f'''tell application "Notes"
+    try
+        set theNote to first note whose name is "{safe_title}"
+        set body of theNote to "{safe_body}"
+    on error
+        make new note with properties {{body:"{safe_body}"}}
+    end try
+end tell
+'''
+    subprocess.run(["osascript", "-"], input=applescript, text=True, check=True)
+
+
+def _parse_bool_env(value: str | None, *, default: bool = False) -> bool:
+    if value is None or not value.strip():
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+@dataclass(frozen=True, slots=True)
+class EmailConfig:
+    """SMTP configuration for publishing the daily NHL report by email."""
+
+    smtp_host: str
+    smtp_port: int
+    smtp_username: str
+    smtp_password: str
+    email_from: str
+    email_to: tuple[str, ...]
+    use_ssl: bool = False
+    subject_prefix: str = "NHL Daily Report"
+
+    @classmethod
+    def from_env(cls, env: Mapping[str, str] | None = None) -> EmailConfig:
+        """Load and validate SMTP email configuration from environment variables."""
+        source = os.environ if env is None else env
+        smtp_host = source.get("SMTP_HOST", "").strip()
+        raw_port = source.get("SMTP_PORT", "587").strip() or "587"
+        try:
+            smtp_port = int(raw_port)
+        except ValueError as exc:
+            raise ValueError(f"Invalid SMTP_PORT value: {raw_port!r}") from exc
+
+        smtp_username = source.get("SMTP_USERNAME", "").strip()
+        smtp_password = source.get("SMTP_PASSWORD", "").strip()
+        email_from = source.get("EMAIL_FROM", "").strip() or smtp_username
+        recipients = tuple(
+            addr.strip() for addr in source.get("EMAIL_TO", "").split(",") if addr.strip()
+        )
+        use_ssl = _parse_bool_env(source.get("SMTP_USE_SSL"), default=(smtp_port == 465))
+        subject_prefix = source.get("EMAIL_SUBJECT_PREFIX", "").strip() or "NHL Daily Report"
+
+        missing: list[str] = []
+        if not smtp_host:
+            missing.append("SMTP_HOST")
+        if not email_from:
+            missing.append("EMAIL_FROM (or SMTP_USERNAME)")
+        if not recipients:
+            missing.append("EMAIL_TO")
+        if missing:
+            raise ValueError(f"Missing required email configuration: {', '.join(missing)}")
+
+        return cls(
+            smtp_host=smtp_host,
+            smtp_port=smtp_port,
+            smtp_username=smtp_username,
+            smtp_password=smtp_password,
+            email_from=email_from,
+            email_to=recipients,
+            use_ssl=use_ssl,
+            subject_prefix=subject_prefix,
+        )
+
+
+def build_daily_email_message(
+    date_iso: str,
+    report_text: str,
+    note_html: str,
+    config: EmailConfig,
+) -> EmailMessage:
+    """Create a multipart plain-text + HTML EmailMessage for the daily report."""
+    message = EmailMessage()
+    message["Subject"] = f"{config.subject_prefix} - {date_iso}"
+    message["From"] = config.email_from
+    message["To"] = ", ".join(config.email_to)
+    message.set_content(report_text)
+    message.add_alternative(
+        f"<!DOCTYPE html><html><body>{note_html}</body></html>",
+        subtype="html",
+    )
+    return message
+
+
+def send_daily_email(
+    date_iso: str,
+    report_text: str,
+    note_html: str,
+    config: EmailConfig | None = None,
+) -> EmailMessage:
+    """Publish the daily NHL report via SMTP."""
+    resolved = config or EmailConfig.from_env()
+    message = build_daily_email_message(date_iso, report_text, note_html, resolved)
+    ssl_context = ssl.create_default_context()
+
+    if resolved.use_ssl:
+        with smtplib.SMTP_SSL(
+            resolved.smtp_host,
+            resolved.smtp_port,
+            timeout=30,
+            context=ssl_context,
+        ) as server:
+            if resolved.smtp_username and resolved.smtp_password:
+                server.login(resolved.smtp_username, resolved.smtp_password)
+            server.send_message(message)
+    else:
+        with smtplib.SMTP(resolved.smtp_host, resolved.smtp_port, timeout=30) as server:
+            server.ehlo()
+            server.starttls(context=ssl_context)
+            server.ehlo()
+            if resolved.smtp_username and resolved.smtp_password:
+                server.login(resolved.smtp_username, resolved.smtp_password)
+            server.send_message(message)
+
+    return message

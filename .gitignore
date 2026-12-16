@@ -1,0 +1,26 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.local
+
+# Python cache and build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Test and linter caches
+.pytest_cache/
+.ruff_cache/
+
+# OS files
+.DS_Store
+
+# Scraped HTML snapshots
+data/cache/

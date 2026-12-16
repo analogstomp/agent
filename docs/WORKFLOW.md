@@ -1,0 +1,163 @@
+# NHL Betting Workflow: Architecture, Philosophy & Usage
+
+This document explains the folder structure, design philosophy behind every stage, and operational instructions for the daily NHL betting workflow.
+
+---
+
+## 1. Folder Structure
+
+```text
+/Users/ryankostynuik/agent/
+├── .github/workflows/
+│   └── daily-nhl-betting.yml            # Daily 8:00 AM America/New_York GitHub Actions job
+├── .vscode/
+│   ├── extensions.json                  # Recommended Python & Ruff extensions
+│   ├── launch.json                      # VS Code debugger profiles
+│   └── settings.json                    # Points IDE to .venv & enables ruff/pytest
+├── data/
+│   ├── bets.csv                         # Running worksheet (all bets + Win/Loss outcomes)
+│   ├── cache/
+│   │   └── YYYY-MM-DD/                  # Cached pregame & postgame HTML (prevents re-scraping)
+│   ├── reports/
+│   │   └── NHL_REPORT_YYYY_MM_DD.txt    # Daily plain-text report archive
+│   ├── state/
+│   │   └── run_history.json             # Daily execution lock (blocks >1 scrape per day)
+│   └── wix/
+│       └── wix_payload_YYYY_MM_DD.json  # Staged Wix CMS JSON payload for future site sync
+├── docs/
+│   └── WORKFLOW.md                      # This architecture & usage guide
+├── scripts/
+│   ├── review_previous_bets.py          # Script 2 wrapper: grades prior-day pending bets
+│   └── run_daily_scrape.py              # Script 1 wrapper: scrapes today, logs CSV, publishes
+├── src/my_agent/
+│   ├── __init__.py
+│   ├── agent.py                         # Interactive Gemini StarterAgent
+│   ├── cli.py                           # StarterAgent CLI
+│   ├── tools.py                         # StarterAgent tools
+│   └── nhl_betting/
+│       ├── __init__.py
+│       ├── constants.py                 # Teams, thresholds, Covers URLs, headers, timezone
+│       ├── daily.py                     # Script 1 orchestration & single-run guard
+│       ├── notes.py                     # Report formatter, Apple Notes, & SMTP email publisher
+│       ├── review.py                    # Script 2 CLI orchestration
+│       ├── reviewer.py                  # Completed-game HTML parser & W/L evaluator
+│       ├── scraper.py                   # Matchup scraper & per-section tie/over counter
+│       ├── storage.py                   # Atomic CSV I/O, deduplication, run_history lock
+│       └── wix_cms.py                   # Wix CMS payload builder, REST v2 client & command hook
+├── tests/
+│   ├── test_agent.py
+│   └── test_nhl_betting.py              # Offline unit tests using HTML fixtures
+├── .env.example
+├── .gitignore
+├── pyproject.toml                       # Dependencies & console scripts (nhl-daily, nhl-review, nhl-wix-sync)
+└── README.md
+```
+
+---
+
+## 2. Philosophy of Each Workflow Step
+
+### Step 1 — Review Previous Day Bets First (`review_previous_bets.py` / `nhl-review`)
+- **Why run before today's scrape?** Closing yesterday's open bets before generating today's card keeps the worksheet accurate every morning and lets today's Apple Note include a **Previous Day Results** summary at the top.
+- **Direct game-page lookup (no blind re-crawling):** Each row in `data/bets.csv` stores the `game_url` captured during the morning scrape. The reviewer only visits URLs for rows where `win_loss == "PENDING"` and `date < today`.
+- **URL deduplication & caching:** If a game triggered both a `tie` bet and an `over` bet, its URL is fetched **once** per review run. Once a game is `FINAL`, its postgame HTML is cached in `data/cache/YYYY-MM-DD/<id>_postgame.html` so subsequent runs never re-fetch it.
+- **Outcome rules (directly from Covers HTML, no manual score math for O/U):**
+  - `tie`: Marks `WIN` if the game went to `OT` or `SO` (checked across `.matchup-DateTime .matchup-time`, `Livescore Details` period columns, and `Scoring Summary`), otherwise `LOSS`.
+  - `over`: Reads Covers' `O/U (Margin)` summary table directly. A row showing `<line>o (<margin>)` means the Over hit (`WIN`); `<line>u (<margin>)` means Under (`LOSS`); `Push` or no margin on either side means `PUSH`.
+  - Non-final/postponed games remain `PENDING`.
+
+### Step 2 — Ethical Single-Run Guard (`storage.py` & `daily.py`)
+- **One scrape per day:** `data/state/run_history.json` records `"daily_scrape_status": "completed"` keyed by `YYYY-MM-DD` (in `America/New_York`). If `nhl-daily` is invoked again on the same date, it exits cleanly without making any HTTP requests.
+- **Rate limiting & HTML caching:** `scraper.py` reuses a single `requests.Session()`, waits `2.0` seconds between individual matchup page requests, sends realistic HTTP headers, and stores snapshots under `data/cache/YYYY-MM-DD/` rather than dumping `.html` files into the project root.
+- **Offline recovery (`--from-cache`):** If you ever adjust formatting or want to re-generate a report for a date that was already scraped, passing `--from-cache` reads solely from `data/cache/YYYY-MM-DD/` and raises an error rather than touching the network.
+
+### Step 3 — Matchup Analysis & Bet Qualification (`scraper.py`)
+- **30-game sample split per matchup:** Each matchup page aggregates 10 Head-to-Head games (`Hockey-h2h-section`), 10 Home games (`home-team-section`), and 10 Away games (`away-team-section`).
+- **Accurate home/away parsing:** Covers renders `h2.founder-heading` as `AWAY vs HOME Records` (including 2- and 4-letter codes like `TB` and `UTAH`). `parse_matchup_html` uses regex (`^([A-Z]+)\s+vs\s+([A-Z]+)\b`) rather than fixed string slicing so home/away teams are never swapped or truncated.
+- **Bet thresholds:**
+  - `tie` (`combo`): `tot_ties >= 8`
+  - `tie` (`combo+single`): `tot_ties >= 11`
+  - `over` (`over`): `tot_overs >= 18`
+- **Type-dependent "last ten" columns:** Each qualifying bet creates its own row in `data/bets.csv`. When `bet_type == "tie"`, `home_last_ten`, `away_last_ten`, and `h2h_last_ten` record tie counts; when `bet_type == "over"`, those columns record over counts.
+
+### Step 4 — Running Worksheet (`data/bets.csv`)
+- **Schema:**
+  - `date` (`YYYY-MM-DD`)
+  - `home_team`, `away_team`
+  - `home_last_ten`, `away_last_ten`, `h2h_last_ten`
+  - `bet_type` (`tie` or `over`)
+  - `win_loss` (`PENDING` initially; updated to `WIN`, `LOSS`, or `PUSH` by Script 2)
+  - `bet_tier` (`combo`, `combo+single`, `over`)
+  - `game_url` (used by Script 2 to review completed results)
+  - `result_detail` (human-readable outcome note, e.g., `FINAL OT | 5.5o (1.5)`)
+- **Safety:** Writes go to a temporary file in `data/` and atomically replace `data/bets.csv` via `os.replace`, preventing partial/corrupted files. Rows are deduplicated by `(date, home_team, away_team, bet_type)`.
+
+### Step 5 — Report Archive, Email Publishing & Apple Notes (`notes.py`)
+- **Daily report & cleanup:** Saves plain-text output to `data/reports/NHL_REPORT_YYYY_MM_DD.txt` and automatically deletes any prior `NHL_REPORT_*.txt` files once the new report is written.
+- **Email publishing (`--send-email` / `NHL_EMAIL_ENABLED=true`):** Sends a multipart (`text/plain` + `text/html`) email via SMTP (`STARTTLS` on port `587` by default, or `SMTP_SSL` when `SMTP_PORT=465` / `SMTP_USE_SSL=true`) using `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_FROM`, and `EMAIL_TO`.
+- **Apple Notes (`*NHL DAILY REPORT*`, macOS only):** Maintained in clean HTML when running locally without `--skip-note`. Cloud/Linux runs pass `--skip-note`.
+
+### Step 6 — Cloud Execution via GitHub Actions (`.github/workflows/daily-nhl-betting.yml`)
+- **Schedule (8:00 AM `America/New_York`):** Runs on UTC cron `0 12,13 * * *` with a DST guard (`TZ=America/New_York date +%H`) so the job executes at 8:00 AM during both EDT (`12:00 UTC`) and EST (`13:00 UTC`), while `data/state/run_history.json` prevents a duplicate run on the second slot.
+- **State persistence:** Commits and pushes updated `data/bets.csv`, `data/state/run_history.json`, `data/reports/`, and `data/wix/` back to the repository after each run.
+- **Required GitHub Repository Secrets:**
+  - `SMTP_HOST`, `SMTP_PORT` (optional, default `587`), `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_TO`, and optionally `EMAIL_FROM` / `SMTP_USE_SSL`.
+
+### Step 7 — Wix CMS Provisioning for Future Website (`wix_cms.py` / `nhl-wix-sync`)
+- Passing `--publish-wix` (or setting `NHL_WIX_ENABLED=true`) writes a structured JSON payload to `data/wix/wix_payload_YYYY_MM_DD.json` containing both the `reportItem` (for `WIX_REPORTS_COLLECTION`, default `NhlDailyReports`) and `betItems` (for `WIX_BETS_COLLECTION`, default `NhlBets`) with deterministic `_id` keys for idempotent upserts.
+- **Two ways to connect your future Wix website:**
+  1. **Wix Data REST API v2:** Set GitHub Secrets `WIX_API_KEY` and `WIX_SITE_ID` (and optional variables `WIX_REPORTS_COLLECTION` / `WIX_BETS_COLLECTION`) to automatically upsert items via `https://www.wixapis.com/wix-data/v2`.
+  2. **Custom Wix CMS Command Hook:** Set `WIX_CMS_COMMAND` (e.g., a Wix CLI / Node script) to invoke any external command; it receives the payload file path as its argument, `WIX_PAYLOAD_PATH` / `WIX_REPORT_DATE` / collection names in env vars, and the full JSON payload on `stdin`.
+- When neither `WIX_CMS_COMMAND` nor `WIX_API_KEY`+`WIX_SITE_ID` is set yet, `--publish-wix` safely stages `data/wix/wix_payload_YYYY_MM_DD.json` without failing. You can also run sync standalone anytime via `.venv/bin/nhl-wix-sync`.
+
+---
+
+## 3. Usage Instructions
+
+### Daily Manual Execution
+Activate the virtual environment and run the two steps in order:
+
+```bash
+source .venv/bin/activate
+
+# 1. Grade yesterday's (or older) pending bets
+.venv/bin/python scripts/review_previous_bets.py
+
+# 2. Run today's scrape, update data/bets.csv, and update Apple Notes
+.venv/bin/python scripts/run_daily_scrape.py
+```
+
+Or use the installed console entry points:
+
+```bash
+.venv/bin/nhl-review
+.venv/bin/nhl-daily
+```
+
+### Helpful Flags
+- **Re-generate today's report/note from cached HTML only (zero network traffic):**
+  ```bash
+  .venv/bin/nhl-daily --from-cache
+  ```
+- **Dry-run without modifying Apple Notes:**
+  ```bash
+  .venv/bin/nhl-daily --skip-note
+  ```
+- **Cloud / email / Wix CMS mode:**
+  ```bash
+  .venv/bin/nhl-daily --skip-note --send-email --publish-wix
+  .venv/bin/nhl-wix-sync --date 2026-12-14
+  ```
+- **Inspect or override target date:**
+  ```bash
+  .venv/bin/nhl-review --before-date 2026-12-15
+  .venv/bin/nhl-daily --date 2026-12-14
+  ```
+
+### Running Tests & Linting
+All tests run offline against HTML fixtures and never hit `covers.com`:
+
+```bash
+.venv/bin/ruff check .
+.venv/bin/pytest -v
+```

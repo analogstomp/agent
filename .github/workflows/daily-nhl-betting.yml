@@ -1,0 +1,139 @@
+name: Daily NHL Betting Workflow
+
+# Runs daily at 8:00 AM America/New_York (12:00 UTC during EDT, 13:00 UTC during EST).
+# Required GitHub Repository Secrets for email publishing:
+#   - SMTP_HOST (e.g. smtp.gmail.com)
+#   - SMTP_PORT (e.g. 587 or 465)
+#   - SMTP_USERNAME
+#   - SMTP_PASSWORD
+#   - EMAIL_FROM (optional; defaults to SMTP_USERNAME)
+#   - EMAIL_TO (comma-separated recipient addresses)
+# Optional GitHub Repository Variables / Secrets for future Wix CMS sync:
+#   - WIX_API_KEY
+#   - WIX_SITE_ID
+#   - WIX_REPORTS_COLLECTION (defaults to NhlDailyReports)
+#   - WIX_BETS_COLLECTION (defaults to NhlBets)
+#   - WIX_CMS_COMMAND (optional custom Wix CLI / sync script command)
+
+on:
+  schedule:
+    - cron: "0 12,13 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Optional target date (YYYY-MM-DD in America/New_York)"
+        required: false
+        type: string
+      send_email:
+        description: "Publish daily report via SMTP email"
+        required: false
+        default: true
+        type: boolean
+      publish_wix:
+        description: "Stage (and sync if configured) Wix CMS payload"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-nhl-betting
+  cancel-in-progress: false
+
+jobs:
+  run-nhl-workflow:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check America/New_York schedule window
+        id: schedule_guard
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          NY_HOUR=$(TZ=America/New_York date +%H)
+          if [ "$((10#$NY_HOUR))" -lt 8 ]; then
+            echo "Current America/New_York hour is $NY_HOUR (< 08); skipping early UTC cron slot."
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Current America/New_York hour is $NY_HOUR; proceeding with daily run."
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.schedule_guard.outputs.should_run == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        if: steps.schedule_guard.outputs.should_run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: pyproject.toml
+
+      # Uncomment when linking a Node-based Wix CLI / CMS sync script in the future:
+      # - name: Set up Node.js for Wix CLI
+      #   if: steps.schedule_guard.outputs.should_run == 'true'
+      #   uses: actions/setup-node@v4
+      #   with:
+      #     node-version: "20"
+
+      - name: Install package dependencies
+        if: steps.schedule_guard.outputs.should_run == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install .
+
+      - name: Review previous day's pending bets
+        if: steps.schedule_guard.outputs.should_run == 'true'
+        run: nhl-review
+
+      - name: Scrape today's matchups and publish note
+        if: steps.schedule_guard.outputs.should_run == 'true'
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
+          SMTP_USE_SSL: ${{ secrets.SMTP_USE_SSL }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          EMAIL_SUBJECT_PREFIX: ${{ vars.EMAIL_SUBJECT_PREFIX }}
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          WIX_SITE_ID: ${{ secrets.WIX_SITE_ID }}
+          WIX_REPORTS_COLLECTION: ${{ vars.WIX_REPORTS_COLLECTION }}
+          WIX_BETS_COLLECTION: ${{ vars.WIX_BETS_COLLECTION }}
+          WIX_CMS_COMMAND: ${{ vars.WIX_CMS_COMMAND }}
+        run: |
+          ARGS=(--skip-note)
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ inputs.send_email }}" = "true" ]; then
+            ARGS+=(--send-email)
+          fi
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ inputs.publish_wix }}" = "true" ]; then
+            ARGS+=(--publish-wix)
+          fi
+          if [ -n "${{ inputs.date }}" ]; then
+            ARGS+=(--date "${{ inputs.date }}")
+          fi
+          nhl-daily "${ARGS[@]}"
+
+      - name: Commit and push updated worksheet and report
+        if: steps.schedule_guard.outputs.should_run == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/bets.csv data/state/run_history.json data/reports data/wix
+          if ! git diff --cached --quiet; then
+            NY_DATE=$(TZ=America/New_York date +%F)
+            git commit -m "chore: daily NHL betting update (${NY_DATE})"
+            git pull --rebase
+            git push
+          else
+            echo "No data changes to commit."
+          fi

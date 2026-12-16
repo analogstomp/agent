@@ -1,0 +1,489 @@
+"""Unit tests for the NHL betting workflow using offline HTML fixtures."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from my_agent.nhl_betting.daily import run_daily_workflow
+from my_agent.nhl_betting.notes import EmailConfig, format_daily_report, send_daily_email
+from my_agent.nhl_betting.review import run_review_workflow
+from my_agent.nhl_betting.reviewer import parse_completed_game_html, review_pending_bets
+from my_agent.nhl_betting.scraper import extract_matchup_urls, parse_matchup_html
+from my_agent.nhl_betting.storage import (
+    BetRow,
+    append_unique_bets,
+    load_bet_rows,
+    load_run_history,
+)
+from my_agent.nhl_betting.wix_cms import (
+    WixCMSConfig,
+    build_wix_sync_payload,
+    sync_wix_payload,
+)
+
+SCOREBOARD_HTML = """
+<html><body>
+  <a class="matchup-btn-link"
+     data-linkcont="nhl-scoreboard-page-pregame-matchup-click"
+     href="/sport/hockey/nhl/matchup/382806">Matchup</a>
+</body></html>
+"""
+
+
+def _build_section(
+    section_class: str, linkcont: str, ou_col_index: int, rows: list[tuple[str, str]]
+) -> str:
+    headers = ["<th>Col</th>"] * (ou_col_index + 1)
+    headers[ou_col_index] = "<th>O/U</th>"
+    tr_html = ["<tr>" + "".join(headers) + "</tr>"]
+    for score, ou in rows:
+        cells = ["<td>x</td>"] * (ou_col_index + 1)
+        cells[0] = f'<td><a data-linkcont="{linkcont}" href="#">{score}</a></td>'
+        cells[ou_col_index] = f"<td>{ou}</td>"
+        tr_html.append("<tr>" + "".join(cells) + "</tr>")
+    return f'<section class="{section_class}"><table>' + "".join(tr_html) + "</table></section>"
+
+
+MATCHUP_HTML = (
+    '<html><body><h2 class="founder-heading">TB vs STL Records</h2>'
+    + _build_section(
+        "Hockey-h2h-section",
+        "nhl-matchup-page-stats-tab-records-boxscores",
+        4,
+        [("3 - 2 (SO)", "u5.5"), ("4 - 3 (OT)", "o6.5"), ("10 - 1", "o5.5")]
+        + [("2 - 1", "o5.5")] * 7,
+    )
+    + _build_section(
+        "home-team-section",
+        "nhl-matchup-page-stats-tab-records-team-boxscores",
+        4,
+        [("3 - 2 (OT)", "o5.5")] * 3 + [("4 - 1", "o5.5")] * 7,
+    )
+    + _build_section(
+        "away-team-section",
+        "nhl-matchup-page-stats-tab-records-team-boxscores",
+        4,
+        [("1 - 2 (SO)", "o6.5")] * 3 + [("5 - 2", "u6.5")] * 7,
+    )
+    + "</body></html>"
+)
+
+COMPLETED_OT_OVER_HTML = """
+<html><body>
+  <div class="matchup-DateTime"><span class="matchup-time">FINAL OT</span></div>
+  <table>
+    <tr><th>Team</th><th>1</th><th>2</th><th>3</th><th>OT</th><th>Total</th></tr>
+    <tr><td>TB</td><td>1</td><td>1</td><td>1</td><td>1</td><td>4</td></tr>
+    <tr><td>STL</td><td>1</td><td>2</td><td>0</td><td>0</td><td>3</td></tr>
+  </table>
+  <table>
+    <tr><th>Team</th><th>ML</th><th>O/U  (Margin)</th><th>ATS</th></tr>
+    <tr><td>TB</td><td>-130</td><td>5.5o (1.5)</td><td>-1.5</td></tr>
+    <tr><td>STL</td><td>+110</td><td>5.5u</td><td>+1.5</td></tr>
+  </table>
+</body></html>
+"""
+
+COMPLETED_REG_UNDER_HTML = """
+<html><body>
+  <div class="matchup-DateTime"><span class="matchup-time">FINAL</span></div>
+  <table>
+    <tr><th>Team</th><th>1</th><th>2</th><th>3</th><th>Total</th></tr>
+    <tr><td>BOS</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+    <tr><td>CAR</td><td>1</td><td>2</td><td>1</td><td>4</td></tr>
+  </table>
+  <table>
+    <tr><th>Team</th><th>ML</th><th>O/U  (Margin)</th><th>ATS</th></tr>
+    <tr><td>BOS</td><td>+340</td><td>6.5o</td><td>+2.5</td></tr>
+    <tr><td>CAR</td><td>-440</td><td>6.5u (1.5)</td><td>-2.5 (0.5)</td></tr>
+  </table>
+</body></html>
+"""
+
+COMPLETED_PUSH_HTML = """
+<html><body>
+  <div class="matchup-DateTime"><span class="matchup-time">FINAL</span></div>
+  <table>
+    <tr><th>Team</th><th>1</th><th>2</th><th>3</th><th>Total</th></tr>
+  </table>
+  <table>
+    <tr><th>Team</th><th>ML</th><th>O/U  (Margin)</th></tr>
+    <tr><td>ANA</td><td>+121</td><td>7o</td></tr>
+    <tr><td>TOR</td><td>-141</td><td>7u</td></tr>
+  </table>
+</body></html>
+"""
+
+
+def test_extract_and_parse_matchup_tracks_per_section_counts() -> None:
+    urls = extract_matchup_urls(SCOREBOARD_HTML)
+    assert urls == ["https://www.covers.com/sport/hockey/nhl/matchup/382806"]
+
+    analysis = parse_matchup_html(MATCHUP_HTML, urls[0], "2026-12-14")
+    assert analysis is not None
+    assert analysis.away_team == "TB"
+    assert analysis.home_team == "STL"
+    assert (analysis.home_ties, analysis.away_ties, analysis.h2h_ties) == (3, 3, 2)
+    assert analysis.tot_ties == 8
+    assert (analysis.home_overs, analysis.away_overs, analysis.h2h_overs) == (10, 3, 9)
+    assert analysis.tot_overs == 22
+
+    rows = analysis.to_bet_rows()
+    assert len(rows) == 2
+    tie_row, over_row = rows
+
+    assert tie_row.bet_type == "tie"
+    assert (tie_row.home_last_ten, tie_row.away_last_ten, tie_row.h2h_last_ten) == (3, 3, 2)
+    assert tie_row.win_loss == "PENDING"
+    assert tie_row.bet_tier == "combo"
+
+    assert over_row.bet_type == "over"
+    assert (over_row.home_last_ten, over_row.away_last_ten, over_row.h2h_last_ten) == (10, 3, 9)
+    assert over_row.win_loss == "PENDING"
+
+
+def test_parse_completed_game_outcomes() -> None:
+    ot_over = parse_completed_game_html(COMPLETED_OT_OVER_HTML)
+    assert ot_over.is_final is True
+    assert ot_over.went_to_ot_or_so is True
+    assert ot_over.ou_outcome == "OVER"
+
+    reg_under = parse_completed_game_html(COMPLETED_REG_UNDER_HTML)
+    assert reg_under.is_final is True
+    assert reg_under.went_to_ot_or_so is False
+    assert reg_under.ou_outcome == "UNDER"
+
+    push = parse_completed_game_html(COMPLETED_PUSH_HTML)
+    assert push.is_final is True
+    assert push.ou_outcome == "PUSH"
+
+
+def test_review_pending_bets_deduplicates_game_fetches(tmp_path: Path) -> None:
+    rows = [
+        BetRow(
+            date="2026-12-13",
+            home_team="STL",
+            away_team="TB",
+            home_last_ten=3,
+            away_last_ten=3,
+            h2h_last_ten=2,
+            bet_type="tie",
+            game_url="https://www.covers.com/sport/hockey/nhl/matchup/382806",
+        ),
+        BetRow(
+            date="2026-12-13",
+            home_team="STL",
+            away_team="TB",
+            home_last_ten=10,
+            away_last_ten=3,
+            h2h_last_ten=9,
+            bet_type="over",
+            game_url="https://www.covers.com/sport/hockey/nhl/matchup/382806",
+        ),
+    ]
+    fetched_urls: list[str] = []
+
+    def fake_fetch(url: str) -> str:
+        fetched_urls.append(url)
+        return COMPLETED_OT_OVER_HTML
+
+    updated_all, changed = review_pending_bets(
+        rows, "2026-12-14", tmp_path / "cache", delay_seconds=0, fetcher=fake_fetch
+    )
+
+    assert len(fetched_urls) == 1
+    assert len(changed) == 2
+    assert updated_all[0].win_loss == "WIN"
+    assert updated_all[1].win_loss == "WIN"
+
+
+def test_daily_workflow_blocks_duplicate_run_and_writes_worksheet(
+    tmp_path: Path, monkeypatch
+) -> None:
+    data_dir = tmp_path / "data"
+    fetch_count = 0
+
+    def fake_scrape(date_iso, cache_dir, *, use_cache=True, delay_seconds=2.0, fetcher=None):
+        nonlocal fetch_count
+        fetch_count += 1
+        analysis = parse_matchup_html(
+            MATCHUP_HTML, "https://www.covers.com/sport/hockey/nhl/matchup/382806", date_iso
+        )
+        assert analysis is not None
+        return [analysis]
+
+    monkeypatch.setattr("my_agent.nhl_betting.daily.scrape_daily_matchups", fake_scrape)
+
+    assert run_daily_workflow(date_iso="2026-12-14", data_dir=data_dir, skip_note=True) == 0
+    assert run_daily_workflow(date_iso="2026-12-14", data_dir=data_dir, skip_note=True) == 0
+    assert fetch_count == 1
+
+    saved_rows = load_bet_rows(data_dir / "bets.csv")
+    assert len(saved_rows) == 2
+    assert (data_dir / "reports" / "NHL_REPORT_2026_12_14.txt").exists()
+
+
+def test_daily_workflow_deletes_previous_report_on_new_generation(
+    tmp_path: Path, monkeypatch
+) -> None:
+    data_dir = tmp_path / "data"
+    unrelated_file = data_dir / "reports" / "notes.txt"
+    unrelated_file.parent.mkdir(parents=True, exist_ok=True)
+    unrelated_file.write_text("keep me", encoding="utf-8")
+
+    def fake_scrape(date_iso, cache_dir, *, use_cache=True, delay_seconds=2.0, fetcher=None):
+        analysis = parse_matchup_html(
+            MATCHUP_HTML, "https://www.covers.com/sport/hockey/nhl/matchup/382806", date_iso
+        )
+        assert analysis is not None
+        return [analysis]
+
+    monkeypatch.setattr("my_agent.nhl_betting.daily.scrape_daily_matchups", fake_scrape)
+
+    assert run_daily_workflow(date_iso="2026-12-14", data_dir=data_dir, skip_note=True) == 0
+    first_report = data_dir / "reports" / "NHL_REPORT_2026_12_14.txt"
+    assert first_report.exists()
+
+    assert run_daily_workflow(date_iso="2026-12-15", data_dir=data_dir, skip_note=True) == 0
+    second_report = data_dir / "reports" / "NHL_REPORT_2026_12_15.txt"
+    assert second_report.exists()
+    assert not first_report.exists()
+    assert unrelated_file.exists()
+
+    # Re-running the same date from cache must keep that date's report intact.
+    assert (
+        run_daily_workflow(
+            date_iso="2026-12-15", data_dir=data_dir, from_cache=True, skip_note=True
+        )
+        == 0
+    )
+    assert second_report.exists()
+
+
+def test_review_workflow_updates_csv_and_report_formats(tmp_path: Path, monkeypatch) -> None:
+    data_dir = tmp_path / "data"
+    csv_path = data_dir / "bets.csv"
+    append_unique_bets(
+        csv_path,
+        [
+            BetRow(
+                date="2026-12-13",
+                home_team="CAR",
+                away_team="BOS",
+                home_last_ten=4,
+                away_last_ten=3,
+                h2h_last_ten=2,
+                bet_type="tie",
+                game_url="https://www.covers.com/sport/hockey/nhl/matchup/382803",
+            )
+        ],
+    )
+
+    monkeypatch.setattr(
+        "my_agent.nhl_betting.reviewer.requests.Session.get",
+        lambda self, url, **kwargs: type(
+            "Resp", (), {"text": COMPLETED_REG_UNDER_HTML, "raise_for_status": lambda s: None}
+        )(),
+    )
+
+    assert run_review_workflow(before_date_iso="2026-12-14", data_dir=data_dir) == 0
+    reviewed = load_bet_rows(csv_path)
+    assert reviewed[0].win_loss == "LOSS"
+
+    analysis = parse_matchup_html(
+        MATCHUP_HTML, "https://www.covers.com/sport/hockey/nhl/matchup/382806", "2026-12-14"
+    )
+    assert analysis is not None
+    report_txt, note_html = format_daily_report("2026-12-14", [analysis], reviewed)
+    assert "PREVIOUS DAY REVIEW:" in report_txt
+    assert "BOS @ CAR (TIE): LOSS" in report_txt
+    assert "<h1>*NHL DAILY REPORT*</h1>" in note_html
+
+
+def test_email_config_validation_and_smtp_send(monkeypatch) -> None:
+    with pytest.raises(ValueError, match="SMTP_HOST"):
+        EmailConfig.from_env({})
+
+    cfg = EmailConfig.from_env(
+        {
+            "SMTP_HOST": "smtp.example.com",
+            "SMTP_PORT": "587",
+            "SMTP_USERNAME": "bot@example.com",
+            "SMTP_PASSWORD": "secret",
+            "EMAIL_TO": "a@example.com, b@example.com",
+        }
+    )
+    assert cfg.email_from == "bot@example.com"
+    assert cfg.email_to == ("a@example.com", "b@example.com")
+    assert cfg.use_ssl is False
+
+    events: list[tuple[str, object]] = []
+
+    class FakeSMTP:
+        def __init__(self, host: str, port: int, timeout: int = 30) -> None:
+            events.append(("init", (host, port, timeout)))
+
+        def __enter__(self) -> FakeSMTP:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def ehlo(self) -> None:
+            events.append(("ehlo", None))
+
+        def starttls(self, context: object = None) -> None:
+            events.append(("starttls", context is not None))
+
+        def login(self, username: str, password: str) -> None:
+            events.append(("login", (username, password)))
+
+        def send_message(self, msg) -> None:
+            events.append(("send_message", msg))
+
+    monkeypatch.setattr("my_agent.nhl_betting.notes.smtplib.SMTP", FakeSMTP)
+    sent = send_daily_email("2026-12-14", "Plain report", "<h1>HTML</h1>", config=cfg)
+
+    assert sent["Subject"] == "NHL Daily Report - 2026-12-14"
+    assert sent["To"] == "a@example.com, b@example.com"
+    assert ("starttls", True) in events
+    assert ("login", ("bot@example.com", "secret")) in events
+    assert sent.get_body(preferencelist=("plain",)).get_content().strip() == "Plain report"
+    assert "<h1>HTML</h1>" in sent.get_body(preferencelist=("html",)).get_content()
+
+
+def test_daily_workflow_publishes_email_and_stages_wix_payload(tmp_path: Path, monkeypatch) -> None:
+    data_dir = tmp_path / "data"
+    sent_messages = []
+
+    def fake_scrape(date_iso, cache_dir, *, use_cache=True, delay_seconds=2.0, fetcher=None):
+        analysis = parse_matchup_html(
+            MATCHUP_HTML, "https://www.covers.com/sport/hockey/nhl/matchup/382806", date_iso
+        )
+        assert analysis is not None
+        return [analysis]
+
+    class FakeSMTP:
+        def __init__(self, host: str, port: int, timeout: int = 30) -> None:
+            pass
+
+        def __enter__(self) -> FakeSMTP:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def ehlo(self) -> None:
+            pass
+
+        def starttls(self, context: object = None) -> None:
+            pass
+
+        def login(self, username: str, password: str) -> None:
+            pass
+
+        def send_message(self, msg) -> None:
+            sent_messages.append(msg)
+
+    monkeypatch.setattr("my_agent.nhl_betting.daily.scrape_daily_matchups", fake_scrape)
+    monkeypatch.setattr("my_agent.nhl_betting.notes.smtplib.SMTP", FakeSMTP)
+    for var in ("WIX_API_KEY", "WIX_SITE_ID", "WIX_CMS_COMMAND"):
+        monkeypatch.delenv(var, raising=False)
+
+    email_cfg = EmailConfig.from_env(
+        {
+            "SMTP_HOST": "smtp.example.com",
+            "SMTP_USERNAME": "bot@example.com",
+            "SMTP_PASSWORD": "secret",
+            "EMAIL_TO": "reader@example.com",
+        }
+    )
+    assert (
+        run_daily_workflow(
+            date_iso="2026-12-14",
+            data_dir=data_dir,
+            skip_note=True,
+            send_email=True,
+            email_config=email_cfg,
+            publish_wix=True,
+        )
+        == 0
+    )
+
+    assert len(sent_messages) == 1
+    payload_file = data_dir / "wix" / "wix_payload_2026_12_14.json"
+    assert payload_file.exists()
+    payload = json.loads(payload_file.read_text(encoding="utf-8"))
+    assert payload["reportItem"]["date"] == "2026-12-14"
+    assert len(payload["betItems"]) == 2
+
+    history = load_run_history(data_dir / "state" / "run_history.json")
+    assert history["2026-12-14"]["email_sent"] is True
+    assert history["2026-12-14"]["wix_synced"] is False
+
+
+def test_wix_sync_supports_command_hook_and_rest_api(tmp_path: Path) -> None:
+    analysis = parse_matchup_html(
+        MATCHUP_HTML, "https://www.covers.com/sport/hockey/nhl/matchup/382806", "2026-12-14"
+    )
+    assert analysis is not None
+    bet_rows = analysis.to_bet_rows()
+    payload = build_wix_sync_payload(
+        "2026-12-14",
+        [analysis],
+        [],
+        bet_rows,
+        "Report text",
+        "<h1>HTML</h1>",
+    )
+
+    marker = tmp_path / "hook_seen.json"
+    hook_script = tmp_path / "wix_hook.py"
+    hook_script.write_text(
+        "import json, os, pathlib, sys\n"
+        f"pathlib.Path({str(marker)!r}).write_text("
+        "json.dumps({'arg': sys.argv[1], 'env': os.environ['WIX_REPORT_DATE'], "
+        "'stdin_date': json.loads(sys.stdin.read())['date']}), encoding='utf-8')\n",
+        encoding="utf-8",
+    )
+
+    posted: list[tuple[str, dict, dict]] = []
+
+    class FakeResp:
+        content = b"{}"
+
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict:
+            return {"ok": True}
+
+    class FakeSession:
+        def post(self, url: str, *, headers: dict, json: dict, timeout: int):
+            posted.append((url, headers, json))
+            return FakeResp()
+
+    cfg = WixCMSConfig(
+        api_key="wix-secret",
+        site_id="site-123",
+        command=f"{sys.executable} {hook_script}",
+    )
+    payload_path = tmp_path / "wix_payload_2026_12_14.json"
+    result = sync_wix_payload(payload, payload_path, config=cfg, session=FakeSession())  # type: ignore[arg-type]
+
+    assert result.synced is True
+    assert result.mode == "command+api"
+    hook_data = json.loads(marker.read_text(encoding="utf-8"))
+    assert hook_data == {
+        "arg": str(payload_path),
+        "env": "2026-12-14",
+        "stdin_date": "2026-12-14",
+    }
+    assert len(posted) == 2
+    assert posted[0][0] == "https://www.wixapis.com/wix-data/v2/items/save"
+    assert posted[1][0] == "https://www.wixapis.com/wix-data/v2/bulk/items/save"
+    assert posted[0][1]["wix-site-id"] == "site-123"
