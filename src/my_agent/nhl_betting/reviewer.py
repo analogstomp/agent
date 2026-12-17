@@ -19,7 +19,9 @@ from my_agent.nhl_betting.constants import (
 from my_agent.nhl_betting.storage import BetRow
 
 _OU_MARGIN_RE = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*([ou])\s*\(([^)]+)\)", re.IGNORECASE)
-
+_STATUS_OT_SO_TOKEN_RE = re.compile(r"\b(?:OT|SO)\b", re.IGNORECASE)
+_PERIOD_MARKERS = {"1", "2", "3", "1ST", "2ND", "3RD"}
+_OT_SO_MARKERS = {"OT", "SO"}
 
 @dataclass(slots=True)
 class GameOutcome:
@@ -39,20 +41,38 @@ def _is_game_final(soup: BeautifulSoup) -> tuple[bool, str]:
     return ("final" in status_text.lower()), status_text
 
 
+def _is_scoring_or_linescore_table(headers: list[str], text: str) -> bool:
+    """Return True if a table resembles an NHL linescore or scoring breakdown."""
+    header_set = set(headers)
+    has_period_cols = len(_PERIOD_MARKERS & header_set) >= 2
+    has_ot_so_col = bool(_OT_SO_MARKERS & header_set)
+    has_scoring_label = "Scoring - Period OT" in text or "Scoring - Shootout" in text
+
+    return (has_period_cols and has_ot_so_col) or has_scoring_label
+
+
 def _detect_ot_or_so(soup: BeautifulSoup, status_text: str) -> bool:
-    upper_status = status_text.upper()
-    if "OT" in upper_status or "SO" in upper_status:
+    if _STATUS_OT_SO_TOKEN_RE.search(status_text):
         return True
 
     for table in soup.find_all("table"):
-        headers = [th.get_text(" ", strip=True).upper() for th in table.find_all("th")]
-        if any(col in {"OT", "SO"} for col in headers):
-            return True
+        headers = [
+            token.upper()
+            for th in table.find_all("th")
+            for token in re.findall(r"[A-Z0-9]+", th.get_text(" ", strip=True).upper())
+        ]
         text = table.get_text(" ", strip=True)
+
+        if not _is_scoring_or_linescore_table(headers, text):
+            continue
+
+        header_set = set(headers)
+        if _OT_SO_MARKERS & header_set:
+            return True
         if "Scoring - Period OT" in text or "Scoring - Shootout" in text:
             return True
-    return False
 
+    return False
 
 def _extract_ou_outcome(soup: BeautifulSoup) -> tuple[str | None, str]:
     """Read the O/U (Margin) table directly from the completed game page."""
