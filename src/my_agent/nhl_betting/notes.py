@@ -14,7 +14,7 @@ from email.message import EmailMessage
 from my_agent.nhl_betting.constants import APPLE_NOTE_TITLE
 from my_agent.nhl_betting.scraper import MatchupAnalysis
 from my_agent.nhl_betting.storage import BetRow
-
+from my_agent.nhl_betting.storage import DataPaths
 
 def format_daily_report(
     date_iso: str,
