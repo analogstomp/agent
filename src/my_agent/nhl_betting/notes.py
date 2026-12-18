@@ -212,6 +212,7 @@ def build_daily_email_message(
     report_text: str,
     note_html: str,
     config: EmailConfig,
+    csv_path: Path | str | None = None,
 ) -> EmailMessage:
     """Create a multipart plain-text + HTML EmailMessage for the daily report."""
     message = EmailMessage()
@@ -223,6 +224,17 @@ def build_daily_email_message(
         f"<!DOCTYPE html><html><body>{note_html}</body></html>",
         subtype="html",
     )
+    
+    if csv_path is not None:
+        resolved_csv = Path(csv_path)
+        if not resolved_csv.is_file():
+            raise FileNotFoundError(f"CSV attachment not found: {resolved_csv}")
+        message.add_attachment(
+            resolved_csv.read_bytes(),
+            maintype="text",
+            subtype="csv",
+            filename=resolved_csv.name,
+        )
     return message
 
 
@@ -234,7 +246,7 @@ def send_daily_email(
 ) -> EmailMessage:
     """Publish the daily NHL report via SMTP."""
     resolved = config or EmailConfig.from_env()
-    message = build_daily_email_message(date_iso, report_text, note_html, resolved)
+    message = build_daily_email_message(date_iso, report_text, note_html, resolved, paths.bet_csv)
     ssl_context = ssl.create_default_context()
 
     if resolved.use_ssl:
