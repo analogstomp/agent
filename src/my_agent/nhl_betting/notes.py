@@ -226,7 +226,7 @@ def build_daily_email_message(
     )
     
     if csv_path is not None:
-        resolved_csv = Path(csv_path)
+        #resolved_csv = Path(csv_path)
         if not resolved_csv.is_file():
             raise FileNotFoundError(f"CSV attachment not found: {resolved_csv}")
         message.add_attachment(
@@ -246,6 +246,7 @@ def send_daily_email(
 ) -> EmailMessage:
     """Publish the daily NHL report via SMTP."""
     resolved = config or EmailConfig.from_env()
+    paths = get_data_paths()
     message = build_daily_email_message(date_iso, report_text, note_html, resolved, paths.bet_csv)
     ssl_context = ssl.create_default_context()
 
