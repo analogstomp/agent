@@ -247,7 +247,7 @@ def send_daily_email(
     """Publish the daily NHL report via SMTP."""
     resolved = config or EmailConfig.from_env()
     paths = get_data_paths()
-    message = build_daily_email_message(date_iso, report_text, note_html, resolved, paths.bet_csv)
+    message = build_daily_email_message(date_iso, report_text, note_html, resolved, paths.bets_csv)
     ssl_context = ssl.create_default_context()
 
     if resolved.use_ssl:
