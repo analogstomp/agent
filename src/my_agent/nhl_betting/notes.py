@@ -232,7 +232,7 @@ def build_daily_email_message(
             csv_path.read_bytes(),
             maintype="text",
             subtype="csv",
-            filename=resolved_csv.name,
+            filename=csv_path.name,
         )
     return message
 
