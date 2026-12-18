@@ -32,14 +32,5 @@
     "matchup_count": 8,
     "note_updated": false,
     "wix_synced": false
-  },
-  "2026-12-18": {
-    "bets_added": 6,
-    "daily_scrape_status": "completed",
-    "email_sent": true,
-    "executed_at": "2026-12-18T08:31:30-05:00",
-    "matchup_count": 8,
-    "note_updated": false,
-    "wix_synced": false
   }
 }
