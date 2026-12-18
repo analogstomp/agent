@@ -226,11 +226,10 @@ def build_daily_email_message(
     )
     
     if csv_path is not None:
-        #resolved_csv = Path(csv_path)
-        if not resolved_csv.is_file():
+        if not csv_path.is_file():
             raise FileNotFoundError(f"CSV attachment not found: {resolved_csv}")
         message.add_attachment(
-            resolved_csv.read_bytes(),
+            csv_path.read_bytes(),
             maintype="text",
             subtype="csv",
             filename=resolved_csv.name,
