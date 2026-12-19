@@ -7,9 +7,15 @@ date,home_team,away_team,home_last_ten,away_last_ten,h2h_last_ten,bet_type,win_l
 2026-12-17,BOS,STL,2,2,4,tie,LOSS,combo,https://www.covers.com/sport/hockey/nhl/matchup/382830,FINAL | 6.5o (1.5)
 2026-12-17,CLB,SEA,2,3,3,tie,WIN,combo,https://www.covers.com/sport/hockey/nhl/matchup/382828,FINAL | OT/SO | 6.5o (0.5)
 2026-12-17,NJ,TOR,1,4,3,tie,LOSS,combo,https://www.covers.com/sport/hockey/nhl/matchup/382831,FINAL | 6.5u (3.5)
-2026-12-18,PIT,SEA,4,4,2,tie,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382838,
-2026-12-18,BUF,MON,4,2,3,tie,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382837,
-2026-12-18,MIN,ANA,3,3,2,tie,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382840,
-2026-12-18,MIN,ANA,6,8,4,over,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382840,
-2026-12-18,COL,CAR,4,2,2,tie,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382841,
-2026-12-18,VEG,NYI,3,3,4,tie,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382842,
+2026-12-18,PIT,SEA,4,4,2,tie,WIN,combo,https://www.covers.com/sport/hockey/nhl/matchup/382838,FINAL | OT/SO | 6.5o (2.5)
+2026-12-18,BUF,MON,4,2,3,tie,WIN,combo,https://www.covers.com/sport/hockey/nhl/matchup/382837,FINAL | OT/SO | 6.5o (0.5)
+2026-12-18,MIN,ANA,3,3,2,tie,LOSS,combo,https://www.covers.com/sport/hockey/nhl/matchup/382840,FINAL | 6.5u (1.5)
+2026-12-18,MIN,ANA,6,8,4,over,LOSS,over,https://www.covers.com/sport/hockey/nhl/matchup/382840,FINAL | 6.5u (1.5)
+2026-12-18,COL,CAR,4,2,2,tie,WIN,combo,https://www.covers.com/sport/hockey/nhl/matchup/382841,FINAL | OT/SO
+2026-12-18,VEG,NYI,3,3,4,tie,WIN,combo,https://www.covers.com/sport/hockey/nhl/matchup/382842,FINAL | OT/SO | 6.5u (1.5)
+2026-12-19,NJ,BOS,7,8,6,over,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382843,
+2026-12-19,EDM,UTAH,3,4,2,tie,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382845,
+2026-12-19,TOR,TB,4,3,2,tie,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382848,
+2026-12-19,MIN,MON,3,3,3,tie,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382849,
+2026-12-19,CLB,LA,2,2,5,tie,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382850,
+2026-12-19,VAN,SJ,5,8,5,over,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382851,
