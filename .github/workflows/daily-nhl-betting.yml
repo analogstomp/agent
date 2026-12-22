@@ -17,7 +17,7 @@ name: Daily NHL Betting Workflow
 
 on:
   schedule:
-    - cron: "0 13,14 * * *"
+    - cron: "0 6,7 * * *"
   workflow_dispatch:
     inputs:
       date:
