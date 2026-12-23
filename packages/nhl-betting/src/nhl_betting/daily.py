@@ -10,15 +10,15 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from my_agent.nhl_betting.constants import WORKFLOW_TIMEZONE
-from my_agent.nhl_betting.notes import (
+from nhl_betting.constants import WORKFLOW_TIMEZONE
+from nhl_betting.notes import (
     EmailConfig,
     format_daily_report,
     send_daily_email,
     update_apple_note,
 )
-from my_agent.nhl_betting.scraper import scrape_daily_matchups
-from my_agent.nhl_betting.storage import (
+from nhl_betting.scraper import scrape_daily_matchups
+from nhl_betting.storage import (
     BetRow,
     append_unique_bets,
     cleanup_previous_reports,
@@ -27,7 +27,7 @@ from my_agent.nhl_betting.storage import (
     load_bet_rows,
     record_daily_run,
 )
-from my_agent.nhl_betting.wix_cms import build_wix_sync_payload, sync_wix_payload
+from nhl_betting.wix_cms import build_wix_sync_payload, sync_wix_payload
 
 
 def _env_flag(name: str) -> bool:
@@ -98,7 +98,13 @@ def run_daily_workflow(
 
     email_sent = False
     if send_email:
-        send_daily_email(target_date, report_text, note_html, config=email_config)
+        send_daily_email(
+            target_date,
+            report_text,
+            note_html,
+            config=email_config,
+            csv_path=paths.bets_csv if paths.bets_csv.is_file() else None,
+        )
         email_sent = True
 
     wix_synced = False

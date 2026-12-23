@@ -16,9 +16,9 @@ from typing import Any
 import requests
 from dotenv import load_dotenv
 
-from my_agent.nhl_betting.constants import REQUEST_TIMEOUT_SECONDS, WORKFLOW_TIMEZONE
-from my_agent.nhl_betting.scraper import MatchupAnalysis
-from my_agent.nhl_betting.storage import BetRow, _atomic_write_text, get_data_paths, load_bet_rows
+from nhl_betting.constants import REQUEST_TIMEOUT_SECONDS, WORKFLOW_TIMEZONE
+from nhl_betting.scraper import MatchupAnalysis
+from nhl_betting.storage import BetRow, _atomic_write_text, get_data_paths, load_bet_rows
 
 DEFAULT_WIX_API_BASE_URL = "https://www.wixapis.com/wix-data/v2"
 DEFAULT_WIX_REPORTS_COLLECTION = "NhlDailyReports"

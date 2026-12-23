@@ -57,8 +57,8 @@ jobs:
           fi
 
           NY_HOUR=$(TZ=America/New_York date +%H)
-          if [ "$((10#$NY_HOUR))" -lt 8 ]; then
-            echo "Current America/New_York hour is $NY_HOUR (< 08); skipping early UTC cron slot."
+          if [ "$((10#$NY_HOUR))" -lt 0 ]; then
+            echo "Current America/New_York hour is $NY_HOUR (< 00); skipping early UTC cron slot."
             echo "should_run=false" >> "$GITHUB_OUTPUT"
           else
             echo "Current America/New_York hour is $NY_HOUR; proceeding with daily run."
@@ -75,7 +75,7 @@ jobs:
         with:
           python-version: "3.11"
           cache: "pip"
-          cache-dependency-path: pyproject.toml
+          cache-dependency-path: packages/nhl-betting/pyproject.toml
 
       # Uncomment when linking a Node-based Wix CLI / CMS sync script in the future:
       # - name: Set up Node.js for Wix CLI
@@ -88,14 +88,16 @@ jobs:
         if: steps.schedule_guard.outputs.should_run == 'true'
         run: |
           python -m pip install --upgrade pip
-          pip install .
+          pip install ./packages/nhl-betting
 
       - name: Review previous day's pending bets
         if: steps.schedule_guard.outputs.should_run == 'true'
+        working-directory: packages/nhl-betting
         run: nhl-review
 
       - name: Scrape today's matchups and publish note
         if: steps.schedule_guard.outputs.should_run == 'true'
+        working-directory: packages/nhl-betting
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
@@ -128,7 +130,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/bets.csv data/state/run_history.json data/reports data/wix
+          git add packages/nhl-betting/data/bets.csv packages/nhl-betting/data/state/run_history.json packages/nhl-betting/data/reports packages/nhl-betting/data/wix
           if ! git diff --cached --quiet; then
             NY_DATE=$(TZ=America/New_York date +%F)
             git commit -m "chore: daily NHL betting update (${NY_DATE})"

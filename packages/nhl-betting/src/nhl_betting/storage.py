@@ -10,7 +10,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 
-from my_agent.nhl_betting.constants import DEFAULT_DATA_DIR, WORKFLOW_TIMEZONE
+from nhl_betting.constants import DEFAULT_DATA_DIR, WORKFLOW_TIMEZONE
 
 CSV_FIELDNAMES = [
     "date",

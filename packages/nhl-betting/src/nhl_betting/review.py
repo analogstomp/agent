@@ -8,9 +8,9 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from my_agent.nhl_betting.constants import WORKFLOW_TIMEZONE
-from my_agent.nhl_betting.reviewer import review_pending_bets
-from my_agent.nhl_betting.storage import get_data_paths, load_bet_rows, save_bet_rows
+from nhl_betting.constants import WORKFLOW_TIMEZONE
+from nhl_betting.reviewer import review_pending_bets
+from nhl_betting.storage import get_data_paths, load_bet_rows, save_bet_rows
 
 
 def run_review_workflow(

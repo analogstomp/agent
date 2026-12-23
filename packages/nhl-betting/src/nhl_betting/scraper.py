@@ -11,7 +11,7 @@ from pathlib import Path
 import requests
 from bs4 import BeautifulSoup
 
-from my_agent.nhl_betting.constants import (
+from nhl_betting.constants import (
     AWAY_SECTION_CLASS,
     BASE_URL,
     H2H_SECTION_CLASS,
@@ -27,7 +27,7 @@ from my_agent.nhl_betting.constants import (
     TIE_COMBO_THRESHOLD,
     TIE_SINGLE_THRESHOLD,
 )
-from my_agent.nhl_betting.storage import BetRow
+from nhl_betting.storage import BetRow
 
 _HEADING_TEAMS_RE = re.compile(r"^\s*([A-Z]+)\s+vs\s+([A-Z]+)\b")
 

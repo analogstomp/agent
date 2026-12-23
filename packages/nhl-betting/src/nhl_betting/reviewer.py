@@ -11,17 +11,18 @@ from pathlib import Path
 import requests
 from bs4 import BeautifulSoup
 
-from my_agent.nhl_betting.constants import (
+from nhl_betting.constants import (
     REQUEST_DELAY_SECONDS,
     REQUEST_HEADERS,
     REQUEST_TIMEOUT_SECONDS,
 )
-from my_agent.nhl_betting.storage import BetRow
+from nhl_betting.storage import BetRow
 
 _OU_MARGIN_RE = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*([ou])\s*\(([^)]+)\)", re.IGNORECASE)
 _STATUS_OT_SO_TOKEN_RE = re.compile(r"\b(?:OT|SO)\b", re.IGNORECASE)
 _PERIOD_MARKERS = {"1", "2", "3", "1ST", "2ND", "3RD"}
 _OT_SO_MARKERS = {"OT", "SO"}
+
 
 @dataclass(slots=True)
 class GameOutcome:
@@ -73,6 +74,7 @@ def _detect_ot_or_so(soup: BeautifulSoup, status_text: str) -> bool:
             return True
 
     return False
+
 
 def _extract_ou_outcome(soup: BeautifulSoup) -> tuple[str | None, str]:
     """Read the O/U (Margin) table directly from the completed game page."""

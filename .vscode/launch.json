@@ -11,6 +11,26 @@
       "justMyCode": true
     },
     {
+      "name": "Run NHL Review",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "nhl_betting.review",
+      "cwd": "${workspaceFolder}/packages/nhl-betting",
+      "console": "integratedTerminal",
+      "envFile": "${workspaceFolder}/.env",
+      "justMyCode": true
+    },
+    {
+      "name": "Run NHL Daily Scrape",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "nhl_betting.daily",
+      "cwd": "${workspaceFolder}/packages/nhl-betting",
+      "console": "integratedTerminal",
+      "envFile": "${workspaceFolder}/.env",
+      "justMyCode": true
+    },
+    {
       "name": "Run Pytest",
       "type": "debugpy",
       "request": "launch",

@@ -7,13 +7,8 @@ This document explains the folder structure, design philosophy behind every stag
 ## 1. Folder Structure
 
 ```text
-/Users/ryankostynuik/agent/
-├── .github/workflows/
-│   └── daily-nhl-betting.yml            # Daily 8:00 AM America/New_York GitHub Actions job
-├── .vscode/
-│   ├── extensions.json                  # Recommended Python & Ruff extensions
-│   ├── launch.json                      # VS Code debugger profiles
-│   └── settings.json                    # Points IDE to .venv & enables ruff/pytest
+packages/nhl-betting/
+├── .github/workflows/daily-nhl-betting.yml  # (at repo root) targets packages/nhl-betting
 ├── data/
 │   ├── bets.csv                         # Running worksheet (all bets + Win/Loss outcomes)
 │   ├── cache/
@@ -29,23 +24,17 @@ This document explains the folder structure, design philosophy behind every stag
 ├── scripts/
 │   ├── review_previous_bets.py          # Script 2 wrapper: grades prior-day pending bets
 │   └── run_daily_scrape.py              # Script 1 wrapper: scrapes today, logs CSV, publishes
-├── src/my_agent/
+├── src/nhl_betting/
 │   ├── __init__.py
-│   ├── agent.py                         # Interactive Gemini StarterAgent
-│   ├── cli.py                           # StarterAgent CLI
-│   ├── tools.py                         # StarterAgent tools
-│   └── nhl_betting/
-│       ├── __init__.py
-│       ├── constants.py                 # Teams, thresholds, Covers URLs, headers, timezone
-│       ├── daily.py                     # Script 1 orchestration & single-run guard
-│       ├── notes.py                     # Report formatter, Apple Notes, & SMTP email publisher
-│       ├── review.py                    # Script 2 CLI orchestration
-│       ├── reviewer.py                  # Completed-game HTML parser & W/L evaluator
-│       ├── scraper.py                   # Matchup scraper & per-section tie/over counter
-│       ├── storage.py                   # Atomic CSV I/O, deduplication, run_history lock
-│       └── wix_cms.py                   # Wix CMS payload builder, REST v2 client & command hook
+│   ├── constants.py                     # Teams, thresholds, Covers URLs, headers, timezone
+│   ├── daily.py                         # Script 1 orchestration & single-run guard
+│   ├── notes.py                         # Report formatter, Apple Notes, & SMTP email publisher
+│   ├── review.py                        # Script 2 CLI orchestration
+│   ├── reviewer.py                      # Completed-game HTML parser & W/L evaluator
+│   ├── scraper.py                       # Matchup scraper & per-section tie/over counter
+│   ├── storage.py                       # Atomic CSV I/O, deduplication, run_history lock
+│   └── wix_cms.py                       # Wix CMS payload builder, REST v2 client & command hook
 ├── tests/
-│   ├── test_agent.py
 │   └── test_nhl_betting.py              # Offline unit tests using HTML fixtures
 ├── .env.example
 ├── .gitignore

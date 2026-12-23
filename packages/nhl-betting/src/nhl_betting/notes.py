@@ -10,11 +10,12 @@ import subprocess
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from email.message import EmailMessage
+from pathlib import Path
 
-from my_agent.nhl_betting.constants import APPLE_NOTE_TITLE
-from my_agent.nhl_betting.scraper import MatchupAnalysis
-from my_agent.nhl_betting.storage import BetRow
-from my_agent.nhl_betting.storage import get_data_paths
+from nhl_betting.constants import APPLE_NOTE_TITLE
+from nhl_betting.scraper import MatchupAnalysis
+from nhl_betting.storage import BetRow, get_data_paths
+
 
 def format_daily_report(
     date_iso: str,
@@ -99,16 +100,19 @@ def format_daily_report(
         f"Total Tie Combo Games: {combo_count}",
         f"Total Tie Single Games: {single_count}",
         f"Total Over Games: {over_count}",
-        f""
+        "",
     ]
     text_lines.extend(summary_lines)
     html_parts.append(
         "<h2>Ticket Summary</h2><p>" + "<br/>".join(html.escape(s) for s in summary_lines) + "</p>"
     )
 
-    #RMRK : Added Usage Message
+    # RMRK : Added Usage Message
     html_parts.append(
-            "<h3>How to Use</h3><p>" + "<br/>".join(html.escape(s) for s in [
+        "<h3>How to Use</h3><p>"
+        + "<br/>".join(
+            html.escape(s)
+            for s in [
                 "# Games of last 10 (30 total) which went to overtime, or over, for:",
                 "H:  Home team, A: Away team, H2H: Head to Head (which can be 4+ seasons)",
                 "Single Ties (11/30) and Overs (18/30) to be bet as Straights or Combos",
@@ -116,10 +120,12 @@ def format_daily_report(
                 "  ex. 4 Tie Combos = bet 4 leg parlay, + 4x 3 leg parlay and/or 10x 2 leg parlay",
                 "  More legs = less profit, albeit with higher hit rate.",
                 "Divisional, and conference games are marked to help with close calls",
-                "Bettor discretion is advised"
-            ]) + "</p>"
+                "Bettor discretion is advised",
+            ]
+        )
+        + "</p>"
     )
-    
+
     return "\n".join(text_lines) + "\n", "".join(html_parts)
 
 
@@ -224,15 +230,16 @@ def build_daily_email_message(
         f"<!DOCTYPE html><html><body>{note_html}</body></html>",
         subtype="html",
     )
-    
+
     if csv_path is not None:
-        if not csv_path.is_file():
+        resolved_csv = Path(csv_path)
+        if not resolved_csv.is_file():
             raise FileNotFoundError(f"CSV attachment not found: {resolved_csv}")
         message.add_attachment(
-            csv_path.read_bytes(),
+            resolved_csv.read_bytes(),
             maintype="text",
             subtype="csv",
-            filename=csv_path.name,
+            filename=resolved_csv.name,
         )
     return message
 
@@ -242,11 +249,16 @@ def send_daily_email(
     report_text: str,
     note_html: str,
     config: EmailConfig | None = None,
+    csv_path: Path | str | None = None,
 ) -> EmailMessage:
     """Publish the daily NHL report via SMTP."""
     resolved = config or EmailConfig.from_env()
-    paths = get_data_paths()
-    message = build_daily_email_message(date_iso, report_text, note_html, resolved, paths.bets_csv)
+    attachment_path = csv_path
+    if attachment_path is None:
+        default_csv = get_data_paths().bets_csv
+        if default_csv.is_file():
+            attachment_path = default_csv
+    message = build_daily_email_message(date_iso, report_text, note_html, resolved, attachment_path)
     ssl_context = ssl.create_default_context()
 
     if resolved.use_ssl:

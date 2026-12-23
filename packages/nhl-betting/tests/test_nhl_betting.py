@@ -8,18 +8,18 @@ from pathlib import Path
 
 import pytest
 
-from my_agent.nhl_betting.daily import run_daily_workflow
-from my_agent.nhl_betting.notes import EmailConfig, format_daily_report, send_daily_email
-from my_agent.nhl_betting.review import run_review_workflow
-from my_agent.nhl_betting.reviewer import parse_completed_game_html, review_pending_bets
-from my_agent.nhl_betting.scraper import extract_matchup_urls, parse_matchup_html
-from my_agent.nhl_betting.storage import (
+from nhl_betting.daily import run_daily_workflow
+from nhl_betting.notes import EmailConfig, format_daily_report, send_daily_email
+from nhl_betting.review import run_review_workflow
+from nhl_betting.reviewer import parse_completed_game_html, review_pending_bets
+from nhl_betting.scraper import extract_matchup_urls, parse_matchup_html
+from nhl_betting.storage import (
     BetRow,
     append_unique_bets,
     load_bet_rows,
     load_run_history,
 )
-from my_agent.nhl_betting.wix_cms import (
+from nhl_betting.wix_cms import (
     WixCMSConfig,
     build_wix_sync_payload,
     sync_wix_payload,
@@ -216,7 +216,7 @@ def test_daily_workflow_blocks_duplicate_run_and_writes_worksheet(
         assert analysis is not None
         return [analysis]
 
-    monkeypatch.setattr("my_agent.nhl_betting.daily.scrape_daily_matchups", fake_scrape)
+    monkeypatch.setattr("nhl_betting.daily.scrape_daily_matchups", fake_scrape)
 
     assert run_daily_workflow(date_iso="2026-12-14", data_dir=data_dir, skip_note=True) == 0
     assert run_daily_workflow(date_iso="2026-12-14", data_dir=data_dir, skip_note=True) == 0
@@ -242,7 +242,7 @@ def test_daily_workflow_deletes_previous_report_on_new_generation(
         assert analysis is not None
         return [analysis]
 
-    monkeypatch.setattr("my_agent.nhl_betting.daily.scrape_daily_matchups", fake_scrape)
+    monkeypatch.setattr("nhl_betting.daily.scrape_daily_matchups", fake_scrape)
 
     assert run_daily_workflow(date_iso="2026-12-14", data_dir=data_dir, skip_note=True) == 0
     first_report = data_dir / "reports" / "NHL_REPORT_2026_12_14.txt"
@@ -284,7 +284,7 @@ def test_review_workflow_updates_csv_and_report_formats(tmp_path: Path, monkeypa
     )
 
     monkeypatch.setattr(
-        "my_agent.nhl_betting.reviewer.requests.Session.get",
+        "nhl_betting.reviewer.requests.Session.get",
         lambda self, url, **kwargs: type(
             "Resp", (), {"text": COMPLETED_REG_UNDER_HTML, "raise_for_status": lambda s: None}
         )(),
@@ -345,7 +345,7 @@ def test_email_config_validation_and_smtp_send(monkeypatch) -> None:
         def send_message(self, msg) -> None:
             events.append(("send_message", msg))
 
-    monkeypatch.setattr("my_agent.nhl_betting.notes.smtplib.SMTP", FakeSMTP)
+    monkeypatch.setattr("nhl_betting.notes.smtplib.SMTP", FakeSMTP)
     sent = send_daily_email("2026-12-14", "Plain report", "<h1>HTML</h1>", config=cfg)
 
     assert sent["Subject"] == "NHL Daily Report - 2026-12-14"
@@ -389,8 +389,8 @@ def test_daily_workflow_publishes_email_and_stages_wix_payload(tmp_path: Path, m
         def send_message(self, msg) -> None:
             sent_messages.append(msg)
 
-    monkeypatch.setattr("my_agent.nhl_betting.daily.scrape_daily_matchups", fake_scrape)
-    monkeypatch.setattr("my_agent.nhl_betting.notes.smtplib.SMTP", FakeSMTP)
+    monkeypatch.setattr("nhl_betting.daily.scrape_daily_matchups", fake_scrape)
+    monkeypatch.setattr("nhl_betting.notes.smtplib.SMTP", FakeSMTP)
     for var in ("WIX_API_KEY", "WIX_SITE_ID", "WIX_CMS_COMMAND"):
         monkeypatch.delenv(var, raising=False)
 

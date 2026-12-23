@@ -3,7 +3,8 @@
   "python.terminal.activateEnvironment": true,
   "python.testing.pytestEnabled": true,
   "python.testing.pytestArgs": [
-    "tests"
+    "packages/agent/tests",
+    "packages/nhl-betting/tests"
   ],
   "editor.formatOnSave": true,
   "[python]": {
