@@ -25,3 +25,4 @@ build/
 # Scraped HTML snapshots
 data/cache/
 packages/nhl-betting/data/cache/
+packages/nhl-betting/data/analyst/cache/

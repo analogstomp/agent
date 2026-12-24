@@ -8,11 +8,13 @@ A starter Python 3.11+ AI agent built on the `google-genai` Interactions API (`g
 packages/agent/
 ├── src/my_agent/
 │   ├── __init__.py
-│   ├── agent.py     # Stateful Gemini Interactions API agent
-│   ├── cli.py       # Interactive CLI entry point (`my-agent`)
-│   └── tools.py     # Example arithmetic & UTC time tools
+│   ├── agent.py         # Stateful Gemini Interactions API agent
+│   ├── cli.py           # Interactive CLI entry point (`my-agent`)
+│   ├── tools.py         # Example arithmetic & UTC time tools
+│   └── nhl_analyst/     # Weekly NHL edge-tracking & refinement analyst (`nhl-analyst`)
 ├── tests/
-│   └── test_agent.py
+│   ├── test_agent.py
+│   └── test_nhl_analyst.py
 ├── .env.example
 └── pyproject.toml
 ```
@@ -25,6 +27,14 @@ packages/agent/
 
    ```bash
    my-agent
+   ```
+
+4. Run the weekly NHL Analyst agent (reads `packages/nhl-betting/data/bets.csv` and writes reports to `packages/nhl-betting/data/analyst/`):
+
+   ```bash
+   nhl-analyst
+   # Deterministic telemetry only (no Gemini call):
+   nhl-analyst --no-llm --no-scrape
    ```
 
 ## Development
