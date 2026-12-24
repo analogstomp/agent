@@ -7,6 +7,9 @@ import os
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
+import time
+import random
+from google.genai._interactions_errors import InternalServerError
 
 from dotenv import load_dotenv
 from google import genai
@@ -25,6 +28,7 @@ class AgentConfig:
     """Configuration for StarterAgent."""
 
     model: str = field(default_factory=lambda: (os.getenv("GEMINI_MODEL") or "").strip() or DEFAULT_MODEL)
+    fallback_model: str | None = field(default_factory=lambda: (os.getenv("GEMINI_FALLBACK_MODEL") or "").strip() or None)
     system_instruction: str = DEFAULT_SYSTEM_INSTRUCTION
     tool_declarations: Sequence[dict[str, Any]] = field(
         default_factory=lambda: list(TOOL_DECLARATIONS)
@@ -33,6 +37,8 @@ class AgentConfig:
         default_factory=lambda: dict(AVAILABLE_TOOLS)
     )
     max_tool_rounds: int = 8
+    max_retries: int = 3,
+    base_backoff_s: float = 2.0
 
     def __post_init__(self) -> None:
         if not self.model or not self.model.strip():
@@ -67,7 +73,33 @@ class StarterAgent:
             return json.dumps({"error": f"Unknown tool: {name}"})
         result = tool_fn(**(arguments or {}))
         return result if isinstance(result, str) else json.dumps(result)
+        
+    def _create_interaction_with_retry(self, create_kwargs: dict[str, Any]) -> Any:
+        models = [self.config.model]
+        fallback = getattr(self.config, "fallback_model", None)
+        if fallback and fallback.strip() and fallback.strip() != self.config.model:
+            models.append(fallback.strip())
 
+        max_retries = getattr(self.config, "max_retries", 3)
+        base_backoff = getattr(self.config, "base_backoff_s", 2.0)
+        last_exc: Exception | None = None
+
+        for model_name in models:
+            attempt_kwargs = {**create_kwargs, "model": model_name}
+            for attempt in range(max_retries):
+                try:
+                    return self.client.interactions.create(**attempt_kwargs)
+                except InternalServerError as exc:
+                    last_exc = exc
+                    is_transient = getattr(exc, "code", None) in (429, 503) or "503" in str(exc)
+                    if not is_transient or attempt == max_retries - 1:
+                        break
+                    delay = min(base_backoff * (2**attempt), 30.0) + random.uniform(0.0, 1.0)
+                    time.sleep(delay)
+
+        assert last_exc is not None
+        raise last_exc
+    
     def ask(self, prompt: str) -> str:
         """Send a user message to the agent, handle tool calls, and return the final text."""
         next_input: Any = prompt
@@ -83,7 +115,8 @@ class StarterAgent:
             if previous_id is not None:
                 create_kwargs["previous_interaction_id"] = previous_id
 
-            interaction = self.client.interactions.create(**create_kwargs)
+            interaction = self._create_interaction_with_retry(create_kwargs)
+            #interaction = self.client.interactions.create(**create_kwargs)
             previous_id = interaction.id
 
             function_results: list[dict[str, Any]] = []
