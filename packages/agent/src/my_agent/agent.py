@@ -9,19 +9,50 @@ from dataclasses import dataclass, field
 from typing import Any
 import time
 import random
-from google.genai._interactions_errors import InternalServerError
+import httpx
+    
+from google.genai import types
 
 from dotenv import load_dotenv
 from google import genai
 
 from my_agent.tools import AVAILABLE_TOOLS, TOOL_DECLARATIONS
 
+try:
+    from google.genai._interactions_errors import (
+        APIConnectionError as InteractionsConnectionError,
+        APITimeoutError as InteractionsTimeoutError,
+        InternalServerError,
+        RateLimitError as InteractionsRateLimitError,
+    )
+except ImportError:  # pragma: no cover
+    InternalServerError = Exception  # type: ignore[assignment,misc]
+    InteractionsConnectionError = Exception  # type: ignore[assignment,misc]
+    InteractionsTimeoutError = Exception  # type: ignore[assignment,misc]
+    InteractionsRateLimitError = Exception  # type: ignore[assignment,misc]
+    
 DEFAULT_MODEL = "gemini-4-hydrogen"
 DEFAULT_SYSTEM_INSTRUCTION = (
     "You are a helpful, concise AI assistant. "
     "Use the available tools whenever an exact calculation or current UTC time is needed."
 )
 
+RETRYABLE_EXCEPTIONS: tuple[type[BaseException], ...] = tuple(
+    dict.fromkeys(
+        cls
+        for cls in (
+            InternalServerError,
+            InteractionsRateLimitError,
+            InteractionsConnectionError,
+            InteractionsTimeoutError,
+            httpx.TimeoutException,
+            httpx.TransportError,
+            TimeoutError,
+            ConnectionResetError,
+        )
+        if cls is not Exception
+    )
+)
 
 @dataclass(slots=True)
 class AgentConfig:
@@ -41,6 +72,7 @@ class AgentConfig:
     base_backoff_s: float = 1.0
     max_backoff_s: float = 8.0
     retry_budget_s: float = 120.0  # wall-clock cap per ask() / interaction call
+    request_timeout_ms: int = 120_000
 
     def __post_init__(self) -> None:
         if not self.model or not self.model.strip():
@@ -57,17 +89,19 @@ class StarterAgent:
     ) -> None:
         load_dotenv()
         self.config = config or AgentConfig()
-        self.client = client if client is not None else self._create_client()
+        self.client = client if client is not None else self._create_client(self.config)
         self._previous_interaction_id: str | None = None
 
-    @staticmethod
-    def _create_client() -> genai.Client:
+    @classmethod
+    def _create_client(cls, config: AgentConfig | None = None) -> genai.Client:
         api_key = os.getenv("GEMINI_API_KEY")
         if not api_key or api_key == "your_api_key_here":
             raise RuntimeError(
                 "GEMINI_API_KEY is not configured. Copy .env.example to .env and add your key."
             )
-        return genai.Client(api_key=api_key)
+        timeout_ms = int(getattr(config, "request_timeout_ms", 120_000))
+        http_options = types.HttpOptions(timeout=timeout_ms)
+        return genai.Client(api_key=api_key, http_options=http_options)@staticmethod
 
     def _execute_tool(self, name: str, arguments: dict[str, Any] | None) -> str:
         tool_fn = self.config.available_tools.get(name)
@@ -109,16 +143,32 @@ class StarterAgent:
                         flush=True,
                     )
                     return self.client.interactions.create(**attempt_kwargs)
-                except InternalServerError as exc:
+                    
+                except RETRYABLE_EXCEPTIONS as exc:
                     last_exc = exc
                     status = getattr(exc, "code", None) or getattr(exc, "status_code", None)
-                    is_transient = status in (429, 503) or "503" in str(exc) or "429" in str(exc)
-                    if not is_transient or attempt == max_retries - 1:
+                    is_transport_or_timeout = isinstance(
+                        exc,
+                        (
+                            InteractionsTimeoutError,
+                            InteractionsConnectionError,
+                            httpx.TimeoutException,
+                            httpx.TransportError,
+                            TimeoutError,
+                            ConnectionResetError,
+                        ),
+                    )
+                    is_retryable_status = status in (408, 429, 500, 502, 503, 504) or any(
+                        code in str(exc) for code in ("429", "500", "502", "503", "504")
+                    )
+                    if not (is_transport_or_timeout or is_retryable_status) or attempt == max_retries - 1:
                         print(
-                            f"[retry] giving up on model={model_name} after attempt={attempt + 1} (status={status})",
+                            f"[retry] giving up on model={model_name} attempt={attempt + 1}/{max_retries} "
+                            f"type={type(exc).__name__} status={status}",
                             flush=True,
                         )
                         break
+
 
                     raw_delay = min(base_backoff * (2**attempt), max_backoff) + random.uniform(0.0, 0.5)
                     remaining_after_call = deadline - time.monotonic()
@@ -127,13 +177,19 @@ class StarterAgent:
 
                     delay = min(raw_delay, remaining_after_call)
                     print(
-                        f"[retry] model={model_name} got {status}; sleeping {delay:.1f}s (remaining budget {remaining_after_call:.1f}s)",
+                        f"[retry] model={model_name} attempt={attempt + 1}/{max_retries} got {status}; "
+                        f"sleeping {delay:.1f}s (remaining budget {remaining_after_call:.1f}s)",
                         flush=True,
                     )
                     time.sleep(delay)
 
-        assert last_exc is not None
-        raise last_exc
+            if model_name != models[-1]:
+                next_model = models[models.index(model_name) + 1]
+                print(f"[retry] falling back from {model_name} to {next_model}", flush=True)
+
+        if last_exc is not None:
+            raise last_exc
+        raise RuntimeError("Interaction retry loop exited without an exception or response.")
     
     def ask(self, prompt: str) -> str:
         """Send a user message to the agent, handle tool calls, and return the final text."""
