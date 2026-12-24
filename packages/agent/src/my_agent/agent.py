@@ -37,8 +37,10 @@ class AgentConfig:
         default_factory=lambda: dict(AVAILABLE_TOOLS)
     )
     max_tool_rounds: int = 8
-    max_retries: int = 3
-    base_backoff_s: float = 2.0
+    max_retries: int = 2
+    base_backoff_s: float = 1.0
+    max_backoff_s: float = 8.0
+    retry_budget_s: float = 120.0  # wall-clock cap per ask() / interaction call
 
     def __post_init__(self) -> None:
         if not self.model or not self.model.strip():
@@ -76,25 +78,58 @@ class StarterAgent:
         
     def _create_interaction_with_retry(self, create_kwargs: dict[str, Any]) -> Any:
         models = [self.config.model]
-        fallback = getattr(self.config, "fallback_model", None)
-        if fallback and fallback.strip() and fallback.strip() != self.config.model:
-            models.append(fallback.strip())
+        fallback = (getattr(self.config, "fallback_model", None) or "").strip()
+        if fallback and fallback != self.config.model:
+            models.append(fallback)
 
-        max_retries = int(getattr(self.config, "max_retries", 3))
-        base_backoff = float(getattr(self.config, "base_backoff_s", 2.0))
+        max_retries = max(1, int(getattr(self.config, "max_retries", 2)))
+        base_backoff = max(0.1, float(getattr(self.config, "base_backoff_s", 1.0)))
+        max_backoff = max(base_backoff, float(getattr(self.config, "max_backoff_s", 8.0)))
+        budget_s = max(1.0, float(getattr(self.config, "retry_budget_s", 120.0)))
+
+        deadline = time.monotonic() + budget_s
         last_exc: Exception | None = None
 
         for model_name in models:
             attempt_kwargs = {**create_kwargs, "model": model_name}
             for attempt in range(max_retries):
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    print(
+                        f"[retry] wall-clock budget ({budget_s:.0f}s) exhausted before calling {model_name}",
+                        flush=True,
+                    )
+                    if last_exc is not None:
+                        raise last_exc
+                    raise TimeoutError(f"Interaction retry budget ({budget_s:.0f}s) exhausted")
+
                 try:
+                    print(
+                        f"[retry] calling interactions.create model={model_name} attempt={attempt + 1}/{max_retries}",
+                        flush=True,
+                    )
                     return self.client.interactions.create(**attempt_kwargs)
                 except InternalServerError as exc:
                     last_exc = exc
-                    is_transient = getattr(exc, "code", None) in (429, 503) or "503" in str(exc)
+                    status = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+                    is_transient = status in (429, 503) or "503" in str(exc) or "429" in str(exc)
                     if not is_transient or attempt == max_retries - 1:
+                        print(
+                            f"[retry] giving up on model={model_name} after attempt={attempt + 1} (status={status})",
+                            flush=True,
+                        )
                         break
-                    delay = min(base_backoff * (2**attempt), 30.0) + random.uniform(0.0, 1.0)
+
+                    raw_delay = min(base_backoff * (2**attempt), max_backoff) + random.uniform(0.0, 0.5)
+                    remaining_after_call = deadline - time.monotonic()
+                    if remaining_after_call <= 0.5:
+                        break
+
+                    delay = min(raw_delay, remaining_after_call)
+                    print(
+                        f"[retry] model={model_name} got {status}; sleeping {delay:.1f}s (remaining budget {remaining_after_call:.1f}s)",
+                        flush=True,
+                    )
                     time.sleep(delay)
 
         assert last_exc is not None
