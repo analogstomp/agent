@@ -87,7 +87,7 @@ jobs:
         if: steps.schedule_guard.outputs.should_run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || secrets.GEMINI_MODEL || 'gemini-4-hydrogen' }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
           SMTP_USE_SSL: ${{ secrets.SMTP_USE_SSL }}
@@ -126,7 +126,6 @@ jobs:
           if ! git diff --cached --quiet; then
             NY_DATE=$(TZ=America/New_York date +%F)
             git commit -m "chore: weekly NHL analyst report (${NY_DATE})"
-            git pull --rebase
             git push
           else
             echo "No analyst report or worksheet changes to commit."
