@@ -24,7 +24,7 @@ DEFAULT_SYSTEM_INSTRUCTION = (
 class AgentConfig:
     """Configuration for StarterAgent."""
 
-    model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", DEFAULT_MODEL))
+    model: str = field(default_factory=lambda: (os.getenv("GEMINI_MODEL") or "").strip() or DEFAULT_MODEL)
     system_instruction: str = DEFAULT_SYSTEM_INSTRUCTION
     tool_declarations: Sequence[dict[str, Any]] = field(
         default_factory=lambda: list(TOOL_DECLARATIONS)
@@ -33,6 +33,10 @@ class AgentConfig:
         default_factory=lambda: dict(AVAILABLE_TOOLS)
     )
     max_tool_rounds: int = 8
+
+    def __post_init__(self) -> None:
+        if not self.model or not self.model.strip():
+            self.model = DEFAULT_MODEL
 
 
 class StarterAgent:
