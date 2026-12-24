@@ -101,8 +101,9 @@ class StarterAgent:
             )
         timeout_ms = int(getattr(config, "request_timeout_ms", 120_000))
         http_options = types.HttpOptions(timeout=timeout_ms)
-        return genai.Client(api_key=api_key, http_options=http_options)@staticmethod
+        return genai.Client(api_key=api_key, http_options=http_options)
 
+    
     def _execute_tool(self, name: str, arguments: dict[str, Any] | None) -> str:
         tool_fn = self.config.available_tools.get(name)
         if tool_fn is None:
