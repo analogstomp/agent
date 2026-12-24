@@ -111,7 +111,7 @@ class StarterAgent:
         result = tool_fn(**(arguments or {}))
         return result if isinstance(result, str) else json.dumps(result)
         
-    def _create_interaction_with_retry(self, create_kwargs: dict[str, Any]) -> Any:
+    def _create_interaction_with_retry(self, create_kwargs: dict[str, Any],*,round_num: int = 1, max_rounds: int = 1 )-> Any:
         models = [self.config.model]
         fallback = (getattr(self.config, "fallback_model", None) or "").strip()
         if fallback and fallback != self.config.model:
@@ -122,7 +122,8 @@ class StarterAgent:
         max_backoff = max(base_backoff, float(getattr(self.config, "max_backoff_s", 8.0)))
         budget_s = max(1.0, float(getattr(self.config, "retry_budget_s", 120.0)))
 
-        deadline = time.monotonic() + budget_s
+        run_t0 = time.monotonic()
+        deadline = run_t0 + budget_s
         last_exc: Exception | None = None
 
         for model_name in models:
@@ -137,15 +138,23 @@ class StarterAgent:
                     if last_exc is not None:
                         raise last_exc
                     raise TimeoutError(f"Interaction retry budget ({budget_s:.0f}s) exhausted")
-
+                call_t0 = time.monotonic()
                 try:
                     print(
-                        f"[retry] calling interactions.create model={model_name} attempt={attempt + 1}/{max_retries}",
+                        f"[retry] round={round_num}/{max_rounds} calling interactions.create "
+                        f"model={model_name} attempt={attempt + 1}/{max_retries} "
+                        f"elapsed={call_t0 - run_t0:.1f}s",
                         flush=True,
                     )
-                    return self.client.interactions.create(**attempt_kwargs)
-                    
+                    interaction = self.client.interactions.create(**attempt_kwargs)
+                    print(
+                        f"[retry] round={round_num}/{max_rounds} completed interactions.create "
+                        f"model={model_name} call_elapsed={time.monotonic() - call_t0:.1f}s",
+                        flush=True,
+                    )
+                    return interaction
                 except RETRYABLE_EXCEPTIONS as exc:
+                    call_elapsed = time.monotonic() - call_t0
                     last_exc = exc
                     status = getattr(exc, "code", None) or getattr(exc, "status_code", None)
                     is_transport_or_timeout = isinstance(
@@ -164,8 +173,9 @@ class StarterAgent:
                     )
                     if not (is_transport_or_timeout or is_retryable_status) or attempt == max_retries - 1:
                         print(
-                            f"[retry] giving up on model={model_name} attempt={attempt + 1}/{max_retries} "
-                            f"type={type(exc).__name__} status={status}",
+                            f"[retry] round={round_num}/{max_rounds} giving up on model={model_name} "
+                            f"attempt={attempt + 1}/{max_retries} type={type(exc).__name__} "
+                            f"status={status} call_elapsed={call_elapsed:.1f}s",
                             flush=True,
                         )
                         break
@@ -197,7 +207,9 @@ class StarterAgent:
         next_input: Any = prompt
         previous_id = self._previous_interaction_id
 
-        for _ in range(self.config.max_tool_rounds):
+        for round_idx in range(self.config.max_tool_rounds):
+            round_num = round_idx + 1
+            
             create_kwargs: dict[str, Any] = {
                 "model": self.config.model,
                 "input": next_input,
@@ -207,14 +219,21 @@ class StarterAgent:
             if previous_id is not None:
                 create_kwargs["previous_interaction_id"] = previous_id
 
-            interaction = self._create_interaction_with_retry(create_kwargs)
+            interaction = self._create_interaction_with_retry(create_kwargs,round_num=round_num,max_rounds=self.config.max_tool_rounds)
             #interaction = self.client.interactions.create(**create_kwargs)
             previous_id = interaction.id
 
             function_results: list[dict[str, Any]] = []
             for step in getattr(interaction, "steps", None) or []:
                 if getattr(step, "type", None) == "function_call":
+                    tool_t0 = time.monotonic()
+                    print(f"[tool] round={round_num}/{self.config.max_tool_rounds} start name={step.name}", flush=True)
                     tool_output = self._execute_tool(step.name, getattr(step, "arguments", None))
+                    print(
+                        f"[tool] round={round_num}/{self.config.max_tool_rounds} end name={step.name} "
+                        f"elapsed={time.monotonic() - tool_t0:.1f}s",
+                        flush=True,
+                    )
                     function_results.append(
                         {
                             "type": "function_result",
