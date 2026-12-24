@@ -37,6 +37,7 @@ concurrency:
 
 jobs:
   run-nhl-analyst:
+    timeout-minutes: 20
     runs-on: ubuntu-latest
 
     steps:
@@ -84,6 +85,7 @@ jobs:
         run: nhl-review
 
       - name: Run weekly NHL Analyst agent
+        id: run_agent
         if: steps.schedule_guard.outputs.should_run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -110,6 +112,7 @@ jobs:
           nhl-analyst "${ARGS[@]}"
 
       - name: Upload weekly analyst artifacts
+        id: upload_artifacts
         if: steps.schedule_guard.outputs.should_run == 'true'
         uses: actions/upload-artifact@v4
         with:
@@ -117,17 +120,42 @@ jobs:
           path: |
             packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_*.md
             packages/nhl-betting/data/analyst/NHL_ANALYST_SNAPSHOT_*.json
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Commit and push updated outcomes and weekly analyst report
+        id: commit_push
         if: steps.schedule_guard.outputs.should_run == 'true'
         run: |
+          NY_DATE=$(TZ=America/New_York date +%F)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add packages/nhl-betting/data/bets.csv packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_*.md packages/nhl-betting/data/analyst/NHL_ANALYST_SNAPSHOT_*.json
           if ! git diff --cached --quiet; then
-            NY_DATE=$(TZ=America/New_York date +%F)
             git commit -m "chore: weekly NHL analyst report (${NY_DATE})"
             git push
           else
             echo "No analyst report or worksheet changes to commit."
           fi
+          
+      - name: Write job summary
+        if: always()
+        env:
+          AGENT_STATUS: ${{ steps.run_agent.outcome }}
+          UPLOAD_STATUS: ${{ steps.upload_artifacts.outcome }}
+          PUSH_STATUS: ${{ steps.commit_push.outcome }}
+          GEMINI_MODEL: ${{ env.GEMINI_MODEL }}
+          GEMINI_FALLBACK_MODEL: ${{ env.GEMINI_FALLBACK_MODEL }}
+        run: |
+          {
+            echo "### Weekly NHL Analyst Run Summary"
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Date (America/New_York) | ${NY_DATE:-unknown} |"
+            echo "| Primary Model | ${GEMINI_MODEL:-unset} |"
+            echo "| Fallback Model | ${GEMINI_FALLBACK_MODEL:-none} |"
+            echo "| Agent Step | ${AGENT_STATUS:-skipped} |"
+            echo "| Artifacts Upload | ${UPLOAD_STATUS:-skipped} |"
+            echo "| Git Push | ${PUSH_STATUS:-skipped} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+        
