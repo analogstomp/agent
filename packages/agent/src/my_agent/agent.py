@@ -37,7 +37,7 @@ class AgentConfig:
         default_factory=lambda: dict(AVAILABLE_TOOLS)
     )
     max_tool_rounds: int = 8
-    max_retries: int = 3,
+    max_retries: int = 3
     base_backoff_s: float = 2.0
 
     def __post_init__(self) -> None:
@@ -80,8 +80,8 @@ class StarterAgent:
         if fallback and fallback.strip() and fallback.strip() != self.config.model:
             models.append(fallback.strip())
 
-        max_retries = getattr(self.config, "max_retries", 3)
-        base_backoff = getattr(self.config, "base_backoff_s", 2.0)
+        max_retries = int(getattr(self.config, "max_retries", 3))
+        base_backoff = float(getattr(self.config, "base_backoff_s", 2.0))
         last_exc: Exception | None = None
 
         for model_name in models:
