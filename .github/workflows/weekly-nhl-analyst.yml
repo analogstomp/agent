@@ -128,6 +128,7 @@ jobs:
         if: steps.schedule_guard.outputs.should_run == 'true'
         run: |
           NY_DATE=$(TZ=America/New_York date +%F)
+          echo "NY_DATE=${NY_DATE}" >> "$GITHUB_ENV"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add packages/nhl-betting/data/bets.csv packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_*.md packages/nhl-betting/data/analyst/NHL_ANALYST_SNAPSHOT_*.json
