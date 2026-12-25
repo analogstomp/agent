@@ -416,6 +416,7 @@ def test_daily_workflow_writes_branded_html_report(tmp_path: Path, monkeypatch) 
     assert "KOSTY" in content
     assert '<svg class="ticket-logo"' in content
     assert 'aria-label="Kosty Covers logo"' in content
+    assert "text-transform: uppercase; color: #ddffff;" in content
     assert "logo-placeholder" not in content
     assert "DATE: 2026-12-14" in content
     assert "TB vs STL" in content
