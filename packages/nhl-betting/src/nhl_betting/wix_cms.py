@@ -5,15 +5,18 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shlex
 import subprocess
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import requests
+from bs4 import BeautifulSoup, NavigableString, Tag
 from dotenv import load_dotenv
 
 from nhl_betting.constants import REQUEST_TIMEOUT_SECONDS, WORKFLOW_TIMEZONE
@@ -23,17 +26,23 @@ from nhl_betting.storage import BetRow, _atomic_write_text, get_data_paths, load
 DEFAULT_WIX_API_BASE_URL = "https://www.wixapis.com/wix-data/v2"
 DEFAULT_WIX_REPORTS_COLLECTION = "NhlDailyReports"
 DEFAULT_WIX_BETS_COLLECTION = "NhlBets"
+DEFAULT_WIX_INSIGHTS_COLLECTION = "Insights"
 
 
 @dataclass(frozen=True, slots=True)
 class WixCMSConfig:
-    """Configuration for syncing daily reports and bets to a future Wix CMS site."""
+    """Configuration for syncing daily reports, bets, and weekly insights to Wix CMS."""
 
     api_key: str = ""
     site_id: str = ""
     reports_collection: str = DEFAULT_WIX_REPORTS_COLLECTION
     bets_collection: str = DEFAULT_WIX_BETS_COLLECTION
     command: str = ""
+    insights_collection: str = DEFAULT_WIX_INSIGHTS_COLLECTION
+    insights_command: str = ""
+    insights_publish_date_field: str = "publishDate"
+    insights_title_field: str = "title"
+    insights_rich_content_field: str = "richContent"
     api_base_url: str = DEFAULT_WIX_API_BASE_URL
 
     @property
@@ -47,9 +56,18 @@ class WixCMSConfig:
         return bool(self.command)
 
     @property
+    def is_insights_command_configured(self) -> bool:
+        """Return True when the weekly Insights CMS command is configured."""
+        return bool(self.insights_command)
+
+    @property
     def is_configured(self) -> bool:
         """Return True when either the Wix REST API or command hook is configured."""
-        return self.is_api_configured or self.is_command_configured
+        return (
+            self.is_api_configured
+            or self.is_command_configured
+            or self.is_insights_command_configured
+        )
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> WixCMSConfig:
@@ -65,6 +83,17 @@ class WixCMSConfig:
                 source.get("WIX_BETS_COLLECTION", "").strip() or DEFAULT_WIX_BETS_COLLECTION
             ),
             command=source.get("WIX_CMS_COMMAND", "").strip(),
+            insights_collection=(
+                source.get("WIX_INSIGHTS_COLLECTION", "").strip() or DEFAULT_WIX_INSIGHTS_COLLECTION
+            ),
+            insights_command=source.get("WIX_INSIGHTS_CMS_COMMAND", "").strip(),
+            insights_publish_date_field=(
+                source.get("WIX_INSIGHTS_PUBLISH_DATE_FIELD", "").strip() or "publishDate"
+            ),
+            insights_title_field=(source.get("WIX_INSIGHTS_TITLE_FIELD", "").strip() or "title"),
+            insights_rich_content_field=(
+                source.get("WIX_INSIGHTS_RICH_CONTENT_FIELD", "").strip() or "richContent"
+            ),
             api_base_url=(
                 source.get("WIX_API_BASE_URL", "").strip().rstrip("/") or DEFAULT_WIX_API_BASE_URL
             ),
@@ -157,6 +186,234 @@ def build_wix_sync_payload(
     }
 
 
+def _ricos_text(text: str, decorations: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    return {
+        "type": "TEXT",
+        "textData": {"text": text, "decorations": decorations or []},
+    }
+
+
+def _inline_rich_content(element: Tag, *, table_header: bool = False) -> list[dict[str, Any]]:
+    nodes: list[dict[str, Any]] = []
+    for text_node in element.descendants:
+        if not isinstance(text_node, NavigableString):
+            continue
+        text = re.sub(r"\s+", " ", str(text_node))
+        if not text:
+            continue
+
+        ancestors: list[Tag] = []
+        ancestor = text_node.parent
+        while isinstance(ancestor, Tag) and ancestor is not element:
+            ancestors.append(ancestor)
+            ancestor = ancestor.parent
+        tag_names = {tag.name for tag in ancestors}
+        decorations: list[dict[str, Any]] = []
+        if table_header or tag_names.intersection({"b", "strong"}):
+            decorations.append({"type": "BOLD", "fontWeightValue": 700})
+        if "i" in tag_names or "em" in tag_names:
+            decorations.append({"type": "ITALIC", "italicData": True})
+        if table_header:
+            decorations.append({"type": "COLOR", "colorData": {"foreground": "#FFFFFF"}})
+        link = next((tag for tag in ancestors if tag.name == "a"), None)
+        if link:
+            href = link.get("href", "")
+            parsed_url = urlsplit(href)
+            if parsed_url.scheme in {"http", "https"} and parsed_url.netloc:
+                decorations.append(
+                    {
+                        "type": "LINK",
+                        "linkData": {
+                            "link": {"url": href, "target": "BLANK"},
+                        },
+                    }
+                )
+        if nodes and nodes[-1]["textData"]["decorations"] == decorations:
+            nodes[-1]["textData"]["text"] += text
+        else:
+            nodes.append(_ricos_text(text, decorations))
+    return nodes
+
+
+def _ricos_paragraph(element: Tag, *, table_header: bool = False) -> dict[str, Any]:
+    return {
+        "type": "PARAGRAPH",
+        "nodes": _inline_rich_content(element, table_header=table_header),
+        "paragraphData": {"textStyle": {"textAlignment": "AUTO"}},
+    }
+
+
+def _ricos_table(table: Tag) -> dict[str, Any] | None:
+    html_rows = table.find_all("tr")
+    if not html_rows:
+        return None
+
+    column_count = max(
+        (len(row.find_all(["th", "td"], recursive=False)) for row in html_rows),
+        default=0,
+    )
+    if not column_count:
+        return None
+
+    rows: list[dict[str, Any]] = []
+    for row_index, html_row in enumerate(html_rows):
+        html_cells = html_row.find_all(["th", "td"], recursive=False)
+        is_header = row_index == 0 and bool(html_row.find_parent("thead"))
+        cells: list[dict[str, Any]] = []
+        for column_index in range(column_count):
+            cell = html_cells[column_index] if column_index < len(html_cells) else None
+            is_header_cell = is_header or (cell is not None and cell.name == "th")
+            cell_data: dict[str, Any] = {
+                "cellStyle": {"verticalAlignment": "MIDDLE"},
+                "borderColors": {},
+            }
+            if is_header_cell:
+                cell_data["cellStyle"]["backgroundColor"] = "#116DFF"
+            paragraph = (
+                _ricos_paragraph(cell, table_header=is_header_cell)
+                if cell is not None
+                else {"type": "PARAGRAPH", "nodes": [], "paragraphData": {}}
+            )
+            cells.append(
+                {
+                    "type": "TABLE_CELL",
+                    "tableCellData": cell_data,
+                    "nodes": [paragraph],
+                }
+            )
+        rows.append({"type": "TABLE_ROW", "nodes": cells})
+
+    width = 100 // column_count
+    widths = [width] * column_count
+    widths[-1] += 100 - sum(widths)
+    return {
+        "type": "TABLE",
+        "nodes": rows,
+        "tableData": {
+            "dimensions": {
+                "colsWidthRatio": widths,
+                "colsMinWidth": [120] * column_count,
+                "rowsHeight": [47] * len(rows),
+            }
+        },
+    }
+
+
+def _ricos_block(element: Tag) -> list[dict[str, Any]]:
+    name = element.name.lower()
+    if name in {"h1", "h2", "h3", "h4", "h5", "h6"}:
+        return [
+            {
+                "type": "HEADING",
+                "nodes": _inline_rich_content(element),
+                "headingData": {
+                    "level": int(name[1]),
+                    "textStyle": {"textAlignment": "AUTO"},
+                },
+            }
+        ]
+    if name == "p":
+        return [_ricos_paragraph(element)]
+    if name in {"ul", "ol"}:
+        list_items = []
+        for item in element.find_all("li", recursive=False):
+            list_items.append({"type": "LIST_ITEM", "nodes": [_ricos_paragraph(item)]})
+        list_type = "ORDERED_LIST" if name == "ol" else "BULLETED_LIST"
+        list_data_key = "orderedListData" if name == "ol" else "bulletedListData"
+        return [
+            {
+                "type": list_type,
+                "nodes": list_items,
+                list_data_key: {"indentation": 0},
+            }
+        ]
+    if name == "blockquote":
+        paragraphs = [_ricos_paragraph(child) for child in element.find_all("p", recursive=False)]
+        if not paragraphs:
+            paragraphs = [_ricos_paragraph(element)]
+        return [
+            {
+                "type": "BLOCKQUOTE",
+                "nodes": paragraphs,
+                "blockquoteData": {"indentation": 1},
+            }
+        ]
+    if name == "hr":
+        return [
+            {
+                "type": "DIVIDER",
+                "dividerData": {
+                    "lineStyle": "SINGLE",
+                    "width": "LARGE",
+                    "alignment": "CENTER",
+                },
+            }
+        ]
+    if name == "pre":
+        code = element.get_text()
+        return [
+            {
+                "type": "CODE_BLOCK",
+                "nodes": [_ricos_text(code)] if code else [],
+                "codeBlockData": {"textStyle": {"textAlignment": "AUTO"}},
+            }
+        ]
+    if name == "table":
+        table = _ricos_table(element)
+        return [table] if table else []
+
+    blocks: list[dict[str, Any]] = []
+    for child in element.children:
+        if isinstance(child, Tag):
+            blocks.extend(_ricos_block(child))
+    return blocks
+
+
+def html_to_wix_rich_content(html_content: str) -> dict[str, Any]:
+    """Convert report HTML into Wix Ricos nodes for a CMS Rich Content field."""
+    soup = BeautifulSoup(html_content, "html.parser")
+    content_root = soup.find("main") or soup.body or soup
+    blocks: list[dict[str, Any]] = []
+    for child in content_root.children:
+        if isinstance(child, Tag):
+            blocks.extend(_ricos_block(child))
+    if not blocks:
+        raise ValueError("Weekly report HTML contains no supported Rich Content blocks.")
+
+    nodes: list[dict[str, Any]] = []
+    for block in blocks:
+        if nodes:
+            nodes.append({"type": "PARAGRAPH"})
+        nodes.append(block)
+    return {"nodes": nodes}
+
+
+def build_weekly_insight_payload(
+    date_iso: str,
+    report_html: str,
+    config: WixCMSConfig | None = None,
+) -> dict[str, Any]:
+    """Build an idempotent Wix Insights item with HTML converted to Ricos content."""
+    resolved = config or WixCMSConfig.from_env()
+    publish_date = datetime.strptime(date_iso, "%Y-%m-%d").replace(
+        hour=12, minute=0, second=0, microsecond=0, tzinfo=UTC
+    )
+    title = f"NHL Weekly Edge & Refinement Report ({date_iso})"
+    insight_item = {
+        "_id": f"weekly_nhl_report_{date_iso.replace('-', '_')}",
+        resolved.insights_publish_date_field: publish_date.isoformat().replace("+00:00", "Z"),
+        resolved.insights_title_field: title,
+        resolved.insights_rich_content_field: html_to_wix_rich_content(report_html),
+    }
+    return {
+        "schemaVersion": 1,
+        "date": date_iso,
+        "collections": {"insights": resolved.insights_collection},
+        "insightItem": insight_item,
+        "sourceHtml": report_html,
+    }
+
+
 def write_wix_payload(payload_path: Path, payload: Mapping[str, Any]) -> Path:
     """Atomically write the Wix CMS sync payload to JSON."""
     _atomic_write_text(payload_path, json.dumps(payload, indent=2) + "\n")
@@ -164,7 +421,7 @@ def write_wix_payload(payload_path: Path, payload: Mapping[str, Any]) -> Path:
 
 
 class WixCMSClient:
-    """Client for pushing daily reports and bet rows to Wix Data v2 collections."""
+    """Client for pushing reports and bet rows to Wix Data v2 collections."""
 
     def __init__(self, config: WixCMSConfig, session: requests.Session | None = None) -> None:
         if not config.is_api_configured:
@@ -187,6 +444,22 @@ class WixCMSClient:
             "dataItem": {
                 "id": report_item.get("_id"),
                 "data": dict(report_item),
+            },
+        }
+        response = self.session.post(
+            url, headers=self._headers(), json=body, timeout=REQUEST_TIMEOUT_SECONDS
+        )
+        response.raise_for_status()
+        return response.json() if response.content else {}
+
+    def save_insight(self, insight_item: Mapping[str, Any]) -> dict[str, Any]:
+        """Insert or update a weekly report in the Wix Insights collection."""
+        url = f"{self.config.api_base_url}/items/save"
+        body = {
+            "dataCollectionId": self.config.insights_collection,
+            "dataItem": {
+                "id": insight_item.get("_id"),
+                "data": {key: value for key, value in insight_item.items() if key != "_id"},
             },
         }
         response = self.session.post(
@@ -220,12 +493,16 @@ def run_wix_command(
     """Invoke a configured Wix CMS command/script with payload path, env, and JSON stdin."""
     argv = shlex.split(command)
     if not argv:
-        raise ValueError("WIX_CMS_COMMAND cannot be empty when configured.")
+        raise ValueError("Configured Wix CMS command cannot be empty.")
     env = dict(os.environ)
     env["WIX_PAYLOAD_PATH"] = str(payload_path)
     env["WIX_REPORT_DATE"] = str(payload.get("date", ""))
     env["WIX_REPORTS_COLLECTION"] = config.reports_collection
     env["WIX_BETS_COLLECTION"] = config.bets_collection
+    env["WIX_INSIGHTS_COLLECTION"] = config.insights_collection
+    env["WIX_INSIGHTS_PUBLISH_DATE_FIELD"] = config.insights_publish_date_field
+    env["WIX_INSIGHTS_TITLE_FIELD"] = config.insights_title_field
+    env["WIX_INSIGHTS_RICH_CONTENT_FIELD"] = config.insights_rich_content_field
     subprocess.run(
         [*argv, str(payload_path)],
         input=json.dumps(payload),
@@ -245,27 +522,37 @@ def sync_wix_payload(
     """Write the Wix CMS payload and sync via command hook and/or Wix Data REST API."""
     resolved = config or WixCMSConfig.from_env()
     write_wix_payload(payload_path, payload)
+    is_weekly_insight = "insightItem" in payload
+    command = resolved.insights_command if is_weekly_insight else resolved.command
 
-    if not resolved.is_configured:
+    if not command and not resolved.is_api_configured:
+        required_config = (
+            "WIX_INSIGHTS_CMS_COMMAND or WIX_API_KEY + WIX_SITE_ID"
+            if is_weekly_insight
+            else "WIX_CMS_COMMAND or WIX_API_KEY + WIX_SITE_ID"
+        )
         return WixSyncResult(
             payload_path=payload_path,
             synced=False,
             mode="staged",
             message=(
                 f"Staged Wix CMS payload at {payload_path}. "
-                "Set WIX_CMS_COMMAND or WIX_API_KEY + WIX_SITE_ID to enable live sync."
+                f"Set {required_config} to enable live sync."
             ),
         )
 
     modes: list[str] = []
-    if resolved.is_command_configured:
-        run_wix_command(resolved.command, payload_path, payload, resolved)
+    if command:
+        run_wix_command(command, payload_path, payload, resolved)
         modes.append("command")
 
     if resolved.is_api_configured:
         client = WixCMSClient(resolved, session=session)
-        client.save_daily_report(payload["reportItem"])
-        client.save_bets(payload["betItems"])
+        if is_weekly_insight:
+            client.save_insight(payload["insightItem"])
+        else:
+            client.save_daily_report(payload["reportItem"])
+            client.save_bets(payload["betItems"])
         modes.append("api")
 
     mode_label = "+".join(modes)
@@ -292,18 +579,33 @@ def main() -> int:
         help="Explicit path to an existing Wix CMS JSON payload file.",
     )
     parser.add_argument(
+        "--weekly-report-html",
+        type=Path,
+        help="Publish this weekly analyst HTML report to the Wix Insights collection.",
+    )
+    parser.add_argument(
         "--strict",
         action="store_true",
-        help="Exit non-zero if neither WIX_CMS_COMMAND nor WIX_API_KEY/WIX_SITE_ID is set.",
+        help="Exit non-zero if no command or Wix API credentials are configured for this payload.",
     )
     args = parser.parse_args()
 
     target_date = args.date or datetime.now(WORKFLOW_TIMEZONE).date().isoformat()
     paths = get_data_paths(args.data_dir)
-    payload_path = args.payload or paths.wix_payload_file(target_date)
+    if args.weekly_report_html and not args.date:
+        parser.error("--date is required when publishing --weekly-report-html.")
+
+    payload_path = args.payload or (
+        paths.wix_dir / f"wix_payload_weekly_{target_date.replace('-', '_')}.json"
+        if args.weekly_report_html
+        else paths.wix_payload_file(target_date)
+    )
     config = WixCMSConfig.from_env()
 
-    if payload_path.exists():
+    if args.weekly_report_html:
+        report_html = args.weekly_report_html.read_text(encoding="utf-8")
+        payload = build_weekly_insight_payload(target_date, report_html, config=config)
+    elif payload_path.exists():
         payload = json.loads(payload_path.read_text(encoding="utf-8"))
     else:
         report_path = paths.report_file(target_date)

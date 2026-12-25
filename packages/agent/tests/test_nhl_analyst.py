@@ -341,8 +341,6 @@ def test_run_weekly_analysis_with_mock_agent_and_no_llm(tmp_path: Path) -> None:
     assert result.contexts_enriched == 1
     assert result.report_path.is_file()
     assert result.report_html_path.is_file()
-    assert result.published_html_path.is_file()
-    assert (data_dir / "analyst" / "site" / "index.html").is_file()
     assert result.snapshot_path.is_file()
     assert "Executive Edge Summary" in result.report_markdown
     assert "Deterministic Telemetry Appendix" in result.report_markdown

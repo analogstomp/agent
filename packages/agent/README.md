@@ -30,8 +30,7 @@ packages/agent/
    ```
 
 4. Run the weekly NHL Analyst agent. It reads `packages/nhl-betting/data/bets.csv` and writes
-   Markdown, dated HTML, JSON, and the stable `site/weekly-nhl-report.html` page under
-   `packages/nhl-betting/data/analyst/`:
+   dated Markdown, HTML, and JSON files under `packages/nhl-betting/data/analyst/`:
 
    ```bash
    nhl-analyst
@@ -39,10 +38,11 @@ packages/agent/
    nhl-analyst --no-llm --no-scrape
    ```
 
-The weekly GitHub Actions workflow publishes the latest HTML report at
-[`https://analogstomp.github.io/agent/weekly-nhl-report.html`](https://analogstomp.github.io/agent/weekly-nhl-report.html).
-The report page uses a scrollable layout and is publicly accessible for website embeds.
-The `Publish Existing Weekly NHL Report` workflow deploys the committed page without generating a new report.
+The weekly GitHub Actions workflow converts the HTML report to Wix Rich Content and upserts an
+item into the Wix `Insights` collection. The default field IDs are `publishDate`, `title`, and
+`richContent`; configure the Wix Data API credentials or `WIX_INSIGHTS_CMS_COMMAND` in repository
+secrets/variables. Use the `Publish Existing Weekly NHL Report to Wix` workflow with an existing
+report date to retry publishing without rerunning the analysis.
 
 ## Development
 

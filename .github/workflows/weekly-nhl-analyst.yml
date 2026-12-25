@@ -7,6 +7,8 @@ name: Weekly NHL Analyst Agent
 # Optional GitHub Repository Secrets / Variables:
 #   - GEMINI_MODEL (defaults to gemini-4-hydrogen)
 #   - SMTP_HOST, SMTP_PORT, SMTP_USE_SSL, SMTP_USERNAME, SMTP_PASSWORD, EMAIL_FROM, EMAIL_TO
+#   - WIX_API_KEY + WIX_SITE_ID, or WIX_INSIGHTS_CMS_COMMAND
+#   - WIX_INSIGHTS_COLLECTION and Wix Insights field-ID variables
 
 on:
   schedule:
@@ -30,8 +32,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: weekly-nhl-analyst
@@ -41,9 +41,6 @@ jobs:
   run-nhl-analyst:
     timeout-minutes: 20
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Check America/New_York schedule window
@@ -103,40 +100,71 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          REPORT_DATE_INPUT: ${{ inputs.date }}
         run: |
+          REPORT_DATE="$REPORT_DATE_INPUT"
+          if [ -z "$REPORT_DATE" ]; then
+            REPORT_DATE=$(TZ=America/New_York date +%F)
+          fi
+          if ! [[ "$REPORT_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || ! python -c 'from datetime import date; import sys; date.fromisoformat(sys.argv[1])' "$REPORT_DATE"; then
+            echo "Report date must be a valid YYYY-MM-DD date." >&2
+            exit 1
+          fi
+          echo "REPORT_DATE=${REPORT_DATE}" >> "$GITHUB_ENV"
+
           ARGS=()
           if [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ inputs.use_llm }}" != "true" ]; then
             ARGS+=(--no-llm)
           fi
-          if [ -n "${{ inputs.date }}" ]; then
-            ARGS+=(--date "${{ inputs.date }}")
-          fi
+          ARGS+=(--date "$REPORT_DATE")
           if { [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ inputs.send_email }}" = "true" ]; } && [ -n "$SMTP_HOST" ] && [ -n "$EMAIL_TO" ]; then
             ARGS+=(--send-email)
           fi
           nhl-analyst "${ARGS[@]}"
 
+      - name: Publish weekly report to Wix Insights CMS
+        id: wix_publish
+        if: steps.schedule_guard.outputs.should_run == 'true'
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          WIX_SITE_ID: ${{ secrets.WIX_SITE_ID }}
+          WIX_API_BASE_URL: ${{ vars.WIX_API_BASE_URL }}
+          WIX_INSIGHTS_COLLECTION: ${{ vars.WIX_INSIGHTS_COLLECTION || 'Insights' }}
+          WIX_INSIGHTS_PUBLISH_DATE_FIELD: ${{ vars.WIX_INSIGHTS_PUBLISH_DATE_FIELD || 'publishDate' }}
+          WIX_INSIGHTS_TITLE_FIELD: ${{ vars.WIX_INSIGHTS_TITLE_FIELD || 'title' }}
+          WIX_INSIGHTS_RICH_CONTENT_FIELD: ${{ vars.WIX_INSIGHTS_RICH_CONTENT_FIELD || 'richContent' }}
+          WIX_INSIGHTS_CMS_COMMAND: ${{ vars.WIX_INSIGHTS_CMS_COMMAND || secrets.WIX_INSIGHTS_CMS_COMMAND }}
+        run: |
+          REPORT_SLUG=$(printf '%s' "$REPORT_DATE" | tr '-' '_')
+          nhl-wix-sync \
+            --data-dir packages/nhl-betting/data \
+            --weekly-report-html "packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_${REPORT_SLUG}.html" \
+            --date "$REPORT_DATE" \
+            --strict
+
       - name: Upload weekly analyst artifacts
         id: upload_artifacts
-        if: steps.schedule_guard.outputs.should_run == 'true'
+        if: always() && steps.schedule_guard.outputs.should_run == 'true' && steps.run_agent.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: nhl-analyst-reports
           path: |
             packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_*.md
+            packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_*.html
             packages/nhl-betting/data/analyst/NHL_ANALYST_SNAPSHOT_*.json
+            packages/nhl-betting/data/wix/wix_payload_weekly_*.json
           if-no-files-found: warn
           retention-days: 30
 
       - name: Commit and push updated outcomes and weekly analyst report
         id: commit_push
-        if: steps.schedule_guard.outputs.should_run == 'true'
+        if: always() && steps.schedule_guard.outputs.should_run == 'true' && steps.run_agent.outcome == 'success'
         run: |
-          NY_DATE=$(TZ=America/New_York date +%F)
+          NY_DATE="$REPORT_DATE"
           echo "NY_DATE=${NY_DATE}" >> "$GITHUB_ENV"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add packages/nhl-betting/data/bets.csv packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_*.md packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_*.html packages/nhl-betting/data/analyst/NHL_ANALYST_SNAPSHOT_*.json packages/nhl-betting/data/analyst/site
+          git add packages/nhl-betting/data/bets.csv packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_*.md packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_*.html packages/nhl-betting/data/analyst/NHL_ANALYST_SNAPSHOT_*.json packages/nhl-betting/data/wix/wix_payload_weekly_*.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: weekly NHL analyst report (${NY_DATE})"
             git push
@@ -144,30 +172,13 @@ jobs:
             echo "No analyst report or worksheet changes to commit."
           fi
 
-      - name: Configure GitHub Pages
-        if: steps.schedule_guard.outputs.should_run == 'true'
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
-      - name: Upload weekly report site
-        if: steps.schedule_guard.outputs.should_run == 'true'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: packages/nhl-betting/data/analyst/site
-
-      - name: Deploy weekly report to GitHub Pages
-        id: deployment
-        if: steps.schedule_guard.outputs.should_run == 'true'
-        uses: actions/deploy-pages@v4
-
       - name: Write job summary
         if: always()
         env:
           AGENT_STATUS: ${{ steps.run_agent.outcome }}
+          WIX_PUBLISH_STATUS: ${{ steps.wix_publish.outcome }}
           UPLOAD_STATUS: ${{ steps.upload_artifacts.outcome }}
           PUSH_STATUS: ${{ steps.commit_push.outcome }}
-          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
           GEMINI_MODEL: ${{ env.GEMINI_MODEL }}
           GEMINI_FALLBACK_MODEL: ${{ env.GEMINI_FALLBACK_MODEL }}
         run: |
@@ -179,8 +190,8 @@ jobs:
             echo "| Primary Model | ${GEMINI_MODEL:-unset} |"
             echo "| Fallback Model | ${GEMINI_FALLBACK_MODEL:-none} |"
             echo "| Agent Step | ${AGENT_STATUS:-skipped} |"
+            echo "| Wix CMS Publish | ${WIX_PUBLISH_STATUS:-skipped} |"
             echo "| Artifacts Upload | ${UPLOAD_STATUS:-skipped} |"
             echo "| Git Push | ${PUSH_STATUS:-skipped} |"
-            echo "| Published HTML | ${PAGES_URL:-not deployed} |"
           } >> "$GITHUB_STEP_SUMMARY"
         

@@ -92,12 +92,19 @@ packages/nhl-betting/
 - **Required GitHub Repository Secrets:**
   - `SMTP_HOST`, `SMTP_PORT` (optional, default `587`), `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_TO`, and optionally `EMAIL_FROM` / `SMTP_USE_SSL`.
 
-### Step 7 — Wix CMS Provisioning for Future Website (`wix_cms.py` / `nhl-wix-sync`)
+### Step 7 — Wix CMS Publishing (`wix_cms.py` / `nhl-wix-sync`)
 - Passing `--publish-wix` (or setting `NHL_WIX_ENABLED=true`) writes a structured JSON payload to `data/wix/wix_payload_YYYY_MM_DD.json` containing both the `reportItem` (for `WIX_REPORTS_COLLECTION`, default `NhlDailyReports`) and `betItems` (for `WIX_BETS_COLLECTION`, default `NhlBets`) with deterministic `_id` keys for idempotent upserts.
-- **Two ways to connect your future Wix website:**
-  1. **Wix Data REST API v2:** Set GitHub Secrets `WIX_API_KEY` and `WIX_SITE_ID` (and optional variables `WIX_REPORTS_COLLECTION` / `WIX_BETS_COLLECTION`) to automatically upsert items via `https://www.wixapis.com/wix-data/v2`.
-  2. **Custom Wix CMS Command Hook:** Set `WIX_CMS_COMMAND` (e.g., a Wix CLI / Node script) to invoke any external command; it receives the payload file path as its argument, `WIX_PAYLOAD_PATH` / `WIX_REPORT_DATE` / collection names in env vars, and the full JSON payload on `stdin`.
-- When neither `WIX_CMS_COMMAND` nor `WIX_API_KEY`+`WIX_SITE_ID` is set yet, `--publish-wix` safely stages `data/wix/wix_payload_YYYY_MM_DD.json` without failing. You can also run sync standalone anytime via `.venv/bin/nhl-wix-sync`.
+- The weekly analyst workflow saves a dated HTML report, converts its headings, paragraphs, lists, links, and tables into Wix Ricos Rich Content nodes, and upserts one dated item into the `Insights` collection. Default field IDs are `publishDate`, `title`, and `richContent`; set `WIX_INSIGHTS_COLLECTION` and the `WIX_INSIGHTS_*_FIELD` variables to match the collection's actual IDs.
+- **Two ways to publish to Wix:**
+  1. **Wix Data REST API v2:** Set GitHub Secrets `WIX_API_KEY` and `WIX_SITE_ID` (and optional collection variables) to upsert daily reports, bets, and the weekly Insights item via `https://www.wixapis.com/wix-data/v2`.
+  2. **Custom Wix CMS Commands:** Set `WIX_CMS_COMMAND` for daily payloads and/or `WIX_INSIGHTS_CMS_COMMAND` for weekly reports. The weekly command receives `WIX_PAYLOAD_PATH`, `WIX_REPORT_DATE`, Insights collection/field IDs in its environment, and the payload JSON on `stdin`; `insightItem.richContent` contains the converted Wix-compatible Ricos document.
+- If no Wix API credentials or command are configured, daily `--publish-wix` stages its payload without failing. The weekly GitHub Action runs `nhl-wix-sync --strict` and reports a failure when the Insights item cannot be published; the JSON payload is still retained for retry.
+- To publish an already-generated weekly HTML report without running analysis again:
+  ```bash
+  .venv/bin/nhl-wix-sync \
+    --weekly-report-html data/analyst/NHL_ANALYST_REPORT_2026_12_24.html \
+    --date 2026-12-24 --strict
+  ```
 
 ---
 

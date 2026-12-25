@@ -13,8 +13,8 @@ This repository contains two independent Python 3.11+ packages under `packages/`
 .
 ├── .github/workflows/
 │   ├── daily-nhl-betting.yml      # Daily GitHub Actions job targeting packages/nhl-betting
-│   ├── weekly-nhl-analyst.yml     # Weekly analyst report generation and Pages publishing
-│   └── publish-weekly-report.yml  # Publish the existing report without rerunning analysis
+│   ├── weekly-nhl-analyst.yml     # Weekly report generation and Wix Insights publishing
+│   └── publish-existing-weekly-report-to-wix.yml # Publish an existing report without analysis
 ├── .vscode/                       # Shared workspace interpreter, debugger, and Ruff settings
 ├── packages/
 │   ├── agent/                     # Independent Gemini starter agent package
@@ -38,5 +38,5 @@ This repository contains two independent Python 3.11+ packages under `packages/`
   ../../.venv/bin/nhl-daily
   ```
 
-The weekly analyst HTML report is published at
-[`https://analogstomp.github.io/agent/weekly-nhl-report.html`](https://analogstomp.github.io/agent/weekly-nhl-report.html).
+The weekly analyst workflow converts its generated HTML to Wix Rich Content and upserts it
+into the `Insights` CMS collection.

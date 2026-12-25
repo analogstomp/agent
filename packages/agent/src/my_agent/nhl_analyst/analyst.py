@@ -70,7 +70,6 @@ class NHLAnalystResult:
     date_iso: str
     report_path: Path
     report_html_path: Path
-    published_html_path: Path
     snapshot_path: Path
     rows_analyzed: int
     contexts_enriched: int
@@ -453,16 +452,11 @@ def run_weekly_analysis(
     date_slug = target_date.replace("-", "_")
     report_path = output_dir / f"NHL_ANALYST_REPORT_{date_slug}.md"
     report_html_path = output_dir / f"NHL_ANALYST_REPORT_{date_slug}.html"
-    site_dir = output_dir / "site"
-    published_html_path = site_dir / "weekly-nhl-report.html"
     snapshot_path = output_dir / f"NHL_ANALYST_SNAPSHOT_{date_slug}.json"
 
     report_html = _build_report_html(report_markdown, target_date)
     report_path.write_text(report_markdown, encoding="utf-8")
     report_html_path.write_text(report_html, encoding="utf-8")
-    site_dir.mkdir(parents=True, exist_ok=True)
-    published_html_path.write_text(report_html, encoding="utf-8")
-    (site_dir / "index.html").write_text(report_html, encoding="utf-8")
     snapshot_path.write_text(json.dumps(snapshot, indent=2) + "\n", encoding="utf-8")
 
     email_sent = False
@@ -474,7 +468,6 @@ def run_weekly_analysis(
         date_iso=target_date,
         report_path=report_path,
         report_html_path=report_html_path,
-        published_html_path=published_html_path,
         snapshot_path=snapshot_path,
         rows_analyzed=len(rows),
         contexts_enriched=len(contexts_by_url),

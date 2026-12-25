@@ -21,6 +21,7 @@ from nhl_betting.storage import (
 )
 from nhl_betting.wix_cms import (
     WixCMSConfig,
+    build_weekly_insight_payload,
     build_wix_sync_payload,
     sync_wix_payload,
 )
@@ -487,3 +488,98 @@ def test_wix_sync_supports_command_hook_and_rest_api(tmp_path: Path) -> None:
     assert posted[0][0] == "https://www.wixapis.com/wix-data/v2/items/save"
     assert posted[1][0] == "https://www.wixapis.com/wix-data/v2/bulk/items/save"
     assert posted[0][1]["wix-site-id"] == "site-123"
+
+
+def test_weekly_wix_sync_converts_html_to_rich_content_and_saves_insight(
+    tmp_path: Path,
+) -> None:
+    report_html = """
+    <html><body><main>
+      <h1>Weekly Report</h1>
+      <p>Summary with <strong>bold</strong> and
+        <a href="https://example.com/report">a source</a>.</p>
+      <ul><li>First point</li><li>Second point</li></ul>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Market</th><th>Result</th></tr></thead>
+        <tbody><tr><td>Tie</td><td>WIN</td></tr></tbody>
+      </table></div>
+    </main></body></html>
+    """
+    payload = build_weekly_insight_payload("2026-12-24", report_html)
+    insight_item = payload["insightItem"]
+    rich_nodes = insight_item["richContent"]["nodes"]
+    content_blocks = [
+        node for node in rich_nodes if node["type"] != "PARAGRAPH" or node.get("nodes")
+    ]
+
+    assert payload["collections"]["insights"] == "Insights"
+    assert insight_item["publishDate"] == "2026-12-24T12:00:00Z"
+    assert insight_item["title"] == "NHL Weekly Edge & Refinement Report (2026-12-24)"
+    assert [node["type"] for node in content_blocks] == [
+        "HEADING",
+        "PARAGRAPH",
+        "BULLETED_LIST",
+        "TABLE",
+    ]
+    paragraph_text = content_blocks[1]["nodes"]
+    assert paragraph_text[1]["textData"]["decorations"] == [
+        {"type": "BOLD", "fontWeightValue": 700}
+    ]
+    assert paragraph_text[3]["textData"]["decorations"][0]["type"] == "LINK"
+    table = content_blocks[-1]
+    assert table["nodes"][0]["nodes"][0]["type"] == "TABLE_CELL"
+    assert table["nodes"][0]["nodes"][0]["nodes"][0]["nodes"][0]["type"] == "TEXT"
+
+    marker = tmp_path / "insights_command.json"
+    hook_script = tmp_path / "wix_insights_hook.py"
+    hook_script.write_text(
+        "import json, os, pathlib, sys\n"
+        f"pathlib.Path({str(marker)!r}).write_text("
+        "json.dumps({'collection': os.environ['WIX_INSIGHTS_COLLECTION'], "
+        "'date_field': os.environ['WIX_INSIGHTS_PUBLISH_DATE_FIELD'], "
+        "'rich_content_type': json.loads(sys.stdin.read())['insightItem']['richContent']"
+        "['nodes'][0]['type']}), encoding='utf-8')\n",
+        encoding="utf-8",
+    )
+
+    posted: list[dict] = []
+
+    class FakeResp:
+        content = b"{}"
+
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict:
+            return {"ok": True}
+
+    class FakeSession:
+        def post(self, url: str, *, headers: dict, json: dict, timeout: int):
+            posted.append(json)
+            return FakeResp()
+
+    config = WixCMSConfig(
+        api_key="wix-secret",
+        site_id="site-123",
+        insights_command=f"{sys.executable} {hook_script}",
+    )
+    payload_path = tmp_path / "weekly-wix-payload.json"
+    result = sync_wix_payload(
+        payload,
+        payload_path,
+        config=config,
+        session=FakeSession(),  # type: ignore[arg-type]
+    )
+
+    assert result.synced is True
+    assert result.mode == "command+api"
+    assert json.loads(marker.read_text(encoding="utf-8")) == {
+        "collection": "Insights",
+        "date_field": "publishDate",
+        "rich_content_type": "HEADING",
+    }
+    assert len(posted) == 1
+    assert posted[0]["dataCollectionId"] == "Insights"
+    assert posted[0]["dataItem"]["data"]["richContent"] == insight_item["richContent"]
+    assert posted[0]["dataItem"]["id"] == insight_item["_id"]
+    assert "_id" not in posted[0]["dataItem"]["data"]
