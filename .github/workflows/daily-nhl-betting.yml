@@ -22,6 +22,11 @@ on:
         required: false
         default: true
         type: boolean
+      force_refresh:
+        description: "Re-scrape and republish even if today's report is already marked complete"
+        required: false
+        default: false
+        type: boolean
 concurrency:
   group: daily-nhl-betting
   cancel-in-progress: false
@@ -95,6 +100,9 @@ jobs:
           fi
           if [ -n "${{ inputs.date }}" ]; then
             ARGS+=(--date "${{ inputs.date }}")
+          fi
+          if [ "${{ inputs.force_refresh }}" = "true" ]; then
+            ARGS+=(--force-refresh)
           fi
           nhl-daily "${ARGS[@]}"
 

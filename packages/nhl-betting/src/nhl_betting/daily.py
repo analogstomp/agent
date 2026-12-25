@@ -48,6 +48,7 @@ def run_daily_workflow(
     date_iso: str | None = None,
     data_dir: Path | None = None,
     from_cache: bool = False,
+    force_refresh: bool = False,
     skip_note: bool = False,
     send_email: bool = False,
     email_config: EmailConfig | None = None,
@@ -56,7 +57,11 @@ def run_daily_workflow(
     target_date = date_iso or datetime.now(WORKFLOW_TIMEZONE).date().isoformat()
     paths = get_data_paths(data_dir)
 
-    if has_completed_daily_scrape(paths.run_history_json, target_date) and not from_cache:
+    if (
+        has_completed_daily_scrape(paths.run_history_json, target_date)
+        and not from_cache
+        and not force_refresh
+    ):
         print(
             f"Daily scrape already completed for {target_date}. "
             "Skipping network requests to avoid duplicate scraping."
@@ -138,6 +143,11 @@ def main() -> int:
         help="Re-run using cached HTML only (zero network requests).",
     )
     parser.add_argument(
+        "--force-refresh",
+        action="store_true",
+        help="Re-scrape and republish a date already marked as completed.",
+    )
+    parser.add_argument(
         "--skip-note",
         action="store_true",
         help="Skip updating Apple Notes (recommended for cloud/Linux execution).",
@@ -152,6 +162,7 @@ def main() -> int:
         date_iso=args.date,
         data_dir=args.data_dir,
         from_cache=args.from_cache,
+        force_refresh=args.force_refresh,
         skip_note=args.skip_note,
         send_email=args.send_email or _env_flag("NHL_EMAIL_ENABLED"),
     )
