@@ -87,6 +87,7 @@ def main() -> int:
     print(
         f"NHL Analyst complete for {result.date_iso}: analyzed {result.rows_analyzed} bet rows, "
         f"enriched {result.contexts_enriched} matchup contexts, wrote {result.report_path} "
+        f"and {result.report_html_path} "
         f"(llm={result.used_llm}, email={result.email_sent})."
     )
     return 0

@@ -30,6 +30,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: weekly-nhl-analyst
@@ -39,6 +41,9 @@ jobs:
   run-nhl-analyst:
     timeout-minutes: 20
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Check America/New_York schedule window
@@ -131,20 +136,38 @@ jobs:
           echo "NY_DATE=${NY_DATE}" >> "$GITHUB_ENV"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add packages/nhl-betting/data/bets.csv packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_*.md packages/nhl-betting/data/analyst/NHL_ANALYST_SNAPSHOT_*.json
+          git add packages/nhl-betting/data/bets.csv packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_*.md packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_*.html packages/nhl-betting/data/analyst/NHL_ANALYST_SNAPSHOT_*.json packages/nhl-betting/data/analyst/site
           if ! git diff --cached --quiet; then
             git commit -m "chore: weekly NHL analyst report (${NY_DATE})"
             git push
           else
             echo "No analyst report or worksheet changes to commit."
           fi
-          
+
+      - name: Configure GitHub Pages
+        if: steps.schedule_guard.outputs.should_run == 'true'
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload weekly report site
+        if: steps.schedule_guard.outputs.should_run == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: packages/nhl-betting/data/analyst/site
+
+      - name: Deploy weekly report to GitHub Pages
+        id: deployment
+        if: steps.schedule_guard.outputs.should_run == 'true'
+        uses: actions/deploy-pages@v4
+
       - name: Write job summary
         if: always()
         env:
           AGENT_STATUS: ${{ steps.run_agent.outcome }}
           UPLOAD_STATUS: ${{ steps.upload_artifacts.outcome }}
           PUSH_STATUS: ${{ steps.commit_push.outcome }}
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
           GEMINI_MODEL: ${{ env.GEMINI_MODEL }}
           GEMINI_FALLBACK_MODEL: ${{ env.GEMINI_FALLBACK_MODEL }}
         run: |
@@ -158,5 +181,6 @@ jobs:
             echo "| Agent Step | ${AGENT_STATUS:-skipped} |"
             echo "| Artifacts Upload | ${UPLOAD_STATUS:-skipped} |"
             echo "| Git Push | ${PUSH_STATUS:-skipped} |"
+            echo "| Published HTML | ${PAGES_URL:-not deployed} |"
           } >> "$GITHUB_STEP_SUMMARY"
         

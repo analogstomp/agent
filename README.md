@@ -12,7 +12,8 @@ This repository contains two independent Python 3.11+ packages under `packages/`
 ```text
 .
 ├── .github/workflows/
-│   └── daily-nhl-betting.yml      # Daily GitHub Actions job targeting packages/nhl-betting
+│   ├── daily-nhl-betting.yml      # Daily GitHub Actions job targeting packages/nhl-betting
+│   └── weekly-nhl-analyst.yml     # Weekly analyst report generation and Pages publishing
 ├── .vscode/                       # Shared workspace interpreter, debugger, and Ruff settings
 ├── packages/
 │   ├── agent/                     # Independent Gemini starter agent package
@@ -35,3 +36,6 @@ This repository contains two independent Python 3.11+ packages under `packages/`
   ../../.venv/bin/nhl-review
   ../../.venv/bin/nhl-daily
   ```
+
+The weekly analyst HTML report is published at
+[`https://analogstomp.github.io/agent/weekly-nhl-report.html`](https://analogstomp.github.io/agent/weekly-nhl-report.html).

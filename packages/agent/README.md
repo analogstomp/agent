@@ -29,13 +29,19 @@ packages/agent/
    my-agent
    ```
 
-4. Run the weekly NHL Analyst agent (reads `packages/nhl-betting/data/bets.csv` and writes reports to `packages/nhl-betting/data/analyst/`):
+4. Run the weekly NHL Analyst agent. It reads `packages/nhl-betting/data/bets.csv` and writes
+   Markdown, dated HTML, JSON, and the stable `site/weekly-nhl-report.html` page under
+   `packages/nhl-betting/data/analyst/`:
 
    ```bash
    nhl-analyst
    # Deterministic telemetry only (no Gemini call):
    nhl-analyst --no-llm --no-scrape
    ```
+
+The weekly GitHub Actions workflow publishes the latest HTML report at
+[`https://analogstomp.github.io/agent/weekly-nhl-report.html`](https://analogstomp.github.io/agent/weekly-nhl-report.html).
+The report page uses a scrollable layout and is publicly accessible for website embeds.
 
 ## Development
 

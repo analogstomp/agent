@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import html
 import json
 import os
+import re
 import smtplib
 import ssl
 from collections.abc import Mapping, Sequence
@@ -12,6 +14,7 @@ from datetime import datetime
 from email.message import EmailMessage
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from google import genai
@@ -66,6 +69,8 @@ class NHLAnalystResult:
 
     date_iso: str
     report_path: Path
+    report_html_path: Path
+    published_html_path: Path
     snapshot_path: Path
     rows_analyzed: int
     contexts_enriched: int
@@ -164,6 +169,186 @@ def render_deterministic_appendix(snapshot: Mapping[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _render_inline_markdown(text: str) -> str:
+    token_pattern = re.compile(
+        r"\[([^\]]+)\]\(([^)\s]+)\)|`([^`]+)`|\*\*(.+?)\*\*|__(.+?)__"
+        r"|\*(?!\s)(.+?)(?<!\s)\*|_(?!\s)(.+?)(?<!\s)_"
+    )
+    parts: list[str] = []
+    position = 0
+    for match in token_pattern.finditer(text):
+        parts.append(html.escape(text[position : match.start()]))
+        label, url, code, bold, bold_alt, italic, italic_alt = match.groups()
+        if url is not None:
+            parsed_url = urlsplit(url)
+            if parsed_url.scheme in {"http", "https"} and parsed_url.netloc:
+                parts.append(
+                    f'<a href="{html.escape(url, quote=True)}" rel="noopener noreferrer">'
+                    f"{html.escape(label)}</a>"
+                )
+            else:
+                parts.append(html.escape(label))
+        elif code is not None:
+            parts.append(f"<code>{html.escape(code)}</code>")
+        elif bold is not None or bold_alt is not None:
+            parts.append(f"<strong>{html.escape(bold or bold_alt or '')}</strong>")
+        else:
+            parts.append(f"<em>{html.escape(italic or italic_alt or '')}</em>")
+        position = match.end()
+    parts.append(html.escape(text[position:]))
+    return "".join(parts)
+
+
+def _table_cells(line: str) -> list[str]:
+    return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+
+def _is_table_separator(line: str) -> bool:
+    cells = _table_cells(line)
+    return bool(cells) and all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells)
+
+
+def render_markdown_html(markdown_text: str) -> str:
+    """Render the report's Markdown subset as escaped, self-contained HTML."""
+    lines = markdown_text.splitlines()
+    blocks: list[str] = []
+    index = 0
+
+    while index < len(lines):
+        line = lines[index].strip()
+        if not line:
+            index += 1
+            continue
+
+        if line.startswith("```"):
+            index += 1
+            code_lines: list[str] = []
+            while index < len(lines) and not lines[index].strip().startswith("```"):
+                code_lines.append(lines[index])
+                index += 1
+            index += index < len(lines)
+            blocks.append(f"<pre><code>{html.escape(chr(10).join(code_lines))}</code></pre>")
+            continue
+
+        heading = re.match(r"^(#{1,6})\s+(.+?)\s*#*\s*$", line)
+        if heading:
+            level = len(heading.group(1))
+            blocks.append(f"<h{level}>{_render_inline_markdown(heading.group(2))}</h{level}>")
+            index += 1
+            continue
+
+        if re.fullmatch(r"(?:-{3,}|_{3,}|\*{3,})", line):
+            blocks.append("<hr>")
+            index += 1
+            continue
+
+        if index + 1 < len(lines) and "|" in line and _is_table_separator(lines[index + 1]):
+            headers = _table_cells(line)
+            index += 2
+            rows: list[list[str]] = []
+            while index < len(lines) and lines[index].strip() and "|" in lines[index]:
+                rows.append(_table_cells(lines[index]))
+                index += 1
+            header_html = "".join(
+                f'<th scope="col">{_render_inline_markdown(cell)}</th>' for cell in headers
+            )
+            row_html = []
+            for row in rows:
+                cells = "".join(
+                    f"<td>{_render_inline_markdown(cell)}</td>" for cell in row[: len(headers)]
+                )
+                cells += "<td></td>" * max(0, len(headers) - len(row))
+                row_html.append(f"<tr>{cells}</tr>")
+            blocks.append(
+                '<div class="table-scroll"><table><thead><tr>'
+                f"{header_html}</tr></thead><tbody>{''.join(row_html)}"
+                "</tbody></table></div>"
+            )
+            continue
+
+        list_match = re.match(r"^\s*([-*+]|\d+[.)])\s+(.+)$", lines[index])
+        if list_match:
+            ordered = list_match.group(1)[0].isdigit()
+            tag = "ol" if ordered else "ul"
+            items: list[str] = []
+            while index < len(lines):
+                item_match = re.match(r"^\s*([-*+]|\d+[.)])\s+(.+)$", lines[index])
+                if not item_match or item_match.group(1)[0].isdigit() != ordered:
+                    break
+                items.append(f"<li>{_render_inline_markdown(item_match.group(2))}</li>")
+                index += 1
+            blocks.append(f"<{tag}>{''.join(items)}</{tag}>")
+            continue
+
+        if line.startswith(">"):
+            quote_lines: list[str] = []
+            while index < len(lines) and lines[index].strip().startswith(">"):
+                quote_lines.append(lines[index].strip()[1:].strip())
+                index += 1
+            quote_html = "<br>".join(_render_inline_markdown(item) for item in quote_lines)
+            blocks.append(f"<blockquote>{quote_html}</blockquote>")
+            continue
+
+        paragraph = [line]
+        index += 1
+        while index < len(lines) and lines[index].strip():
+            candidate = lines[index].strip()
+            if (
+                re.match(r"^(#{1,6})\s+", candidate)
+                or candidate.startswith("```")
+                or candidate.startswith(">")
+                or re.match(r"^\s*([-*+]|\d+[.)])\s+", lines[index])
+                or re.fullmatch(r"(?:-{3,}|_{3,}|\*{3,})", candidate)
+            ):
+                break
+            paragraph.append(candidate)
+            index += 1
+        blocks.append(f"<p>{_render_inline_markdown(' '.join(paragraph))}</p>")
+
+    return "\n".join(blocks)
+
+
+def _build_report_html(report_markdown: str, date_iso: str) -> str:
+    title = html.escape(f"NHL Weekly Edge & Refinement Report ({date_iso})")
+    rendered_report = render_markdown_html(report_markdown)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{title}</title>
+  <style>
+    :root {{ color-scheme: light dark; font-family: system-ui, sans-serif; }}
+    * {{ box-sizing: border-box; }}
+    html, body {{ height: 100%; margin: 0; }}
+    body {{ background: #101820; color: #e8eef2; }}
+    .report-scroll {{ height: 100vh; overflow: auto; overscroll-behavior: contain; }}
+    main {{ max-width: 1100px; margin: 0 auto; padding: 1.5rem; line-height: 1.65; }}
+    h1, h2, h3 {{ line-height: 1.25; color: #f3f7fa; }}
+    a {{ color: #80d5ff; }}
+    .table-scroll {{ max-width: 100%; overflow-x: auto; margin: 1rem 0; }}
+    table {{ border-collapse: collapse; min-width: 100%; }}
+    th, td {{ border: 1px solid #52616b; padding: .55rem .7rem; text-align: left; }}
+    th {{ background: #20313d; }}
+    tr:nth-child(even) {{ background: #172630; }}
+    blockquote {{ margin: 1rem 0; padding: .2rem 1rem; border-left: 3px solid #80d5ff; }}
+    code, pre {{ background: #20313d; border-radius: 4px; }}
+    code {{ padding: .1rem .25rem; }}
+    pre {{ overflow-x: auto; padding: 1rem; }}
+    hr {{ border: 0; border-top: 1px solid #52616b; }}
+    @media (max-width: 600px) {{ main {{ padding: 1rem; }} }}
+  </style>
+</head>
+<body>
+  <div class="report-scroll">
+    <main>{rendered_report}</main>
+  </div>
+</body>
+</html>
+"""
+
+
 def _send_analyst_email(date_iso: str, report_markdown: str) -> None:
     smtp_host = os.getenv("SMTP_HOST", "").strip()
     smtp_port = int(os.getenv("SMTP_PORT", "587").strip() or "587")
@@ -247,8 +432,14 @@ def run_weekly_analysis(
             agent_analysis = agent.ask(prompt).strip()
             used_llm = True
         except Exception as exc:
-            print(f"[nhl-analyst] LLM synthesis unavailable; using deterministic report: {exc}", flush=True)
-            agent_analysis = "_LLM synthesis unavailable; the deterministic appendix below was generated from the saved worksheet._"
+            print(
+                f"[nhl-analyst] LLM synthesis unavailable; using deterministic report: {exc}",
+                flush=True,
+            )
+            agent_analysis = (
+                "_LLM synthesis unavailable; the deterministic appendix below was generated "
+                "from the saved worksheet._"
+            )
     elif not rows:
         agent_analysis = "_No rows found in `bets.csv`; skipping LLM analysis._"
     else:
@@ -261,9 +452,17 @@ def run_weekly_analysis(
     output_dir.mkdir(parents=True, exist_ok=True)
     date_slug = target_date.replace("-", "_")
     report_path = output_dir / f"NHL_ANALYST_REPORT_{date_slug}.md"
+    report_html_path = output_dir / f"NHL_ANALYST_REPORT_{date_slug}.html"
+    site_dir = output_dir / "site"
+    published_html_path = site_dir / "weekly-nhl-report.html"
     snapshot_path = output_dir / f"NHL_ANALYST_SNAPSHOT_{date_slug}.json"
 
+    report_html = _build_report_html(report_markdown, target_date)
     report_path.write_text(report_markdown, encoding="utf-8")
+    report_html_path.write_text(report_html, encoding="utf-8")
+    site_dir.mkdir(parents=True, exist_ok=True)
+    published_html_path.write_text(report_html, encoding="utf-8")
+    (site_dir / "index.html").write_text(report_html, encoding="utf-8")
     snapshot_path.write_text(json.dumps(snapshot, indent=2) + "\n", encoding="utf-8")
 
     email_sent = False
@@ -274,6 +473,8 @@ def run_weekly_analysis(
     return NHLAnalystResult(
         date_iso=target_date,
         report_path=report_path,
+        report_html_path=report_html_path,
+        published_html_path=published_html_path,
         snapshot_path=snapshot_path,
         rows_analyzed=len(rows),
         contexts_enriched=len(contexts_by_url),

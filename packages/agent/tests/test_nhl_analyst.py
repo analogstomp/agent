@@ -8,6 +8,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+import pytest
+
 import my_agent.nhl_analyst.analyst as analyst_module
 from my_agent.nhl_analyst.analyst import run_weekly_analysis
 from my_agent.nhl_analyst.analytics import (
@@ -310,7 +312,11 @@ def test_run_weekly_analysis_with_mock_agent_and_no_llm(tmp_path: Path) -> None:
                 SimpleNamespace(
                     id="a-2",
                     steps=[],
-                    output_text="## Executive Edge Summary\n2-leg ties hit 1 of 1 combos (+15.0u).",
+                    output_text=(
+                        "## Executive Edge Summary\n"
+                        "2-leg ties hit 1 of 1 combos (+15.0u).\n\n"
+                        "<script>alert('unsafe')</script>"
+                    ),
                 ),
             ]
 
@@ -334,9 +340,17 @@ def test_run_weekly_analysis_with_mock_agent_and_no_llm(tmp_path: Path) -> None:
     assert result.rows_analyzed == 2
     assert result.contexts_enriched == 1
     assert result.report_path.is_file()
+    assert result.report_html_path.is_file()
+    assert result.published_html_path.is_file()
+    assert (data_dir / "analyst" / "site" / "index.html").is_file()
     assert result.snapshot_path.is_file()
     assert "Executive Edge Summary" in result.report_markdown
     assert "Deterministic Telemetry Appendix" in result.report_markdown
+    html_report = result.report_html_path.read_text(encoding="utf-8")
+    assert "<h2>Executive Edge Summary</h2>" in html_report
+    assert "<script>" not in html_report
+    assert "&lt;script&gt;alert(&#x27;unsafe&#x27;)&lt;/script&gt;" in html_report
+    assert '<div class="table-scroll">' in html_report
 
     tool_results = fake_client.interactions.calls[1]["input"]
     rr_payload = json.loads(tool_results[0]["result"][0]["text"])
