@@ -591,9 +591,91 @@ def test_weekly_wix_sync_converts_html_to_rich_content_and_saves_insight(
 def test_wix_api_errors_include_response_details() -> None:
     class FakeResp:
         text = '{"message":"API key lacks permission"}'
+        status_code = 403
 
         def raise_for_status(self) -> None:
-            raise requests.HTTPError("403 Client Error")
+            raise requests.HTTPError(
+                "403 Client Error for url: https://upload.example/private-upload-path"
+            )
 
     with pytest.raises(requests.HTTPError, match="API key lacks permission"):
         WixCMSClient._raise_for_status(FakeResp())  # type: ignore[arg-type]
+    with pytest.raises(requests.HTTPError, match="Wix Media upload failed") as error:
+        WixCMSClient._raise_for_status(FakeResp(), redact_url=True)  # type: ignore[arg-type]
+    assert "private-upload-path" not in str(error.value)
+
+
+def test_weekly_wix_sync_uploads_and_caches_hero_image(tmp_path: Path) -> None:
+    report_html = "<html><body><main><h1>Weekly</h1><p>Report</p></main></body></html>"
+    payload = build_weekly_insight_payload("2026-12-24", report_html)
+    hero_image = tmp_path / "NHL_ANALYST_HERO_IMAGE.jpeg"
+    hero_image.write_bytes(b"jpeg-bytes")
+    cache_path = tmp_path / "insights_hero_image_url.txt"
+    posted: list[tuple[str, dict]] = []
+    uploaded: list[tuple[str, bytes]] = []
+
+    class FakeResp:
+        content = b"{}"
+
+        def __init__(self, value: dict) -> None:
+            self.value = value
+
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict:
+            return self.value
+
+    class FakeSession:
+        def post(self, url: str, *, headers: dict, json: dict, timeout: int):
+            posted.append((url, json))
+            if url.endswith("/generate-upload-url"):
+                return FakeResp({"uploadUrl": "https://upload.example/file"})
+            return FakeResp({"ok": True})
+
+        def put(self, url: str, *, headers: dict, data: bytes, timeout: int):
+            uploaded.append((url, data))
+            return FakeResp(
+                {
+                    "file": {
+                        "url": "https://static.wixstatic.com/media/hero.jpg",
+                        "mediaType": "IMAGE",
+                    }
+                }
+            )
+
+    session = FakeSession()
+    config = WixCMSConfig(api_key="wix-secret", site_id="site-123")
+    payload_path = tmp_path / "weekly-wix-payload.json"
+    result = sync_wix_payload(
+        payload,
+        payload_path,
+        config=config,
+        session=session,  # type: ignore[arg-type]
+        hero_image_path=hero_image,
+        hero_image_url_path=cache_path,
+    )
+
+    assert result.synced is True
+    assert len(posted) == 2
+    assert posted[0][0].endswith("/generate-upload-url")
+    assert uploaded[0][0] == "https://upload.example/file?filename=NHL_ANALYST_HERO_IMAGE.jpeg"
+    assert uploaded[0][1] == b"jpeg-bytes"
+    assert posted[1][1]["dataItem"]["data"]["heroImage"] == (
+        "https://static.wixstatic.com/media/hero.jpg"
+    )
+    saved_payload = json.loads(payload_path.read_text(encoding="utf-8"))
+    assert saved_payload["insightItem"]["reportBody"]["nodes"][0]["type"] == "HEADING"
+    assert saved_payload["insightItem"]["heroImage"] == cache_path.read_text().strip()
+
+    second_payload = build_weekly_insight_payload("2026-12-24", report_html)
+    sync_wix_payload(
+        second_payload,
+        payload_path,
+        config=config,
+        session=session,  # type: ignore[arg-type]
+        hero_image_path=hero_image,
+        hero_image_url_path=cache_path,
+    )
+    assert len(posted) == 3
+    assert len(uploaded) == 1

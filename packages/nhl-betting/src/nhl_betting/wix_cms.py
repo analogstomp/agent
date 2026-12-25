@@ -11,9 +11,10 @@ import subprocess
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from mimetypes import guess_type
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import requests
 from bs4 import BeautifulSoup, NavigableString, Tag
@@ -27,6 +28,9 @@ DEFAULT_WIX_API_BASE_URL = "https://www.wixapis.com/wix-data/v2"
 DEFAULT_WIX_REPORTS_COLLECTION = "NhlDailyReports"
 DEFAULT_WIX_BETS_COLLECTION = "NhlBets"
 DEFAULT_WIX_INSIGHTS_COLLECTION = "insights"
+DEFAULT_WIX_INSIGHTS_HERO_IMAGE_FIELD = "heroImage"
+DEFAULT_WIX_INSIGHTS_HERO_IMAGE_NAME = "NHL_ANALYST_HERO_IMAGE.jpeg"
+DEFAULT_WIX_MEDIA_API_BASE_URL = "https://www.wixapis.com/site-media/v1"
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,6 +47,7 @@ class WixCMSConfig:
     insights_publish_date_field: str = "publishDate"
     insights_title_field: str = "title"
     insights_rich_content_field: str = "reportBody"
+    insights_hero_image_field: str = DEFAULT_WIX_INSIGHTS_HERO_IMAGE_FIELD
     api_base_url: str = DEFAULT_WIX_API_BASE_URL
 
     @property
@@ -93,6 +98,10 @@ class WixCMSConfig:
             insights_title_field=(source.get("WIX_INSIGHTS_TITLE_FIELD", "").strip() or "title"),
             insights_rich_content_field=(
                 source.get("WIX_INSIGHTS_RICH_CONTENT_FIELD", "").strip() or "reportBody"
+            ),
+            insights_hero_image_field=(
+                source.get("WIX_INSIGHTS_HERO_IMAGE_FIELD", "").strip()
+                or DEFAULT_WIX_INSIGHTS_HERO_IMAGE_FIELD
             ),
             api_base_url=(
                 source.get("WIX_API_BASE_URL", "").strip().rstrip("/") or DEFAULT_WIX_API_BASE_URL
@@ -437,15 +446,24 @@ class WixCMSClient:
         }
 
     @staticmethod
-    def _raise_for_status(response: requests.Response) -> None:
+    def _raise_for_status(response: requests.Response, *, redact_url: bool = False) -> None:
         try:
             response.raise_for_status()
         except requests.HTTPError as error:
             details = response.text.strip()
             if details:
                 details = details[:1000]
+                message = (
+                    f"Wix Media upload failed with HTTP {response.status_code}"
+                    if redact_url
+                    else str(error)
+                )
                 raise requests.HTTPError(
-                    f"{error} — Wix API response: {details}", response=response
+                    f"{message} — Wix API response: {details}", response=response
+                ) from error
+            if redact_url:
+                raise requests.HTTPError(
+                    f"Wix Media upload failed with HTTP {response.status_code}", response=response
                 ) from error
             raise
 
@@ -480,6 +498,35 @@ class WixCMSClient:
         )
         self._raise_for_status(response)
         return response.json() if response.content else {}
+
+    def upload_insights_hero_image(self, image_path: Path) -> str:
+        """Upload the Insights hero image to Wix Media Manager and return its public URL."""
+        mime_type = guess_type(image_path.name)[0] or "application/octet-stream"
+        headers = self._headers()
+        upload_response = self.session.post(
+            f"{DEFAULT_WIX_MEDIA_API_BASE_URL}/files/generate-upload-url",
+            headers=headers,
+            json={"mimeType": mime_type, "fileName": image_path.name},
+            timeout=REQUEST_TIMEOUT_SECONDS,
+        )
+        self._raise_for_status(upload_response)
+        upload_url = upload_response.json().get("uploadUrl")
+        if not isinstance(upload_url, str) or not upload_url:
+            raise ValueError("Wix Media Manager did not return an upload URL.")
+
+        separator = "&" if "?" in upload_url else "?"
+        uploaded_response = self.session.put(
+            f"{upload_url}{separator}filename={quote(image_path.name)}",
+            headers={"Content-Type": mime_type},
+            data=image_path.read_bytes(),
+            timeout=REQUEST_TIMEOUT_SECONDS,
+        )
+        self._raise_for_status(uploaded_response, redact_url=True)
+        uploaded_file = uploaded_response.json().get("file", {})
+        media_url = uploaded_file.get("url")
+        if uploaded_file.get("mediaType") != "IMAGE" or not isinstance(media_url, str):
+            raise ValueError("Wix Media Manager did not confirm an uploaded image.")
+        return media_url
 
     def save_bets(self, bet_items: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         """Bulk insert or update bet rows in the configured Wix CMS bets collection."""
@@ -516,6 +563,7 @@ def run_wix_command(
     env["WIX_INSIGHTS_PUBLISH_DATE_FIELD"] = config.insights_publish_date_field
     env["WIX_INSIGHTS_TITLE_FIELD"] = config.insights_title_field
     env["WIX_INSIGHTS_RICH_CONTENT_FIELD"] = config.insights_rich_content_field
+    env["WIX_INSIGHTS_HERO_IMAGE_FIELD"] = config.insights_hero_image_field
     subprocess.run(
         [*argv, str(payload_path)],
         input=json.dumps(payload),
@@ -531,13 +579,31 @@ def sync_wix_payload(
     config: WixCMSConfig | None = None,
     *,
     session: requests.Session | None = None,
+    hero_image_path: Path | None = None,
+    hero_image_url_path: Path | None = None,
 ) -> WixSyncResult:
     """Write the Wix CMS payload and sync via command hook and/or Wix Data REST API."""
     resolved = config or WixCMSConfig.from_env()
-    write_wix_payload(payload_path, payload)
-    is_weekly_insight = "insightItem" in payload
+    sync_payload = dict(payload)
+    if "insightItem" in sync_payload:
+        sync_payload["insightItem"] = dict(sync_payload["insightItem"])
+    is_weekly_insight = "insightItem" in sync_payload
     command = resolved.insights_command if is_weekly_insight else resolved.command
 
+    if is_weekly_insight and resolved.is_api_configured and hero_image_path:
+        if not hero_image_path.is_file():
+            raise FileNotFoundError(f"Wix Insights hero image not found: {hero_image_path}")
+        hero_image_url = ""
+        if hero_image_url_path and hero_image_url_path.is_file():
+            hero_image_url = hero_image_url_path.read_text(encoding="utf-8").strip()
+        if not hero_image_url:
+            client = WixCMSClient(resolved, session=session)
+            hero_image_url = client.upload_insights_hero_image(hero_image_path)
+            if hero_image_url_path:
+                _atomic_write_text(hero_image_url_path, hero_image_url + "\n")
+        sync_payload["insightItem"][resolved.insights_hero_image_field] = hero_image_url
+
+    write_wix_payload(payload_path, sync_payload)
     if not command and not resolved.is_api_configured:
         required_config = (
             "WIX_INSIGHTS_CMS_COMMAND or WIX_API_KEY + WIX_SITE_ID"
@@ -556,16 +622,16 @@ def sync_wix_payload(
 
     modes: list[str] = []
     if command:
-        run_wix_command(command, payload_path, payload, resolved)
+        run_wix_command(command, payload_path, sync_payload, resolved)
         modes.append("command")
 
     if resolved.is_api_configured:
         client = WixCMSClient(resolved, session=session)
         if is_weekly_insight:
-            client.save_insight(payload["insightItem"])
+            client.save_insight(sync_payload["insightItem"])
         else:
-            client.save_daily_report(payload["reportItem"])
-            client.save_bets(payload["betItems"])
+            client.save_daily_report(sync_payload["reportItem"])
+            client.save_bets(sync_payload["betItems"])
         modes.append("api")
 
     mode_label = "+".join(modes)
@@ -595,6 +661,11 @@ def main() -> int:
         "--weekly-report-html",
         type=Path,
         help="Publish this weekly analyst HTML report to the Wix Insights collection.",
+    )
+    parser.add_argument(
+        "--hero-image",
+        type=Path,
+        help="Hero image file to upload to Wix Media Manager for weekly report publishing.",
     )
     parser.add_argument(
         "--strict",
@@ -634,7 +705,19 @@ def main() -> int:
             config=config,
         )
 
-    result = sync_wix_payload(payload, payload_path, config=config)
+    hero_image_path = args.hero_image
+    hero_image_url_path = None
+    if args.weekly_report_html and not hero_image_path:
+        hero_image_path = paths.root / "analyst" / DEFAULT_WIX_INSIGHTS_HERO_IMAGE_NAME
+    if args.weekly_report_html:
+        hero_image_url_path = paths.wix_dir / "insights_hero_image_url.txt"
+    result = sync_wix_payload(
+        payload,
+        payload_path,
+        config=config,
+        hero_image_path=hero_image_path,
+        hero_image_url_path=hero_image_url_path,
+    )
     print(result.message)
     if args.strict and not result.synced:
         return 1

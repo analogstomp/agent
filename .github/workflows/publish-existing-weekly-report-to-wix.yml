@@ -45,6 +45,7 @@ jobs:
           WIX_INSIGHTS_PUBLISH_DATE_FIELD: ${{ vars.WIX_INSIGHTS_PUBLISH_DATE_FIELD || 'publishDate' }}
           WIX_INSIGHTS_TITLE_FIELD: ${{ vars.WIX_INSIGHTS_TITLE_FIELD || 'title' }}
           WIX_INSIGHTS_RICH_CONTENT_FIELD: ${{ vars.WIX_INSIGHTS_RICH_CONTENT_FIELD || 'reportBody' }}
+          WIX_INSIGHTS_HERO_IMAGE_FIELD: ${{ vars.WIX_INSIGHTS_HERO_IMAGE_FIELD || 'heroImage' }}
           WIX_INSIGHTS_CMS_COMMAND: ${{ vars.WIX_INSIGHTS_CMS_COMMAND || secrets.WIX_INSIGHTS_CMS_COMMAND }}
         run: |
           REPORT_DATE="$REPORT_DATE_INPUT"
@@ -78,6 +79,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$PAYLOAD"
+          if [ -f packages/nhl-betting/data/wix/insights_hero_image_url.txt ]; then
+            git add packages/nhl-betting/data/wix/insights_hero_image_url.txt
+          fi
           if ! git diff --cached --quiet; then
             git commit -m "chore: publish weekly NHL report to Wix (${REPORT_DATE_INPUT})"
             git pull --rebase
