@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "date": "2026-12-24",
   "collections": {
-    "insights": "Insights"
+    "insights": "insights"
   },
   "insightItem": {
     "_id": "weekly_nhl_report_2026_12_24",
     "publishDate": "2026-12-24T12:00:00Z",
     "title": "NHL Weekly Edge & Refinement Report (2026-12-24)",
-    "richContent": {
+    "reportBody": {
       "nodes": [
         {
           "type": "HEADING",
