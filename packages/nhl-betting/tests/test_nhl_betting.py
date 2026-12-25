@@ -509,7 +509,7 @@ def test_weekly_wix_sync_converts_html_to_rich_content_and_saves_insight(
     """
     payload = build_weekly_insight_payload("2026-12-24", report_html)
     insight_item = payload["insightItem"]
-    rich_nodes = insight_item["reportBody"]["nodes"]
+    rich_nodes = insight_item["richContent"]["nodes"]
     content_blocks = [
         node for node in rich_nodes if node["type"] != "PARAGRAPH" or node.get("nodes")
     ]
@@ -540,7 +540,7 @@ def test_weekly_wix_sync_converts_html_to_rich_content_and_saves_insight(
         f"pathlib.Path({str(marker)!r}).write_text("
         "json.dumps({'collection': os.environ['WIX_INSIGHTS_COLLECTION'], "
         "'date_field': os.environ['WIX_INSIGHTS_PUBLISH_DATE_FIELD'], "
-        "'rich_content_type': json.loads(sys.stdin.read())['insightItem']['reportBody']"
+        "'rich_content_type': json.loads(sys.stdin.read())['insightItem']['richContent']"
         "['nodes'][0]['type']}), encoding='utf-8')\n",
         encoding="utf-8",
     )
@@ -583,7 +583,7 @@ def test_weekly_wix_sync_converts_html_to_rich_content_and_saves_insight(
     }
     assert len(posted) == 1
     assert posted[0]["dataCollectionId"] == "insights"
-    assert posted[0]["dataItem"]["data"]["reportBody"] == insight_item["reportBody"]
+    assert posted[0]["dataItem"]["data"]["richContent"] == insight_item["richContent"]
     assert posted[0]["dataItem"]["id"] == insight_item["_id"]
     assert "_id" not in posted[0]["dataItem"]["data"]
 
@@ -665,7 +665,7 @@ def test_weekly_wix_sync_uploads_and_caches_hero_image(tmp_path: Path) -> None:
         "https://static.wixstatic.com/media/hero.jpg"
     )
     saved_payload = json.loads(payload_path.read_text(encoding="utf-8"))
-    assert saved_payload["insightItem"]["reportBody"]["nodes"][0]["type"] == "HEADING"
+    assert saved_payload["insightItem"]["richContent"]["nodes"][0]["type"] == "HEADING"
     assert saved_payload["insightItem"]["heroImage"] == cache_path.read_text().strip()
 
     second_payload = build_weekly_insight_payload("2026-12-24", report_html)
