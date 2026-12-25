@@ -26,7 +26,7 @@ from nhl_betting.storage import BetRow, _atomic_write_text, get_data_paths, load
 DEFAULT_WIX_API_BASE_URL = "https://www.wixapis.com/wix-data/v2"
 DEFAULT_WIX_REPORTS_COLLECTION = "NhlDailyReports"
 DEFAULT_WIX_BETS_COLLECTION = "NhlBets"
-DEFAULT_WIX_INSIGHTS_COLLECTION = "Insights"
+DEFAULT_WIX_INSIGHTS_COLLECTION = "insights"
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,7 +42,7 @@ class WixCMSConfig:
     insights_command: str = ""
     insights_publish_date_field: str = "publishDate"
     insights_title_field: str = "title"
-    insights_rich_content_field: str = "richContent"
+    insights_rich_content_field: str = "reportBody"
     api_base_url: str = DEFAULT_WIX_API_BASE_URL
 
     @property
@@ -92,7 +92,7 @@ class WixCMSConfig:
             ),
             insights_title_field=(source.get("WIX_INSIGHTS_TITLE_FIELD", "").strip() or "title"),
             insights_rich_content_field=(
-                source.get("WIX_INSIGHTS_RICH_CONTENT_FIELD", "").strip() or "richContent"
+                source.get("WIX_INSIGHTS_RICH_CONTENT_FIELD", "").strip() or "reportBody"
             ),
             api_base_url=(
                 source.get("WIX_API_BASE_URL", "").strip().rstrip("/") or DEFAULT_WIX_API_BASE_URL

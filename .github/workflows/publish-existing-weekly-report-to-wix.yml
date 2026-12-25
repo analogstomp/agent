@@ -41,10 +41,10 @@ jobs:
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
           WIX_SITE_ID: ${{ secrets.WIX_SITE_ID }}
           WIX_API_BASE_URL: ${{ vars.WIX_API_BASE_URL }}
-          WIX_INSIGHTS_COLLECTION: ${{ vars.WIX_INSIGHTS_COLLECTION || 'Insights' }}
+          WIX_INSIGHTS_COLLECTION: ${{ vars.WIX_INSIGHTS_COLLECTION || 'insights' }}
           WIX_INSIGHTS_PUBLISH_DATE_FIELD: ${{ vars.WIX_INSIGHTS_PUBLISH_DATE_FIELD || 'publishDate' }}
           WIX_INSIGHTS_TITLE_FIELD: ${{ vars.WIX_INSIGHTS_TITLE_FIELD || 'title' }}
-          WIX_INSIGHTS_RICH_CONTENT_FIELD: ${{ vars.WIX_INSIGHTS_RICH_CONTENT_FIELD || 'richContent' }}
+          WIX_INSIGHTS_RICH_CONTENT_FIELD: ${{ vars.WIX_INSIGHTS_RICH_CONTENT_FIELD || 'reportBody' }}
           WIX_INSIGHTS_CMS_COMMAND: ${{ vars.WIX_INSIGHTS_CMS_COMMAND || secrets.WIX_INSIGHTS_CMS_COMMAND }}
         run: |
           REPORT_DATE="$REPORT_DATE_INPUT"

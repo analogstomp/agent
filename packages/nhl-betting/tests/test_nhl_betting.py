@@ -507,14 +507,15 @@ def test_weekly_wix_sync_converts_html_to_rich_content_and_saves_insight(
     """
     payload = build_weekly_insight_payload("2026-12-24", report_html)
     insight_item = payload["insightItem"]
-    rich_nodes = insight_item["richContent"]["nodes"]
+    rich_nodes = insight_item["reportBody"]["nodes"]
     content_blocks = [
         node for node in rich_nodes if node["type"] != "PARAGRAPH" or node.get("nodes")
     ]
 
-    assert payload["collections"]["insights"] == "Insights"
+    assert payload["collections"]["insights"] == "insights"
     assert insight_item["publishDate"] == "2026-12-24T12:00:00Z"
     assert insight_item["title"] == "NHL Weekly Edge & Refinement Report (2026-12-24)"
+    assert "heroImage" not in insight_item
     assert [node["type"] for node in content_blocks] == [
         "HEADING",
         "PARAGRAPH",
@@ -537,7 +538,7 @@ def test_weekly_wix_sync_converts_html_to_rich_content_and_saves_insight(
         f"pathlib.Path({str(marker)!r}).write_text("
         "json.dumps({'collection': os.environ['WIX_INSIGHTS_COLLECTION'], "
         "'date_field': os.environ['WIX_INSIGHTS_PUBLISH_DATE_FIELD'], "
-        "'rich_content_type': json.loads(sys.stdin.read())['insightItem']['richContent']"
+        "'rich_content_type': json.loads(sys.stdin.read())['insightItem']['reportBody']"
         "['nodes'][0]['type']}), encoding='utf-8')\n",
         encoding="utf-8",
     )
@@ -574,12 +575,12 @@ def test_weekly_wix_sync_converts_html_to_rich_content_and_saves_insight(
     assert result.synced is True
     assert result.mode == "command+api"
     assert json.loads(marker.read_text(encoding="utf-8")) == {
-        "collection": "Insights",
+        "collection": "insights",
         "date_field": "publishDate",
         "rich_content_type": "HEADING",
     }
     assert len(posted) == 1
-    assert posted[0]["dataCollectionId"] == "Insights"
-    assert posted[0]["dataItem"]["data"]["richContent"] == insight_item["richContent"]
+    assert posted[0]["dataCollectionId"] == "insights"
+    assert posted[0]["dataItem"]["data"]["reportBody"] == insight_item["reportBody"]
     assert posted[0]["dataItem"]["id"] == insight_item["_id"]
     assert "_id" not in posted[0]["dataItem"]["data"]
