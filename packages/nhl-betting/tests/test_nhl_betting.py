@@ -261,6 +261,17 @@ def test_daily_workflow_blocks_duplicate_run_and_writes_worksheet(
     assert run_daily_workflow(date_iso="2026-12-14", data_dir=data_dir, skip_note=True) == 0
     assert fetch_count == 1
 
+    assert (
+        run_daily_workflow(
+            date_iso="2026-12-14",
+            data_dir=data_dir,
+            force_refresh=True,
+            skip_note=True,
+        )
+        == 0
+    )
+    assert fetch_count == 2
+
     saved_rows = load_bet_rows(data_dir / "bets.csv")
     assert len(saved_rows) == 2
     assert (data_dir / "reports" / "NHL_REPORT_2026_12_14.txt").exists()
