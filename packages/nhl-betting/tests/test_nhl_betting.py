@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import requests
 
 from nhl_betting.daily import run_daily_workflow
 from nhl_betting.notes import EmailConfig, format_daily_report, send_daily_email
@@ -20,6 +21,7 @@ from nhl_betting.storage import (
     load_run_history,
 )
 from nhl_betting.wix_cms import (
+    WixCMSClient,
     WixCMSConfig,
     build_weekly_insight_payload,
     build_wix_sync_payload,
@@ -584,3 +586,14 @@ def test_weekly_wix_sync_converts_html_to_rich_content_and_saves_insight(
     assert posted[0]["dataItem"]["data"]["reportBody"] == insight_item["reportBody"]
     assert posted[0]["dataItem"]["id"] == insight_item["_id"]
     assert "_id" not in posted[0]["dataItem"]["data"]
+
+
+def test_wix_api_errors_include_response_details() -> None:
+    class FakeResp:
+        text = '{"message":"API key lacks permission"}'
+
+        def raise_for_status(self) -> None:
+            raise requests.HTTPError("403 Client Error")
+
+    with pytest.raises(requests.HTTPError, match="API key lacks permission"):
+        WixCMSClient._raise_for_status(FakeResp())  # type: ignore[arg-type]

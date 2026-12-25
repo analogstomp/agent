@@ -436,6 +436,19 @@ class WixCMSClient:
             "Content-Type": "application/json",
         }
 
+    @staticmethod
+    def _raise_for_status(response: requests.Response) -> None:
+        try:
+            response.raise_for_status()
+        except requests.HTTPError as error:
+            details = response.text.strip()
+            if details:
+                details = details[:1000]
+                raise requests.HTTPError(
+                    f"{error} — Wix API response: {details}", response=response
+                ) from error
+            raise
+
     def save_daily_report(self, report_item: Mapping[str, Any]) -> dict[str, Any]:
         """Insert or update the daily report item in the configured Wix CMS collection."""
         url = f"{self.config.api_base_url}/items/save"
@@ -449,7 +462,7 @@ class WixCMSClient:
         response = self.session.post(
             url, headers=self._headers(), json=body, timeout=REQUEST_TIMEOUT_SECONDS
         )
-        response.raise_for_status()
+        self._raise_for_status(response)
         return response.json() if response.content else {}
 
     def save_insight(self, insight_item: Mapping[str, Any]) -> dict[str, Any]:
@@ -465,7 +478,7 @@ class WixCMSClient:
         response = self.session.post(
             url, headers=self._headers(), json=body, timeout=REQUEST_TIMEOUT_SECONDS
         )
-        response.raise_for_status()
+        self._raise_for_status(response)
         return response.json() if response.content else {}
 
     def save_bets(self, bet_items: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
@@ -480,7 +493,7 @@ class WixCMSClient:
         response = self.session.post(
             url, headers=self._headers(), json=body, timeout=REQUEST_TIMEOUT_SECONDS
         )
-        response.raise_for_status()
+        self._raise_for_status(response)
         return response.json() if response.content else {}
 
 
