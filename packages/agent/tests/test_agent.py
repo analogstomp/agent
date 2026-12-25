@@ -8,18 +8,22 @@ from typing import Any
 
 import pytest
 
+import my_agent.agent as agent_module
 from my_agent.agent import AgentConfig, StarterAgent
 from my_agent.tools import calculate, get_current_time
 
 
 class _FakeInteractions:
-    def __init__(self, responses: list[SimpleNamespace]) -> None:
+    def __init__(self, responses: list[Any]) -> None:
         self._responses = list(responses)
         self.calls: list[dict[str, Any]] = []
 
     def create(self, **kwargs: Any) -> SimpleNamespace:
         self.calls.append(kwargs)
-        return self._responses.pop(0)
+        response = self._responses.pop(0)
+        if isinstance(response, BaseException):
+            raise response
+        return response
 
 
 class _FakeClient:
@@ -99,3 +103,31 @@ def test_starter_agent_requires_api_key(monkeypatch: pytest.MonkeyPatch, tmp_pat
     monkeypatch.setattr("my_agent.agent.load_dotenv", lambda: False)
     with pytest.raises(RuntimeError, match="GEMINI_API_KEY is not configured"):
         StarterAgent()
+
+
+def test_starter_agent_falls_back_after_primary_retryable_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class RetryableError(Exception):
+        code = 503
+
+    monkeypatch.setattr(agent_module, "RETRYABLE_EXCEPTIONS", (RetryableError,))
+
+    fake_client = _FakeClient(
+        [
+            RetryableError("primary unavailable"),
+            SimpleNamespace(id="int-fallback", steps=[], output_text="Fallback answer."),
+        ]
+    )
+    config = AgentConfig(
+        model="gemini-primary",
+        fallback_model="gemini-fallback",
+        max_retries=1,
+    )
+    agent = StarterAgent(config=config, client=fake_client)  # type: ignore[arg-type]
+
+    assert agent.ask("Use the fallback") == "Fallback answer."
+    assert [call["model"] for call in fake_client.interactions.calls] == [
+        "gemini-primary",
+        "gemini-fallback",
+    ]

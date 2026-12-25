@@ -122,11 +122,11 @@ class StarterAgent:
         max_backoff = max(base_backoff, float(getattr(self.config, "max_backoff_s", 8.0)))
         budget_s = max(1.0, float(getattr(self.config, "retry_budget_s", 120.0)))
 
-        run_t0 = time.monotonic()
-        deadline = run_t0 + budget_s
         last_exc: Exception | None = None
 
         for model_name in models:
+            model_t0 = time.monotonic()
+            deadline = model_t0 + budget_s
             attempt_kwargs = {**create_kwargs, "model": model_name}
             for attempt in range(max_retries):
                 remaining = deadline - time.monotonic()
@@ -135,15 +135,13 @@ class StarterAgent:
                         f"[retry] wall-clock budget ({budget_s:.0f}s) exhausted before calling {model_name}",
                         flush=True,
                     )
-                    if last_exc is not None:
-                        raise last_exc
-                    raise TimeoutError(f"Interaction retry budget ({budget_s:.0f}s) exhausted")
+                    break
                 call_t0 = time.monotonic()
                 try:
                     print(
                         f"[retry] round={round_num}/{max_rounds} calling interactions.create "
                         f"model={model_name} attempt={attempt + 1}/{max_retries} "
-                        f"elapsed={call_t0 - run_t0:.1f}s",
+                        f"elapsed={call_t0 - model_t0:.1f}s",
                         flush=True,
                     )
                     interaction = self.client.interactions.create(**attempt_kwargs)
