@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date, datetime
 from pathlib import Path
 
 import requests
@@ -30,6 +32,11 @@ from nhl_betting.constants import (
 from nhl_betting.storage import BetRow
 
 _HEADING_TEAMS_RE = re.compile(r"^\s*([A-Z]+)\s+vs\s+([A-Z]+)\b")
+_SCHEDULE_DATE_RE = re.compile(
+    r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December|"
+    r"Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+\d{1,2}(?:,?\s+\d{4})?\b",
+    re.IGNORECASE,
+)
 
 
 @dataclass(slots=True)
@@ -232,6 +239,84 @@ def _game_cache_filename(game_url: str) -> str:
     return f"{slug}_pregame.html"
 
 
+def _parse_schedule_date(value: str, reference_date: date) -> date | None:
+    value = value.strip()
+    if not value:
+        return None
+
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00")).date()
+    except ValueError:
+        pass
+
+    weekday_stripped = re.sub(
+        r"^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s*,?\s*",
+        "",
+        value,
+        flags=re.IGNORECASE,
+    )
+    for candidate in _SCHEDULE_DATE_RE.findall(weekday_stripped):
+        for date_format in ("%B %d, %Y", "%B %d %Y", "%b %d, %Y", "%b %d %Y"):
+            try:
+                return datetime.strptime(candidate, date_format).date()
+            except ValueError:
+                continue
+        for date_format in ("%B %d", "%b %d"):
+            try:
+                parsed = datetime.strptime(candidate, date_format).date()
+            except ValueError:
+                continue
+            year = reference_date.year
+            if parsed.month - reference_date.month > 6:
+                year -= 1
+            elif reference_date.month - parsed.month > 6:
+                year += 1
+            return parsed.replace(year=year)
+    return None
+
+
+def _scheduled_game_date(matchup_html: str, reference_date: date) -> date | None:
+    """Find a matchup's scheduled date from page metadata or its displayed date."""
+    soup = BeautifulSoup(matchup_html, "html.parser")
+    date_values: list[str] = []
+    for element in soup.select(
+        ".matchup-DateTime [datetime], .matchup-DateTime [data-date], "
+        ".matchup-DateTime [data-game-date], [data-game-date]"
+    ):
+        for attribute in ("datetime", "data-date", "data-game-date"):
+            value = element.get(attribute)
+            if value:
+                date_values.append(str(value))
+
+    for script in soup.select('script[type="application/ld+json"]'):
+        try:
+            structured_data = json.loads(script.string or script.get_text())
+        except json.JSONDecodeError:
+            continue
+
+        pending = [structured_data]
+        while pending:
+            item = pending.pop()
+            if isinstance(item, dict):
+                for key, value in item.items():
+                    if key in {"startDate", "start_date", "gameDate", "game_date"}:
+                        if isinstance(value, str):
+                            date_values.append(value)
+                    elif isinstance(value, (dict, list)):
+                        pending.append(value)
+            elif isinstance(item, list):
+                pending.extend(item)
+
+    for element in soup.select(".matchup-DateTime, .matchup-date, .game-date"):
+        date_values.append(element.get_text(" ", strip=True))
+
+    for value in date_values:
+        parsed = _parse_schedule_date(value, reference_date)
+        if parsed is not None:
+            return parsed
+    return None
+
+
 def scrape_daily_matchups(
     date_iso: str,
     cache_dir: Path,
@@ -241,6 +326,7 @@ def scrape_daily_matchups(
     fetcher: Callable[[str], str] | None = None,
 ) -> list[MatchupAnalysis]:
     """Fetch today's scoreboard and individual matchup pages once, caching HTML to disk."""
+    target_date = date.fromisoformat(date_iso)
     cache_dir.mkdir(parents=True, exist_ok=True)
     scoreboard_cache = cache_dir / "scoreboard.html"
 
@@ -266,6 +352,13 @@ def scrape_daily_matchups(
                     time.sleep(delay_seconds)
                 page_html = get_html(game_url)
                 page_cache.write_text(page_html, encoding="utf-8")
+
+            scheduled_date = _scheduled_game_date(page_html, target_date)
+            if scheduled_date is None:
+                print(f"Skipping matchup with unknown scheduled date: {game_url}")
+                continue
+            if scheduled_date > target_date:
+                continue
 
             analysis = parse_matchup_html(page_html, game_url, date_iso)
             if analysis is not None:

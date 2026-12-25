@@ -13,7 +13,11 @@ from nhl_betting.daily import run_daily_workflow
 from nhl_betting.notes import EmailConfig, format_daily_report, send_daily_email
 from nhl_betting.review import run_review_workflow
 from nhl_betting.reviewer import parse_completed_game_html, review_pending_bets
-from nhl_betting.scraper import extract_matchup_urls, parse_matchup_html
+from nhl_betting.scraper import (
+    extract_matchup_urls,
+    parse_matchup_html,
+    scrape_daily_matchups,
+)
 from nhl_betting.storage import (
     BetRow,
     append_unique_bets,
@@ -147,6 +151,38 @@ def test_extract_and_parse_matchup_tracks_per_section_counts() -> None:
     assert over_row.bet_type == "over"
     assert (over_row.home_last_ten, over_row.away_last_ten, over_row.h2h_last_ten) == (10, 3, 9)
     assert over_row.win_loss == "PENDING"
+
+
+def test_scraper_excludes_matchups_scheduled_after_target_date(tmp_path: Path) -> None:
+    same_day_url = "https://www.covers.com/sport/hockey/nhl/matchup/382806"
+    future_url = "https://www.covers.com/sport/hockey/nhl/matchup/382807"
+    unknown_date_url = "https://www.covers.com/sport/hockey/nhl/matchup/382808"
+    scoreboard = "".join(
+        f'<a class="matchup-btn-link" '
+        f'data-linkcont="nhl-scoreboard-page-pregame-matchup-click" href="{url}">Matchup</a>'
+        for url in (same_day_url, future_url, unknown_date_url)
+    )
+    pages = {
+        same_day_url: (
+            '<div class="matchup-DateTime">Thursday, December 24, 2026 '
+            '<span class="matchup-time">7:00 PM</span></div>' + MATCHUP_HTML
+        ),
+        future_url: (
+            '<div class="matchup-DateTime">Saturday, December 26, 2026 '
+            '<span class="matchup-time">7:00 PM</span></div>' + MATCHUP_HTML
+        ),
+        unknown_date_url: MATCHUP_HTML,
+    }
+
+    def fake_fetch(url: str) -> str:
+        return scoreboard if "matchups?selectedDate=" in url else pages[url]
+
+    analyses = scrape_daily_matchups(
+        "2026-12-24", tmp_path, use_cache=False, delay_seconds=0, fetcher=fake_fetch
+    )
+
+    assert len(analyses) == 1
+    assert analyses[0].game_url == same_day_url
 
 
 def test_parse_completed_game_outcomes() -> None:

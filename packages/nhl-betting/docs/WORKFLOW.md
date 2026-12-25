@@ -62,6 +62,7 @@ packages/nhl-betting/
 
 ### Step 3 — Matchup Analysis & Bet Qualification (`scraper.py`)
 - **30-game sample split per matchup:** Each matchup page aggregates 10 Head-to-Head games (`Hockey-h2h-section`), 10 Home games (`home-team-section`), and 10 Away games (`away-team-section`).
+- **No future-game reporting:** Matchup pages are checked for their scheduled date before analysis. Games scheduled after the requested workflow date are excluded from reports and the worksheet; matchups without a readable schedule date are skipped rather than risk tracking a future game.
 - **Accurate home/away parsing:** Covers renders `h2.founder-heading` as `AWAY vs HOME Records` (including 2- and 4-letter codes like `TB` and `UTAH`). `parse_matchup_html` uses regex (`^([A-Z]+)\s+vs\s+([A-Z]+)\b`) rather than fixed string slicing so home/away teams are never swapped or truncated.
 - **Bet thresholds:**
   - `tie` (`combo`): `tot_ties >= 8`
