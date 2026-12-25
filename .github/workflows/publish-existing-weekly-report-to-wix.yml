@@ -1,4 +1,4 @@
-name: Publish Existing Weekly NHL Report to Wix
+name: Republish / Refresh Wix
 
 on:
   workflow_dispatch:
@@ -8,9 +8,6 @@ on:
         required: true
         type: string
 
-permissions:
-  contents: write
-
 concurrency:
   group: weekly-nhl-analyst
   cancel-in-progress: false
@@ -18,6 +15,8 @@ concurrency:
 jobs:
   publish-report:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -89,3 +88,48 @@ jobs:
           else
             echo "No Wix payload changes to commit."
           fi
+
+  refresh-daily-html:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout existing daily HTML from main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Verify existing daily HTML
+        run: |
+          REPORT_PATH="packages/nhl-betting/data/analyst/site/index.html"
+          if [ ! -s "$REPORT_PATH" ]; then
+            echo "::error::No existing daily HTML report found at $REPORT_PATH"
+            exit 1
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload existing daily HTML site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: packages/nhl-betting/data/analyst/site
+
+      - name: Deploy existing daily HTML site
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Write published URL
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: echo "Daily HTML report published at ${PAGE_URL}" >> "$GITHUB_STEP_SUMMARY"

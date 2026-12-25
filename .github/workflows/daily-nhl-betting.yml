@@ -133,6 +133,9 @@ jobs:
     needs: run-nhl-workflow
     if: needs.run-nhl-workflow.outputs.should_run == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write

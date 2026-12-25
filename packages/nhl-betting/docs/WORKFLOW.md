@@ -104,7 +104,8 @@ packages/nhl-betting/
   1. **Wix Data REST API v2:** Set GitHub Secrets `WIX_API_KEY` and `WIX_SITE_ID` (and optional collection variables) to upload the hero image via Wix Media Manager and upsert the weekly Insights item via `https://www.wixapis.com/wix-data/v2`.
   2. **Custom Wix CMS Command:** Set `WIX_INSIGHTS_CMS_COMMAND` for the weekly report. It receives `WIX_PAYLOAD_PATH`, `WIX_REPORT_DATE`, Insights collection/field IDs in its environment, and the payload JSON on `stdin`; `insightItem.richContent` contains the converted Wix-compatible Ricos document.
 - The weekly GitHub Action runs `nhl-wix-sync --strict` and retains the JSON payload for retry if the CMS item cannot be published. Daily reports are published as formatted HTML, not Wix CMS records.
-- To publish an already-generated weekly HTML report without running analysis again:
+- The manually triggered **Republish / Refresh Wix** workflow republishes an existing weekly report to Wix and independently redeploys the existing daily HTML from `main` to Pages, without rerunning analysis or scraping. Provide the weekly report date when starting it. It does not regenerate the daily HTML or apply template changes.
+- To publish an already-generated weekly HTML report locally without running analysis again:
   ```bash
   .venv/bin/nhl-wix-sync \
     --data-dir packages/nhl-betting/data \
