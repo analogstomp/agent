@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+import my_agent.nhl_analyst.analyst as analyst_module
 from my_agent.nhl_analyst.analyst import run_weekly_analysis
 from my_agent.nhl_analyst.analytics import (
     load_analyst_bet_rows,
@@ -355,3 +356,53 @@ def test_run_weekly_analysis_with_mock_agent_and_no_llm(tmp_path: Path) -> None:
     )
     assert no_llm_result.used_llm is False
     assert "Deterministic Telemetry Appendix" in no_llm_result.report_markdown
+
+
+def test_run_weekly_analysis_degrades_when_llm_raises(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    data_dir = tmp_path / "data"
+    csv_path = data_dir / "bets.csv"
+    _write_bets_csv(
+        csv_path,
+        [
+            [
+                "2026-12-14",
+                "COL",
+                "UTAH",
+                4,
+                3,
+                2,
+                "tie",
+                "WIN",
+                "combo",
+                "https://www.covers.com/sport/hockey/nhl/matchup/382810",
+                "FINAL OT",
+            ],
+        ],
+    )
+
+    class _UnavailableAgent:
+        def ask(self, prompt: str) -> str:
+            raise RuntimeError("LLM unavailable")
+
+    monkeypatch.setattr(
+        analyst_module,
+        "build_analyst_agent",
+        lambda *args, **kwargs: _UnavailableAgent(),
+    )
+
+    result = run_weekly_analysis(
+        bets_csv=csv_path,
+        output_dir=data_dir / "analyst",
+        analyst_cache_dir=data_dir / "analyst" / "cache",
+        betting_cache_dir=data_dir / "cache",
+        date_iso="2026-12-21",
+        allow_scrape=False,
+        use_llm=True,
+    )
+
+    assert result.used_llm is False
+    assert "LLM synthesis unavailable" in result.report_markdown
+    assert "Deterministic Telemetry Appendix" in result.report_markdown

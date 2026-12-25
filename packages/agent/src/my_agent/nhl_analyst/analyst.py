@@ -243,8 +243,12 @@ def run_weekly_analysis(
             "structures, test Challenger thresholds, inspect notable game contexts, and "
             "summarize actionable refinements."
         )
-        agent_analysis = agent.ask(prompt).strip()
-        used_llm = True
+        try:
+            agent_analysis = agent.ask(prompt).strip()
+            used_llm = True
+        except Exception as exc:
+            print(f"[nhl-analyst] LLM synthesis unavailable; using deterministic report: {exc}", flush=True)
+            agent_analysis = "_LLM synthesis unavailable; the deterministic appendix below was generated from the saved worksheet._"
     elif not rows:
         agent_analysis = "_No rows found in `bets.csv`; skipping LLM analysis._"
     else:
