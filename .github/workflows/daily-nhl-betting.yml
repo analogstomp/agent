@@ -8,13 +8,6 @@ name: Daily NHL Betting Workflow
 #   - SMTP_PASSWORD
 #   - EMAIL_FROM (optional; defaults to SMTP_USERNAME)
 #   - EMAIL_TO (comma-separated recipient addresses)
-# Optional GitHub Repository Variables / Secrets for future Wix CMS sync:
-#   - WIX_API_KEY
-#   - WIX_SITE_ID
-#   - WIX_REPORTS_COLLECTION (defaults to NhlDailyReports)
-#   - WIX_BETS_COLLECTION (defaults to NhlBets)
-#   - WIX_CMS_COMMAND (optional custom Wix CLI / sync script command)
-
 on:
   schedule:
     - cron: "0 6,7 * * *"
@@ -29,12 +22,6 @@ on:
         required: false
         default: true
         type: boolean
-      publish_wix:
-        description: "Stage (and sync if configured) Wix CMS payload"
-        required: false
-        default: false
-        type: boolean
-
 permissions:
   contents: write
 
@@ -77,13 +64,6 @@ jobs:
           cache: "pip"
           cache-dependency-path: packages/nhl-betting/pyproject.toml
 
-      # Uncomment when linking a Node-based Wix CLI / CMS sync script in the future:
-      # - name: Set up Node.js for Wix CLI
-      #   if: steps.schedule_guard.outputs.should_run == 'true'
-      #   uses: actions/setup-node@v4
-      #   with:
-      #     node-version: "20"
-
       - name: Install package dependencies
         if: steps.schedule_guard.outputs.should_run == 'true'
         run: |
@@ -95,7 +75,7 @@ jobs:
         working-directory: packages/nhl-betting
         run: nhl-review
 
-      - name: Scrape today's matchups and publish note
+      - name: Scrape today's matchups, render HTML report, and publish note
         if: steps.schedule_guard.outputs.should_run == 'true'
         working-directory: packages/nhl-betting
         env:
@@ -107,30 +87,22 @@ jobs:
           EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
           EMAIL_SUBJECT_PREFIX: ${{ vars.EMAIL_SUBJECT_PREFIX }}
-          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
-          WIX_SITE_ID: ${{ secrets.WIX_SITE_ID }}
-          WIX_REPORTS_COLLECTION: ${{ vars.WIX_REPORTS_COLLECTION }}
-          WIX_BETS_COLLECTION: ${{ vars.WIX_BETS_COLLECTION }}
-          WIX_CMS_COMMAND: ${{ vars.WIX_CMS_COMMAND }}
         run: |
           ARGS=(--skip-note)
           if [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ inputs.send_email }}" = "true" ]; then
             ARGS+=(--send-email)
-          fi
-          if [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ inputs.publish_wix }}" = "true" ]; then
-            ARGS+=(--publish-wix)
           fi
           if [ -n "${{ inputs.date }}" ]; then
             ARGS+=(--date "${{ inputs.date }}")
           fi
           nhl-daily "${ARGS[@]}"
 
-      - name: Commit and push updated worksheet and report
+      - name: Commit and push worksheet and generated HTML report
         if: steps.schedule_guard.outputs.should_run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add packages/nhl-betting/data/bets.csv packages/nhl-betting/data/state/run_history.json packages/nhl-betting/data/reports packages/nhl-betting/data/wix
+          git add packages/nhl-betting/data/bets.csv packages/nhl-betting/data/state/run_history.json packages/nhl-betting/data/reports packages/nhl-betting/data/analyst/site
           if ! git diff --cached --quiet; then
             NY_DATE=$(TZ=America/New_York date +%F)
             git commit -m "chore: daily NHL betting update (${NY_DATE})"

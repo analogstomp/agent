@@ -80,9 +80,6 @@ class DataPaths:
     def report_file(self, date_iso: str) -> Path:
         return self.reports_dir / f"NHL_REPORT_{date_iso.replace('-', '_')}.txt"
 
-    def wix_payload_file(self, date_iso: str) -> Path:
-        return self.wix_dir / f"wix_payload_{date_iso.replace('-', '_')}.json"
-
 
 def get_data_paths(data_dir: Path | None = None) -> DataPaths:
     """Build DataPaths and ensure base directories exist."""
@@ -188,7 +185,6 @@ def record_daily_run(
     bets_added: int,
     note_updated: bool,
     email_sent: bool = False,
-    wix_synced: bool = False,
 ) -> None:
     """Persist completion metadata for date_iso so duplicate runs are blocked."""
     history = load_run_history(history_path)
@@ -199,7 +195,6 @@ def record_daily_run(
         "bets_added": bets_added,
         "note_updated": note_updated,
         "email_sent": email_sent,
-        "wix_synced": wix_synced,
     }
     _atomic_write_text(history_path, json.dumps(history, indent=2, sort_keys=True) + "\n")
 

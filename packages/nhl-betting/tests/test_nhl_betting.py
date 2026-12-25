@@ -10,6 +10,7 @@ import pytest
 import requests
 
 from nhl_betting.daily import run_daily_workflow
+from nhl_betting.html_report import render_daily_report_html
 from nhl_betting.notes import EmailConfig, format_daily_report, send_daily_email
 from nhl_betting.review import run_review_workflow
 from nhl_betting.reviewer import parse_completed_game_html, review_pending_bets
@@ -28,7 +29,6 @@ from nhl_betting.wix_cms import (
     WixCMSClient,
     WixCMSConfig,
     build_weekly_insight_payload,
-    build_wix_sync_payload,
     sync_wix_payload,
 )
 
@@ -395,9 +395,8 @@ def test_email_config_validation_and_smtp_send(monkeypatch) -> None:
     assert "<h1>HTML</h1>" in sent.get_body(preferencelist=("html",)).get_content()
 
 
-def test_daily_workflow_publishes_email_and_stages_wix_payload(tmp_path: Path, monkeypatch) -> None:
+def test_daily_workflow_writes_branded_html_report(tmp_path: Path, monkeypatch) -> None:
     data_dir = tmp_path / "data"
-    sent_messages = []
 
     def fake_scrape(date_iso, cache_dir, *, use_cache=True, delay_seconds=2.0, fetcher=None):
         analysis = parse_matchup_html(
@@ -406,126 +405,39 @@ def test_daily_workflow_publishes_email_and_stages_wix_payload(tmp_path: Path, m
         assert analysis is not None
         return [analysis]
 
-    class FakeSMTP:
-        def __init__(self, host: str, port: int, timeout: int = 30) -> None:
-            pass
-
-        def __enter__(self) -> FakeSMTP:
-            return self
-
-        def __exit__(self, *args: object) -> None:
-            return None
-
-        def ehlo(self) -> None:
-            pass
-
-        def starttls(self, context: object = None) -> None:
-            pass
-
-        def login(self, username: str, password: str) -> None:
-            pass
-
-        def send_message(self, msg) -> None:
-            sent_messages.append(msg)
-
     monkeypatch.setattr("nhl_betting.daily.scrape_daily_matchups", fake_scrape)
-    monkeypatch.setattr("nhl_betting.notes.smtplib.SMTP", FakeSMTP)
-    for var in ("WIX_API_KEY", "WIX_SITE_ID", "WIX_CMS_COMMAND"):
-        monkeypatch.delenv(var, raising=False)
+    assert run_daily_workflow(date_iso="2026-12-14", data_dir=data_dir, skip_note=True) == 0
 
-    email_cfg = EmailConfig.from_env(
-        {
-            "SMTP_HOST": "smtp.example.com",
-            "SMTP_USERNAME": "bot@example.com",
-            "SMTP_PASSWORD": "secret",
-            "EMAIL_TO": "reader@example.com",
-        }
-    )
-    assert (
-        run_daily_workflow(
-            date_iso="2026-12-14",
-            data_dir=data_dir,
-            skip_note=True,
-            send_email=True,
-            email_config=email_cfg,
-            publish_wix=True,
-        )
-        == 0
-    )
-
-    assert len(sent_messages) == 1
-    payload_file = data_dir / "wix" / "wix_payload_2026_12_14.json"
-    assert payload_file.exists()
-    payload = json.loads(payload_file.read_text(encoding="utf-8"))
-    assert payload["reportItem"]["date"] == "2026-12-14"
-    assert len(payload["betItems"]) == 2
+    latest = data_dir / "analyst" / "site" / "index.html"
+    dated = data_dir / "analyst" / "site" / "reports" / "NHL_DAILY_REPORT_2026_12_14.html"
+    assert latest.exists()
+    assert dated.exists()
+    content = latest.read_text(encoding="utf-8")
+    assert "KOSTY" in content
+    assert "DATE: 2026-12-14" in content
+    assert "TB vs STL" in content
+    assert "Ties: 8 (H:3, A:3, H2H:2)" in content
+    assert "Overs: 22 (H:10, A:3, H2H:9)" in content
+    assert '<div class="pick">Bet Combo Tie</div>' in content
+    assert "Total Tie Combo Games:</span><span>1" in content
 
     history = load_run_history(data_dir / "state" / "run_history.json")
-    assert history["2026-12-14"]["email_sent"] is True
-    assert history["2026-12-14"]["wix_synced"] is False
+    assert history["2026-12-14"]["email_sent"] is False
+    assert "wix_synced" not in history["2026-12-14"]
 
 
-def test_wix_sync_supports_command_hook_and_rest_api(tmp_path: Path) -> None:
+def test_daily_html_renderer_escapes_dynamic_report_content() -> None:
     analysis = parse_matchup_html(
-        MATCHUP_HTML, "https://www.covers.com/sport/hockey/nhl/matchup/382806", "2026-12-14"
+        MATCHUP_HTML,
+        "https://www.covers.com/sport/hockey/nhl/matchup/382806",
+        "2026-12-14",
     )
     assert analysis is not None
-    bet_rows = analysis.to_bet_rows()
-    payload = build_wix_sync_payload(
-        "2026-12-14",
-        [analysis],
-        [],
-        bet_rows,
-        "Report text",
-        "<h1>HTML</h1>",
-    )
+    analysis.matchup_label = "TB <script> vs STL"
 
-    marker = tmp_path / "hook_seen.json"
-    hook_script = tmp_path / "wix_hook.py"
-    hook_script.write_text(
-        "import json, os, pathlib, sys\n"
-        f"pathlib.Path({str(marker)!r}).write_text("
-        "json.dumps({'arg': sys.argv[1], 'env': os.environ['WIX_REPORT_DATE'], "
-        "'stdin_date': json.loads(sys.stdin.read())['date']}), encoding='utf-8')\n",
-        encoding="utf-8",
-    )
-
-    posted: list[tuple[str, dict, dict]] = []
-
-    class FakeResp:
-        content = b"{}"
-
-        def raise_for_status(self) -> None:
-            return None
-
-        def json(self) -> dict:
-            return {"ok": True}
-
-    class FakeSession:
-        def post(self, url: str, *, headers: dict, json: dict, timeout: int):
-            posted.append((url, headers, json))
-            return FakeResp()
-
-    cfg = WixCMSConfig(
-        api_key="wix-secret",
-        site_id="site-123",
-        command=f"{sys.executable} {hook_script}",
-    )
-    payload_path = tmp_path / "wix_payload_2026_12_14.json"
-    result = sync_wix_payload(payload, payload_path, config=cfg, session=FakeSession())  # type: ignore[arg-type]
-
-    assert result.synced is True
-    assert result.mode == "command+api"
-    hook_data = json.loads(marker.read_text(encoding="utf-8"))
-    assert hook_data == {
-        "arg": str(payload_path),
-        "env": "2026-12-14",
-        "stdin_date": "2026-12-14",
-    }
-    assert len(posted) == 2
-    assert posted[0][0] == "https://www.wixapis.com/wix-data/v2/items/save"
-    assert posted[1][0] == "https://www.wixapis.com/wix-data/v2/bulk/items/save"
-    assert posted[0][1]["wix-site-id"] == "site-123"
+    content = render_daily_report_html("2026-12-14", [analysis])
+    assert "TB &lt;script&gt; vs STL" in content
+    assert "<script>" not in content
 
 
 def test_weekly_wix_sync_converts_html_to_rich_content_and_saves_insight(

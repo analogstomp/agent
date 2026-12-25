@@ -5,7 +5,7 @@ This repository contains two independent Python 3.11+ packages under `packages/`
 | Package | Path | Description | README |
 | --- | --- | --- | --- |
 | `my-first-agent` | [packages/agent/](packages/agent/) | Starter AI agent built on the `google-genai` Interactions API | [packages/agent/README.md](packages/agent/README.md) |
-| `nhl-daily-betting` | [packages/nhl-betting/](packages/nhl-betting/) | Automated NHL scraper, bet reviewer, email publisher, & Wix CMS sync | [packages/nhl-betting/README.md](packages/nhl-betting/README.md) |
+| `nhl-daily-betting` | [packages/nhl-betting/](packages/nhl-betting/) | Automated NHL scraper, bet reviewer, email publisher, & hosted HTML reports | [packages/nhl-betting/README.md](packages/nhl-betting/README.md) |
 
 ## Repository Layout
 
@@ -14,7 +14,8 @@ This repository contains two independent Python 3.11+ packages under `packages/`
 ├── .github/workflows/
 │   ├── daily-nhl-betting.yml      # Daily GitHub Actions job targeting packages/nhl-betting
 │   ├── weekly-nhl-analyst.yml     # Weekly report generation and Wix Insights publishing
-│   └── publish-existing-weekly-report-to-wix.yml # Publish an existing report without analysis
+│   ├── publish-existing-weekly-report-to-wix.yml # Publish an existing report without analysis
+│   └── publish-daily-html-to-github-pages.yml # Publish the formatted daily HTML report
 ├── .vscode/                       # Shared workspace interpreter, debugger, and Ruff settings
 ├── packages/
 │   ├── agent/                     # Independent Gemini starter agent package

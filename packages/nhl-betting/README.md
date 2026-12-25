@@ -1,8 +1,8 @@
 # NHL Daily Betting Workflow
 
-An automated, ethically rate-limited NHL matchup scraper, bet reviewer, email publisher, and Wix CMS bridge.
+An automated, ethically rate-limited NHL matchup scraper, bet reviewer, email publisher, and HTML report publisher.
 
-See [docs/WORKFLOW.md](docs/WORKFLOW.md) for the complete architecture, CSV schema, GitHub Actions schedule, SMTP email publishing, and Wix CMS provisioning.
+See [docs/WORKFLOW.md](docs/WORKFLOW.md) for the complete architecture, CSV schema, GitHub Actions schedule, HTML publishing, SMTP email, and weekly Wix CMS publishing.
 
 ## Quick Manual Run
 
@@ -13,12 +13,16 @@ Run from `packages/nhl-betting/` so `data/` paths resolve locally:
 ../../.venv/bin/nhl-daily
 ```
 
-Cloud / headless run (skips Apple Notes, sends email, and stages Wix CMS payload):
+Cloud / headless run (skips Apple Notes and sends email):
 
 ```bash
 ../../.venv/bin/nhl-review
-../../.venv/bin/nhl-daily --skip-note --send-email --publish-wix
+../../.venv/bin/nhl-daily --skip-note --send-email
 ```
+
+Daily HTML reports render from `templates/daily-report.html` and are saved to
+`data/analyst/site/index.html` plus a date-stamped archive. The GitHub Actions
+workflow publishes that site to GitHub Pages after the daily report succeeds.
 
 ## Development
 

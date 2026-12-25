@@ -17,8 +17,11 @@ packages/nhl-betting/
 │   │   └── NHL_REPORT_YYYY_MM_DD.txt    # Daily plain-text report archive
 │   ├── state/
 │   │   └── run_history.json             # Daily execution lock (blocks >1 scrape per day)
-│   └── wix/
-│       └── wix_payload_YYYY_MM_DD.json  # Staged Wix CMS JSON payload for future site sync
+│   └── analyst/site/
+│       ├── index.html                   # Latest daily report for GitHub Pages
+│       └── reports/                     # Date-stamped HTML report archive
+├── templates/
+│   └── daily-report.html                # Ticket-style template for daily published HTML
 ├── docs/
 │   └── WORKFLOW.md                      # This architecture & usage guide
 ├── scripts/
@@ -33,7 +36,7 @@ packages/nhl-betting/
 │   ├── reviewer.py                      # Completed-game HTML parser & W/L evaluator
 │   ├── scraper.py                       # Matchup scraper & per-section tie/over counter
 │   ├── storage.py                       # Atomic CSV I/O, deduplication, run_history lock
-│   └── wix_cms.py                       # Wix CMS payload builder, REST v2 client & command hook
+│   └── wix_cms.py                       # Weekly LLM report Wix CMS publisher
 ├── tests/
 │   └── test_nhl_betting.py              # Offline unit tests using HTML fixtures
 ├── .env.example
@@ -84,22 +87,23 @@ packages/nhl-betting/
 
 ### Step 5 — Report Archive, Email Publishing & Apple Notes (`notes.py`)
 - **Daily report & cleanup:** Saves plain-text output to `data/reports/NHL_REPORT_YYYY_MM_DD.txt` and automatically deletes any prior `NHL_REPORT_*.txt` files once the new report is written.
+- **Formatted HTML:** Renders `templates/daily-report.html` with the scraped matchups and saves the latest page at `data/analyst/site/index.html` plus a dated copy in `data/analyst/site/reports/`.
 - **Email publishing (`--send-email` / `NHL_EMAIL_ENABLED=true`):** Sends a multipart (`text/plain` + `text/html`) email via SMTP (`STARTTLS` on port `587` by default, or `SMTP_SSL` when `SMTP_PORT=465` / `SMTP_USE_SSL=true`) using `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_FROM`, and `EMAIL_TO`.
 - **Apple Notes (`*NHL DAILY REPORT*`, macOS only):** Maintained in clean HTML when running locally without `--skip-note`. Cloud/Linux runs pass `--skip-note`.
 
 ### Step 6 — Cloud Execution via GitHub Actions (`.github/workflows/daily-nhl-betting.yml`)
 - **Schedule (8:00 AM `America/New_York`):** Runs on UTC cron `0 12,13 * * *` with a DST guard (`TZ=America/New_York date +%H`) so the job executes at 8:00 AM during both EDT (`12:00 UTC`) and EST (`13:00 UTC`), while `data/state/run_history.json` prevents a duplicate run on the second slot.
-- **State persistence:** Commits and pushes updated `data/bets.csv`, `data/state/run_history.json`, `data/reports/`, and `data/wix/` back to the repository after each run.
+- **State persistence:** Commits and pushes updated `data/bets.csv`, `data/state/run_history.json`, `data/reports/`, and generated HTML under `data/analyst/site/`.
+- **HTML hosting:** A follow-on `publish-daily-html-to-github-pages.yml` workflow deploys the committed `data/analyst/site/` directory to GitHub Pages after each successful daily run. Enable Pages with the GitHub Actions source in repository settings if it is not already enabled.
 - **Required GitHub Repository Secrets:**
   - `SMTP_HOST`, `SMTP_PORT` (optional, default `587`), `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_TO`, and optionally `EMAIL_FROM` / `SMTP_USE_SSL`.
 
-### Step 7 — Wix CMS Publishing (`wix_cms.py` / `nhl-wix-sync`)
-- Passing `--publish-wix` (or setting `NHL_WIX_ENABLED=true`) writes a structured JSON payload to `data/wix/wix_payload_YYYY_MM_DD.json` containing both the `reportItem` (for `WIX_REPORTS_COLLECTION`, default `NhlDailyReports`) and `betItems` (for `WIX_BETS_COLLECTION`, default `NhlBets`) with deterministic `_id` keys for idempotent upserts.
+### Step 7 — Weekly LLM Report Wix CMS Publishing (`wix_cms.py` / `nhl-wix-sync`)
 - The weekly analyst workflow saves a dated HTML report, converts its headings, paragraphs, lists, links, and tables into Wix Ricos Rich Content nodes, uploads `data/analyst/NHL_ANALYST_HERO_IMAGE.jpeg` to Wix Media Manager, and upserts one dated item into the `insights` collection. Default field IDs are `publishDate`, `title`, `richContent`, and `heroImage`; the Wix repeater's report body must be connected to `richContent`. Set `WIX_INSIGHTS_COLLECTION` and the `WIX_INSIGHTS_*_FIELD` variables to match the collection's actual IDs. The uploaded Wix media URL is cached in `data/wix/insights_hero_image_url.txt` to avoid duplicate media uploads.
 - **Two ways to publish to Wix:**
-  1. **Wix Data REST API v2:** Set GitHub Secrets `WIX_API_KEY` and `WIX_SITE_ID` (and optional collection variables) to upload the hero image via Wix Media Manager and upsert daily reports, bets, and the weekly Insights item via `https://www.wixapis.com/wix-data/v2`.
-  2. **Custom Wix CMS Commands:** Set `WIX_CMS_COMMAND` for daily payloads and/or `WIX_INSIGHTS_CMS_COMMAND` for weekly reports. The weekly command receives `WIX_PAYLOAD_PATH`, `WIX_REPORT_DATE`, Insights collection/field IDs in its environment, and the payload JSON on `stdin`; `insightItem.richContent` contains the converted Wix-compatible Ricos document.
-- If no Wix API credentials or command are configured, daily `--publish-wix` stages its payload without failing. The weekly GitHub Action runs `nhl-wix-sync --strict` and reports a failure when the Insights item cannot be published; the JSON payload is still retained for retry.
+  1. **Wix Data REST API v2:** Set GitHub Secrets `WIX_API_KEY` and `WIX_SITE_ID` (and optional collection variables) to upload the hero image via Wix Media Manager and upsert the weekly Insights item via `https://www.wixapis.com/wix-data/v2`.
+  2. **Custom Wix CMS Command:** Set `WIX_INSIGHTS_CMS_COMMAND` for the weekly report. It receives `WIX_PAYLOAD_PATH`, `WIX_REPORT_DATE`, Insights collection/field IDs in its environment, and the payload JSON on `stdin`; `insightItem.richContent` contains the converted Wix-compatible Ricos document.
+- The weekly GitHub Action runs `nhl-wix-sync --strict` and retains the JSON payload for retry if the CMS item cannot be published. Daily reports are published as formatted HTML, not Wix CMS records.
 - To publish an already-generated weekly HTML report without running analysis again:
   ```bash
   .venv/bin/nhl-wix-sync \
@@ -143,8 +147,10 @@ Or use the installed console entry points:
   ```
 - **Cloud / email / Wix CMS mode:**
   ```bash
-  .venv/bin/nhl-daily --skip-note --send-email --publish-wix
-  .venv/bin/nhl-wix-sync --date 2026-12-14
+  .venv/bin/nhl-daily --skip-note --send-email
+  .venv/bin/nhl-wix-sync \
+    --weekly-report-html data/analyst/NHL_ANALYST_REPORT_2026_12_24.html \
+    --date 2026-12-24 --strict
   ```
 - **Inspect or override target date:**
   ```bash
