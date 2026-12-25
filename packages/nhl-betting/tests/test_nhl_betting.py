@@ -414,6 +414,9 @@ def test_daily_workflow_writes_branded_html_report(tmp_path: Path, monkeypatch) 
     assert dated.exists()
     content = latest.read_text(encoding="utf-8")
     assert "KOSTY" in content
+    assert '<svg class="ticket-logo"' in content
+    assert 'aria-label="Kosty Covers logo"' in content
+    assert "logo-placeholder" not in content
     assert "DATE: 2026-12-14" in content
     assert "TB vs STL" in content
     assert "Ties: 8 (H:3, A:3, H2H:2)" in content

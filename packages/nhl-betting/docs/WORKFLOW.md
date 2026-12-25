@@ -94,7 +94,7 @@ packages/nhl-betting/
 ### Step 6 — Cloud Execution via GitHub Actions (`.github/workflows/daily-nhl-betting.yml`)
 - **Schedule (8:00 AM `America/New_York`):** Runs on UTC cron `0 12,13 * * *` with a DST guard (`TZ=America/New_York date +%H`) so the job executes at 8:00 AM during both EDT (`12:00 UTC`) and EST (`13:00 UTC`), while `data/state/run_history.json` prevents a duplicate run on the second slot.
 - **State persistence:** Verifies `data/analyst/site/index.html` was generated, then commits and pushes updated `data/bets.csv`, `data/state/run_history.json`, `data/reports/`, and generated HTML under `data/analyst/site/`.
-- **HTML hosting:** A follow-on `publish-daily-html-to-github-pages.yml` workflow deploys the committed `data/analyst/site/` directory to GitHub Pages after each successful daily run. Enable Pages with the GitHub Actions source in repository settings if it is not already enabled.
+- **HTML hosting:** The daily workflow uploads `data/analyst/site/` and deploys it to GitHub Pages after a successful run on `main`. Enable Pages with the GitHub Actions source in repository settings if it is not already enabled.
 - **Required GitHub Repository Secrets:**
   - `SMTP_HOST`, `SMTP_PORT` (optional, default `587`), `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_TO`, and optionally `EMAIL_FROM` / `SMTP_USE_SSL`.
 

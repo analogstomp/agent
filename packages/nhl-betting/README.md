@@ -22,7 +22,7 @@ Cloud / headless run (skips Apple Notes and sends email):
 
 Daily HTML reports render from `src/nhl_betting/templates/daily-report.html` and are saved to
 `data/analyst/site/index.html` plus a date-stamped archive. The GitHub Actions
-workflow publishes that site to GitHub Pages after the daily report succeeds.
+daily workflow publishes that site to GitHub Pages after the report succeeds on `main`.
 
 ## Development
 

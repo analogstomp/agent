@@ -14,8 +14,7 @@ This repository contains two independent Python 3.11+ packages under `packages/`
 ├── .github/workflows/
 │   ├── daily-nhl-betting.yml      # Daily GitHub Actions job targeting packages/nhl-betting
 │   ├── weekly-nhl-analyst.yml     # Weekly report generation and Wix Insights publishing
-│   ├── publish-existing-weekly-report-to-wix.yml # Publish an existing report without analysis
-│   └── publish-daily-html-to-github-pages.yml # Publish the formatted daily HTML report
+│   └── publish-existing-weekly-report-to-wix.yml # Publish an existing report without analysis
 ├── .vscode/                       # Shared workspace interpreter, debugger, and Ruff settings
 ├── packages/
 │   ├── agent/                     # Independent Gemini starter agent package
