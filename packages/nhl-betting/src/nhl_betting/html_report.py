@@ -8,7 +8,7 @@ from pathlib import Path
 from nhl_betting.scraper import MatchupAnalysis
 from nhl_betting.storage import DataPaths, _atomic_write_text
 
-TEMPLATE_PATH = Path(__file__).resolve().parents[2] / "templates" / "daily-report.html"
+TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "daily-report.html"
 
 
 def _render_matchup(matchup: MatchupAnalysis) -> str:

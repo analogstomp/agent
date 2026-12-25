@@ -97,6 +97,16 @@ jobs:
           fi
           nhl-daily "${ARGS[@]}"
 
+      - name: Verify GitHub Pages report was generated
+        if: steps.schedule_guard.outputs.should_run == 'true'
+        run: |
+          REPORT_PATH="packages/nhl-betting/data/analyst/site/index.html"
+          if [ ! -s "$REPORT_PATH" ]; then
+            echo "::error::Daily workflow did not generate $REPORT_PATH"
+            exit 1
+          fi
+          echo "Generated GitHub Pages report: $REPORT_PATH" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Commit and push worksheet and generated HTML report
         if: steps.schedule_guard.outputs.should_run == 'true'
         run: |

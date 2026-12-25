@@ -20,8 +20,6 @@ packages/nhl-betting/
 │   └── analyst/site/
 │       ├── index.html                   # Latest daily report for GitHub Pages
 │       └── reports/                     # Date-stamped HTML report archive
-├── templates/
-│   └── daily-report.html                # Ticket-style template for daily published HTML
 ├── docs/
 │   └── WORKFLOW.md                      # This architecture & usage guide
 ├── scripts/
@@ -29,6 +27,8 @@ packages/nhl-betting/
 │   └── run_daily_scrape.py              # Script 1 wrapper: scrapes today, logs CSV, publishes
 ├── src/nhl_betting/
 │   ├── __init__.py
+│   ├── templates/
+│   │   └── daily-report.html            # Ticket-style template for daily published HTML
 │   ├── constants.py                     # Teams, thresholds, Covers URLs, headers, timezone
 │   ├── daily.py                         # Script 1 orchestration & single-run guard
 │   ├── notes.py                         # Report formatter, Apple Notes, & SMTP email publisher
@@ -87,13 +87,13 @@ packages/nhl-betting/
 
 ### Step 5 — Report Archive, Email Publishing & Apple Notes (`notes.py`)
 - **Daily report & cleanup:** Saves plain-text output to `data/reports/NHL_REPORT_YYYY_MM_DD.txt` and automatically deletes any prior `NHL_REPORT_*.txt` files once the new report is written.
-- **Formatted HTML:** Renders `templates/daily-report.html` with the scraped matchups and saves the latest page at `data/analyst/site/index.html` plus a dated copy in `data/analyst/site/reports/`.
+- **Formatted HTML:** Renders `src/nhl_betting/templates/daily-report.html` with the scraped matchups and saves the latest page at `data/analyst/site/index.html` plus a dated copy in `data/analyst/site/reports/`.
 - **Email publishing (`--send-email` / `NHL_EMAIL_ENABLED=true`):** Sends a multipart (`text/plain` + `text/html`) email via SMTP (`STARTTLS` on port `587` by default, or `SMTP_SSL` when `SMTP_PORT=465` / `SMTP_USE_SSL=true`) using `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_FROM`, and `EMAIL_TO`.
 - **Apple Notes (`*NHL DAILY REPORT*`, macOS only):** Maintained in clean HTML when running locally without `--skip-note`. Cloud/Linux runs pass `--skip-note`.
 
 ### Step 6 — Cloud Execution via GitHub Actions (`.github/workflows/daily-nhl-betting.yml`)
 - **Schedule (8:00 AM `America/New_York`):** Runs on UTC cron `0 12,13 * * *` with a DST guard (`TZ=America/New_York date +%H`) so the job executes at 8:00 AM during both EDT (`12:00 UTC`) and EST (`13:00 UTC`), while `data/state/run_history.json` prevents a duplicate run on the second slot.
-- **State persistence:** Commits and pushes updated `data/bets.csv`, `data/state/run_history.json`, `data/reports/`, and generated HTML under `data/analyst/site/`.
+- **State persistence:** Verifies `data/analyst/site/index.html` was generated, then commits and pushes updated `data/bets.csv`, `data/state/run_history.json`, `data/reports/`, and generated HTML under `data/analyst/site/`.
 - **HTML hosting:** A follow-on `publish-daily-html-to-github-pages.yml` workflow deploys the committed `data/analyst/site/` directory to GitHub Pages after each successful daily run. Enable Pages with the GitHub Actions source in repository settings if it is not already enabled.
 - **Required GitHub Repository Secrets:**
   - `SMTP_HOST`, `SMTP_PORT` (optional, default `587`), `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_TO`, and optionally `EMAIL_FROM` / `SMTP_USE_SSL`.
