@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>NHL Weekly Edge &amp; Refinement Report (2026-12-24)</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { background: #101820; color: #e8eef2; }
+    .report-scroll { height: 100vh; overflow: auto; overscroll-behavior: contain; }
+    main { max-width: 1100px; margin: 0 auto; padding: 1.5rem; line-height: 1.65; }
+    h1, h2, h3 { line-height: 1.25; color: #f3f7fa; }
+    a { color: #80d5ff; }
+    .table-scroll { max-width: 100%; overflow-x: auto; margin: 1rem 0; }
+    table { border-collapse: collapse; min-width: 100%; }
+    th, td { border: 1px solid #52616b; padding: .55rem .7rem; text-align: left; }
+    th { background: #20313d; }
+    tr:nth-child(even) { background: #172630; }
+    blockquote { margin: 1rem 0; padding: .2rem 1rem; border-left: 3px solid #80d5ff; }
+    code, pre { background: #20313d; border-radius: 4px; }
+    code { padding: .1rem .25rem; }
+    pre { overflow-x: auto; padding: 1rem; }
+    hr { border: 0; border-top: 1px solid #52616b; }
+    @media (max-width: 600px) { main { padding: 1rem; } }
+  </style>
+</head>
+<body>
+  <div class="report-scroll">
+    <main><h1>NHL Weekly Edge &amp; Refinement Report (2026-12-24)</h1>
+<h1>Weekly NHL Betting Edge Audit</h1>
+<p><strong>Audit Date:</strong> December 24, 2026 <strong>Dataset Reference:</strong> <code>bets.csv</code> (61 rows total across 30 days) &amp; 27 Enriched Matchup Contexts</p>
+<hr>
+<h3>Executive Edge Summary</h3>
+<p>The core recency thesis—leveraging clustered outcomes across 30-game profiles (10 Home, 10 Away, 10 H2H)—continues to demonstrate <strong>exceptional positive expectancy</strong>, particularly in regulation tie markets and multi-leg Round-Robin structures.</p>
+<ul><li><strong>Regulation Tie Bets:</strong> </li><li><em>Total Decided:</em> 29 (39 total including pending/recent slate).</li><li><em>Hit Rate:</em> <strong>44.83%</strong> against a breakeven threshold of <strong>25.0%</strong> (Decimal Odds = 4.0).</li><li><em>Edge vs. Breakeven:</em> <strong>+19.83%</strong>.</li><li><em>Estimated Net ROI:</em> <strong>+79.31%</strong> (+23.0 units across decided wagers).</li><li><em>Combo Tiers:</em> 35 combo wagers at <strong>44.44%</strong> win rate (+21.0 units); 4 combo+single wagers at <strong>50.0%</strong> win rate (+2.0 units).</li><li><strong>Over Bets:</strong></li><li><em>Total Decided:</em> 12 (22 total including pending).</li><li><em>Hit Rate:</em> <strong>58.33%</strong> against a breakeven threshold of <strong>52.38%</strong> (Assumed Decimal Odds = 1.9091).</li><li><em>Edge vs. Breakeven:</em> <strong>+5.95%</strong>.</li><li><em>Estimated Net ROI:</em> <strong>+11.33%</strong> (+1.36 units).</li></ul>
+<hr>
+<h3>Recency vs. Multi-Season H2H &amp; Threshold Slicing</h3>
+<p>Slicing the settled wagers by qualifying tie and over counts reveals clear optimization boundaries:</p>
+<ul><li><strong>Tie Bets by Qualifying Total Count (`tot_ties`):</strong></li><li><strong>8 Ties:</strong> 13 total wagers, 5–8 record (<strong>38.46%</strong> hit rate, +7.0 units, +53.85% ROI). Solid profitability, but lower margin.</li><li><strong>9 Ties:</strong> 18 total wagers (10 decided: 5 wins, 5 losses; 8 pending). Decided hit rate: <strong>50.0%</strong> (+10.0 units, +100.0% ROI).</li><li><strong>10 Ties:</strong> 4 total wagers, 2–2 record (<strong>50.0%</strong> hit rate, +4.0 units, +100.0% ROI).</li><li><strong>11+ Ties:</strong> 4 total wagers (2 decided: 1 win, 1 loss; 2 pending). Decided hit rate: <strong>50.0%</strong> (+2.0 units, +100.0% ROI).</li><li><em>Takeaway:</em> Lowering the production threshold to <code>tot_ties &gt;= 8</code> scales volume effectively, while <code>tot_ties &gt;= 9</code> or <code>10+</code> provides peak hit rates.</li></ul>
+<ul><li><strong>Recency vs. H2H Splitting (Home + Away Recency Share):</strong></li><li><strong>Tie (Recent-Heavy H+A $\ge 6$ out of 10):</strong> 30 total rows (20 decided, 9–11 record, <strong>45.0%</strong> hit rate, <strong>+80.0% ROI</strong>).</li><li><strong>Tie (H2H-Heavy H+A $&lt; 6$):</strong> 9 total rows (9 decided, 4–5 record, <strong>44.44%</strong> hit rate, <strong>+77.78% ROI</strong>).</li><li><strong>Over (Recent-Heavy H+A $\ge 12$ out of 20):</strong> 16 total rows (10 decided, 5–5 record, <strong>50.0%</strong> hit rate, <strong>-4.5% ROI</strong>).</li><li><strong>Over (H2H-Heavy H+A $&lt; 12$):</strong> 6 total rows (2 decided, 2–0 record, <strong>100.0%</strong> hit rate, <strong>+91.0% ROI</strong>).</li><li><em>Observation:</em> For tie bets, weighting recent H+A form heavily (<code>&gt;= 6</code>) maintains high ROI across a robust sample (30 games). For overs, small sample sizes in H2H-heavy filters warrant caution before shifting production weights.</li></ul>
+<ul><li><strong>Division vs. Conference Breakdown:</strong></li><li><strong>Inter-Conference Ties:</strong> Exceptional performance (13 decided, 8–5 record, <strong>61.54% hit rate</strong>, <strong>+146.15% ROI</strong>, +19.0 units).</li><li><strong>Conference (Non-Division) Ties:</strong> 8 decided, 3–5 record (<strong>37.5% hit rate</strong>, <strong>+50.0% ROI</strong>).</li><li><strong>Division Ties:</strong> 8 decided, 2–6 record (<strong>25.0% hit rate</strong>, <strong>0.0% ROI</strong>). Teams overly familiar with divisional structures suppress regulation ties; inter-conference chaos creates significantly more parity and overtime exposure.</li></ul>
+<hr>
+<h3>Round-Robin (2/3/4-Leg) &amp; Bankroll Sizing Review</h3>
+<p>Simulating daily Round-Robin tie parlays across settled slates (assuming 1.0 unit stake per combination at 4.0 decimal odds) underscores the explosive asymmetric upside of this strategy:</p>
+<ul><li><strong>2-Leg Combinations:</strong> </li><li>7 slates played, 3 winning slates (10 winning combos out of 50 total). </li><li>Staked: 50.0 units | Return: 160.0 units | <strong>Net Profit: +110.0 units</strong> (<strong>220.0% ROI</strong>). Max losing streak: 3 slates.</li><li><strong>3-Leg Combinations:</strong> </li><li>6 slates played, 2 winning slates (5 winning combos out of 55 total). </li><li>Staked: 55.0 units | Return: 320.0 units | <strong>Net Profit: +265.0 units</strong> (<strong>481.82% ROI</strong>). Max losing streak: 3 slates.</li><li><strong>4-Leg Combinations:</strong> </li><li>4 slates played, 1 winning slate (1 winning combo out of 42 total). </li><li>Staked: 42.0 units | Return: 256.0 units | <strong>Net Profit: +214.0 units</strong> (<strong>509.52% ROI</strong>). Max losing streak: 3 slates.</li><li><strong>Combined Performance:</strong> </li><li>Total Staked: 147.0 units | Total Return: 736.0 units | <strong>Net Profit: +589.0 units</strong> (<strong>400.68% overall ROI</strong>).</li><li><em>Best Single Slate (`2026-12-18`):</em> 5 games on slate, 4 wins, netting <strong>+86 units</strong> on 2-leg, <strong>+246 units</strong> on 3-leg, and <strong>+251 units</strong> on 4-leg combos.</li><li><em>Risk Management Note:</em> Because maximum losing streaks reach 3 slates across all leg structures, bankroll sizing must account for drawdowns of ~50 to 60 units during cold variance stretches. Flat unit sizing per combination ($\le 1\%$ of bankroll per combo leg) is mandatory.</li></ul>
+<hr>
+<h3>Roster, Goalie, Injury &amp; Matchup Context Observations</h3>
+<p>Inspection of enriched matchup contexts highlights key mechanical drivers behind recent outcomes:</p>
+<ol><li><strong>LA @ CLB (`2026-12-19` - Tie Bet / WIN):</strong> Final 6-5 OT/SO thriller. Both teams entered with heavy injury counts (5–6 players out) and backup/tandem goaltending volatility (A. Forsberg / D. Kuemper for LA; C. Talbot / J. Greaves for CLB). Backup goaltender fatigue and defensive corps injuries (<code>D. Doughty</code>, <code>Z. Werenski</code> trading high-danger chances) directly fueled the high-event overtime environment.</li><li><strong>STL @ FLA (`2026-12-21` - Tie Bet / Loss):</strong> Final 7-5 regulation win for St. Louis. Despite light injury sheets (3 players out each), J. Hofer (.933 SV% in recent wins) faced an elite Florida offensive engine (Sam Reinhart, Barkov, Tkachuk). High shooting percentages in the 3rd period broke the tie threshold, showing that when elite scoring depth meets struggling backups, games can explode past regulation parity.</li><li><strong>DAL @ WIN (`2026-12-20` - Over Bet / WIN):</strong> Final 5-3 (8 total goals). Both clubs navigated significant injuries (Dallas missing M. Rantanen, J. Robertson day-to-day; Winnipeg missing D. DeMelo and starting goalie N. Daws to illness). Emergency structural gaps in Winnipeg&#x27;s penalty kill (75.49% PK) combined with high shot generation to comfortably clear the 5.5 total line.</li><li><strong>PHI @ BOS (`2026-12-20` - Over Bet / Loss):</strong> Final 4-1 (5 total goals under 6.5). Despite Boston missing key defensive anchors (<code>H. Lindholm</code>, <code>N. Zadorov</code>, <code>W. Borgen</code>), J. Woll&#x27;s stellar <code>.933</code> recent form (.000 GAA / 1.000 SV% in prior stretches) suppressed Philadelphia&#x27;s offense, demonstrating how elite goaltender hot streaks can buck multi-season over trends.</li></ol>
+<hr>
+<h3>Challenger Rule Experiments &amp; Next-Week Recommendations</h3>
+<p>We backtested four candidate Challenger rules against the Champion baseline using <code>run_challenger_rule</code>:</p>
+<ol><li><strong>Challenger 1 (`min_tot_ties = 9`):</strong> </li></ol>
+<ul><li>Restricts tie bets to higher clustering thresholds. </li><li><em>Result:</em> Decided hit rate rose to <strong>50.0%</strong> (16 decided wagers, 8–8 record, <strong>100.0% ROI</strong>), but total sample size dropped from 39 to 26. Because total settled counts are under 50, promoting this immediately risks sample-size overfitting.</li></ul>
+<ol><li><strong>Challenger 2 (`min_tot_ties = 8, min_recent_ties = 6`):</strong> </li></ol>
+<ul><li>Combines total ties with recent team form. </li><li><em>Result:</em> Decided hit rate <strong>45.0%</strong> (20 decided, 9–11 record, <strong>80.0% ROI</strong>), matching the Champion baseline almost identically while preserving volume.</li></ul>
+<ol><li><strong>Challenger 3 (`division_only = true`):</strong> </li></ol>
+<ul><li>Restricts wagers strictly to intra-division matchups. </li><li><em>Result:</em> <strong>Failed severely</strong>. Decided hit rate collapsed to <strong>25.0%</strong> (8 decided, 2–6 record, <strong>0% ROI</strong>). Division games feature suppressed regulation ties due to conservative playoff positioning.</li></ul>
+<ol><li><strong>Challenger 4 (`min_tot_overs = 20`):</strong> </li></ol>
+<ul><li>Tightens over threshold from 18 to 20+. </li><li><em>Result:</em> Decided hit rate jumped to <strong>75.0%</strong> (4 decided, 3–1 record, <strong>43.25% ROI</strong>), but sample size is currently tiny ($n = 7$ total rows).</li></ul>
+<h4>Actionable Refinements for Next Week:</h4>
+<ul><li><strong>Maintain Champion Baseline with Division Exclusion:</strong> Keep the core Champion thresholds (<code>tot_ties &gt;= 8</code>, <code>tot_overs &gt;= 18</code>), but explicitly <strong>deprioritize or filter out strict intra-division tie bets</strong> given their 25% hit rate and 0% ROI. Focus tie capital on inter-conference and non-division conference matchups where parity shines (+146% ROI).</li><li><strong>Sample Size Discipline:</strong> Acknowledge that while overall sample sizes are growing (61 total rows), individual sliced sub-samples ($n &lt; 50$) are too small for wholesale production rule replacement. </li><li><strong>Round-Robin Execution:</strong> Continue utilizing 2-leg and 3-leg Round-Robin combinations on slate nights with $\ge 4$ qualifying tie games, capping unit exposure at $1.0\times$ per combination to comfortably absorb the historical 3-slate max losing streak.</li></ul>
+<h2>Deterministic Telemetry Appendix</h2>
+<h3>Overall Performance (Baseline +300 Tie / -110 Over)</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Market</th><th scope="col">Decided (W-L-P)</th><th scope="col">Pending</th><th scope="col">Hit Rate</th><th scope="col">Breakeven</th><th scope="col">Est. Net Units</th><th scope="col">Est. ROI</th></tr></thead><tbody><tr><td>Tie</td><td>29 (13-16-0)</td><td>10</td><td>44.8%</td><td>25.0%</td><td>+23.00u</td><td>79.31%</td></tr><tr><td>Over</td><td>12 (7-5-0)</td><td>10</td><td>58.3%</td><td>52.4%</td><td>+1.36u</td><td>11.33%</td></tr></tbody></table></div>
+<h3>Round-Robin Tie Simulation (Settled Slates @ 4.0 Decimal / Leg)</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Leg Size</th><th scope="col">Slates</th><th scope="col">Winning Slates</th><th scope="col">Combos Hit / Total</th><th scope="col">Net Units</th><th scope="col">ROI</th><th scope="col">Max Loss Streak</th></tr></thead><tbody><tr><td>2_leg</td><td>7</td><td>3</td><td>10 / 50</td><td>+110.00u</td><td>220.0%</td><td>3 slates</td></tr><tr><td>3_leg</td><td>6</td><td>2</td><td>5 / 55</td><td>+265.00u</td><td>481.82%</td><td>3 slates</td></tr><tr><td>4_leg</td><td>4</td><td>1</td><td>1 / 42</td><td>+214.00u</td><td>509.52%</td><td>3 slates</td></tr></tbody></table></div></main>
+  </div>
+</body>
+</html>

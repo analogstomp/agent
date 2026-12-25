@@ -42,6 +42,7 @@ packages/agent/
 The weekly GitHub Actions workflow publishes the latest HTML report at
 [`https://analogstomp.github.io/agent/weekly-nhl-report.html`](https://analogstomp.github.io/agent/weekly-nhl-report.html).
 The report page uses a scrollable layout and is publicly accessible for website embeds.
+The `Publish Existing Weekly NHL Report` workflow deploys the committed page without generating a new report.
 
 ## Development
 
