@@ -68,11 +68,11 @@ class AgentConfig:
         default_factory=lambda: dict(AVAILABLE_TOOLS)
     )
     max_tool_rounds: int = 8
-    max_retries: int = 2
+    max_retries: int = 1
     base_backoff_s: float = 1.0
     max_backoff_s: float = 8.0
-    retry_budget_s: float = 120.0  # wall-clock cap per ask() / interaction call
-    request_timeout_ms: int = 120_000
+    retry_budget_s: float = 30.0  # wall-clock cap per model / interaction call
+    request_timeout_ms: int = 30_000
 
     def __post_init__(self) -> None:
         if not self.model or not self.model.strip():
