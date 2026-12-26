@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>NHL Weekly Edge &amp; Refinement Report (2026-12-25)</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { background: #101820; color: #e8eef2; }
+    .report-scroll { height: 100vh; overflow: auto; overscroll-behavior: contain; }
+    main { max-width: 1100px; margin: 0 auto; padding: 1.5rem; line-height: 1.65; }
+    h1, h2, h3 { line-height: 1.25; color: #f3f7fa; }
+    a { color: #80d5ff; }
+    .table-scroll { max-width: 100%; overflow-x: auto; margin: 1rem 0; }
+    table { border-collapse: collapse; min-width: 100%; }
+    th, td { border: 1px solid #52616b; padding: .55rem .7rem; text-align: left; }
+    th { background: #20313d; }
+    tr:nth-child(even) { background: #172630; }
+    blockquote { margin: 1rem 0; padding: .2rem 1rem; border-left: 3px solid #80d5ff; }
+    code, pre { background: #20313d; border-radius: 4px; }
+    code { padding: .1rem .25rem; }
+    pre { overflow-x: auto; padding: 1rem; }
+    hr { border: 0; border-top: 1px solid #52616b; }
+    @media (max-width: 600px) { main { padding: 1rem; } }
+  </style>
+</head>
+<body>
+  <div class="report-scroll">
+    <main><h1>NHL Weekly Edge &amp; Refinement Report (2026-12-25)</h1>
+<h3>Executive Edge Summary</h3>
+<p>The weekly NHL betting edge audit for December 25, 2026—covering 52 settled/pending rows in <code>bets.csv</code> and 27 enriched matchup contexts—indicates strong positive performance across our core tie and over strategies.</p>
+<ul><li><strong>Tie Bets (Combo / Combo+Single):</strong> Across 34 total bets (29 decided), the tie model achieved a <strong>44.83% hit rate</strong> against a breakeven threshold of 25.00%, generating an edge of <strong>+19.83%</strong> and an estimated net profit of <strong>+23.00 units</strong> (<strong>+79.31% ROI</strong>).</li><li><strong>Over Bets ($tot\_overs \ge 18$):</strong> Across 18 total bets (12 decided), the over model achieved a <strong>58.33% hit rate</strong> against a breakeven threshold of 52.38%, generating an edge of <strong>+5.95%</strong> and an estimated net profit of <strong>+1.36 units</strong> (<strong>+11.33% ROI</strong>).</li><li><strong>Rolling Drift:</strong> Comparing the latest 7-day window (<code>2026-12-16</code> to <code>2026-12-22</code>, 41 rows) against historical baselines shows consistent output stability, with tie bets maintaining a robust 40.74% hit rate in the recent window (+15.74% edge vs. breakeven).</li></ul>
+<hr>
+<h3>Recency vs. Multi-Season H2H &amp; Threshold Slicing</h3>
+<p>Slicing our bets by total qualifying count and recency splits reveals where the edge concentrates:</p>
+<ol><li><strong>Tie Threshold Slicing:</strong></li></ol>
+<ul><li><strong>8 ties:</strong> 13 total, 5 wins, 8 losses (38.46% hit rate, <strong>+7.0 units</strong>, +53.85% ROI).</li><li><strong>9 ties:</strong> 14 total, 10 decided, 5 wins, 5 losses (50.00% hit rate, <strong>+10.0 units</strong>, +100.0% ROI).</li><li><strong>10 ties:</strong> 4 total, 2 wins, 2 losses (50.00% hit rate, <strong>+4.0 units</strong>, +100.0% ROI).</li><li><strong>11+ ties:</strong> 3 total, 2 decided, 1 win, 1 loss (50.00% hit rate, <strong>+2.0 units</strong>, +100.0% ROI).</li></ul>
+<ol><li><strong>Over Threshold Slicing:</strong></li></ol>
+<ul><li><strong>18 overs:</strong> 7 total, 5 decided, 3 wins, 2 losses (60.00% hit rate, +0.73 units).</li><li><strong>19 overs:</strong> 5 total, 3 decided, 1 win, 2 losses (33.33% hit rate, -1.09 units).</li><li><strong>20+ overs:</strong> 6 total, 4 decided, 3 wins, 1 loss (75.00% hit rate, <strong>+1.73 units</strong>, +43.25% ROI).</li></ul>
+<ol><li><strong>Recency vs. H2H Splits:</strong></li></ol>
+<ul><li><strong>Tie (Recent-Heavy $H+A \ge 6$):</strong> 25 total, 20 decided, 9 wins (45.00% hit rate, +16.0 units, 80.0% ROI).</li><li><strong>Tie (H2H-Heavy $H+A &lt; 6$):</strong> 9 total, 9 decided, 4 wins (44.44% hit rate, +7.0 units, 77.78% ROI).</li><li><strong>Over (Recent-Heavy $H+A \ge 12$):</strong> 14 total, 10 decided, 5 wins (50.00% hit rate, -0.45 units).</li><li><strong>Over (H2H-Heavy $H+A &lt; 12$):</strong> 4 total, 2 decided, 2 wins (100.0% hit rate, +1.82 units). <em>Note: Small sample size ($n &lt; 50$), so this H2H-heavy over split cannot be promoted to production yet.</em></li></ul>
+<hr>
+<h3>Round-Robin (2/3/4-Leg) &amp; Bankroll Sizing Review</h3>
+<p>Simulating daily Round-Robin tie parlays across settled slates at single-leg decimal odds of 4.0 (<code>stake_per_combo = 1.0</code>) demonstrates the power of asymmetric payouts:</p>
+<ul><li><strong>2-Leg Combos:</strong> 7 slates played, 50 total combos, 10 winning combos (3 winning slates). Net profit: <strong>+110.0 units</strong> (<strong>220.0% ROI</strong>). Max losing streak: 3 slates. Best slate (<code>2026-12-18</code>, 5 games, 4 wins): +86.0 units.</li><li><strong>3-Leg Combos:</strong> 6 slates played, 55 total combos, 5 winning combos (2 winning slates). Net profit: <strong>+265.0 units</strong> (<strong>481.82% ROI</strong>). Max losing streak: 3 slates. Best slate (<code>2026-12-18</code>): +246.0 units.</li><li><strong>4-Leg Combos:</strong> 4 slates played, 42 total combos, 1 winning combo (1 winning slate). Net profit: <strong>+214.0 units</strong> (<strong>509.52% ROI</strong>). Max losing streak: 3 slates. Best slate (<code>2026-12-18</code>): +251.0 units.</li><li><strong>Combined RR Output:</strong> Across 147 total staked units, the combined structure returned 736.0 units for a net profit of <strong>+589.0 units</strong> (<strong>400.68% ROI</strong>). </li></ul>
+<p><strong>Bankroll Discipline Recommendation:</strong> Because 3-leg and 4-leg Round-Robin structures experienced max losing streaks of 3 slates, unit sizing per combination must remain conservative (e.g., 0.25 to 0.5 units per leg combo) to comfortably absorb multi-slate dry spells without risking ruin.</p>
+<hr>
+<h3>Roster, Goalie, Injury &amp; Matchup Context Observations</h3>
+<p>Inspecting enriched game contexts via <code>inspect_game_context</code> highlights key drivers behind recent outcomes:</p>
+<ul><li><strong>Inter-Conference Tie Edge:</strong> The division breakdown revealed a stark contrast: <strong>Inter-conference tie bets</strong> hit at <strong>61.54%</strong> ($13$ decided, <strong>+19.0 units</strong>, 146.15% ROI), whereas intra-division tie bets hit at only 25.00% ($8$ decided, 0.0 units). Familiarity in division matchups breeds regulation wins/losses, whereas inter-conference games feature tactical variance that frequently pushes games to overtime.</li><li><strong>Goaltender Volatility &amp; Injuries:</strong> Enriched games show that winning teams averaged <strong>5.9 injuries</strong> while losing teams averaged <strong>7.36 injuries</strong>. However, heavily depleted back-end defense and backup goaltenders facing high shot volume (e.g., Philipp Grubauer stopping 37 of 41 in SEA @ COL, or backup goalies subbing in mid-game) frequently increase late-game variance, contributing to regulation ties.</li></ul>
+<hr>
+<h3>Challenger Rule Experiments &amp; Next-Week Recommendations</h3>
+<p>We ran multiple Challenger rule backtests against the Champion baseline:</p>
+<ol><li><strong>Challenger 1 ($min\_tot\_ties \ge 9$):</strong> Filtered ties to games with $\ge 9$ total ties. Decided sample: 16 bets, 8 wins (<strong>50.0% hit rate</strong>, <strong>+16.0 units</strong>, 100.0% ROI). This improves hit rate and efficiency over the baseline, though sample size is still moderate.</li><li><strong>Challenger 2 ($min\_recent\_ties \ge 6$):</strong> Decided sample: 20 bets, 9 wins (45.0% hit rate, +16.0 units, 80.0% ROI). Combined with $min\<em>tot\</em>ties \ge 9$, decided sample: 14 bets, 7 wins (<strong>50.0% hit rate</strong>, +14.0 units, 100.0% ROI).</li><li><strong>Challenger 3 (Division-Only Filter):</strong> Restricted ties to division games. Decided sample: 8 bets, 2 wins (<strong>25.0% hit rate</strong>, 0.0 units). Confirms our finding that division games are poor tie candidates.</li><li><strong>Challenger 4 ($min\_tot\_overs \ge 20$):</strong> Filtered overs to $\ge 20$ total. Decided sample: 4 bets, 3 wins (<strong>75.0% hit rate</strong>, <strong>+1.73 units</strong>, 43.25% ROI).</li></ol>
+<h4>Next-Week Actionable Recommendations:</h4>
+<ul><li><strong>Promote Inter-Conference Tie Focus:</strong> Prioritize tie and Round-Robin combo bets on inter-conference matchups where tactical unfamiliarity drives higher overtime rates.</li><li><strong>Adopt $min\_tot\_ties \ge 9$ Filter:</strong> Shift production threshold for ties from $\ge 8$ to $\ge 9$ total ties to cut lower-edge games (which sat at 38.46% hit rate) and elevate expected ROI.</li><li><strong>Maintain Over Threshold at $\ge 20$ for Tier-2 Overs:</strong> Keep standard overs at $\ge 18$, but allocate higher unit confidence when $min\<em>tot\</em>overs \ge 20$ based on its 75% hit rate in backtests.</li></ul>
+<h2>Deterministic Telemetry Appendix</h2>
+<h3>Overall Performance (Baseline +300 Tie / -110 Over)</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Market</th><th scope="col">Decided (W-L-P)</th><th scope="col">Pending</th><th scope="col">Hit Rate</th><th scope="col">Breakeven</th><th scope="col">Est. Net Units</th><th scope="col">Est. ROI</th></tr></thead><tbody><tr><td>Tie</td><td>29 (13-16-0)</td><td>5</td><td>44.8%</td><td>25.0%</td><td>+23.00u</td><td>79.31%</td></tr><tr><td>Over</td><td>12 (7-5-0)</td><td>6</td><td>58.3%</td><td>52.4%</td><td>+1.36u</td><td>11.33%</td></tr></tbody></table></div>
+<h3>Round-Robin Tie Simulation (Settled Slates @ 4.0 Decimal / Leg)</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Leg Size</th><th scope="col">Slates</th><th scope="col">Winning Slates</th><th scope="col">Combos Hit / Total</th><th scope="col">Net Units</th><th scope="col">ROI</th><th scope="col">Max Loss Streak</th></tr></thead><tbody><tr><td>2_leg</td><td>7</td><td>3</td><td>10 / 50</td><td>+110.00u</td><td>220.0%</td><td>3 slates</td></tr><tr><td>3_leg</td><td>6</td><td>2</td><td>5 / 55</td><td>+265.00u</td><td>481.82%</td><td>3 slates</td></tr><tr><td>4_leg</td><td>4</td><td>1</td><td>1 / 42</td><td>+214.00u</td><td>509.52%</td><td>3 slates</td></tr></tbody></table></div></main>
+  </div>
+</body>
+</html>
