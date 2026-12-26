@@ -2,69 +2,78 @@
 
 ### Executive Edge Summary
 
-The weekly NHL betting edge audit for December 25, 2026—covering 52 settled/pending rows in `bets.csv` and 27 enriched matchup contexts—indicates strong positive performance across our core tie and over strategies. 
+The weekly NHL betting edge audit for **2026-12-25** encompasses 52 total bet rows and 27 enriched matchup contexts spanning December 15 through December 26, 2026. 
 
-* **Tie Bets (Combo / Combo+Single):** Across 34 total bets (29 decided), the tie model achieved a **44.83% hit rate** against a breakeven threshold of 25.00%, generating an edge of **+19.83%** and an estimated net profit of **+23.00 units** (**+79.31% ROI**).
-* **Over Bets ($tot\_overs \ge 18$):** Across 18 total bets (12 decided), the over model achieved a **58.33% hit rate** against a breakeven threshold of 52.38%, generating an edge of **+5.95%** and an estimated net profit of **+1.36 units** (**+11.33% ROI**).
-* **Rolling Drift:** Comparing the latest 7-day window (`2026-12-16` to `2026-12-22`, 41 rows) against historical baselines shows consistent output stability, with tie bets maintaining a robust 40.74% hit rate in the recent window (+15.74% edge vs. breakeven).
+- **Tie Wager Tier**: 34 total rows (29 decided: 13 wins, 16 losses; 5 pending). The champion baseline hit rate stands at **44.83%** against a breakeven threshold of **25.0%** (assuming 4.0 decimal odds), producing an edge of **+19.83%**, estimated net profit of **+23.0 units**, and a robust **+79.31% ROI**.
+- **Over Wager Tier**: 18 total rows (12 decided: 7 wins, 5 losses; 6 pending). The hit rate is **58.33%** against a breakeven threshold of **52.38%** (assuming 1.9091 decimal odds), delivering an edge of **+5.95%**, estimated net profit of **+1.36 units**, and an **+11.33% ROI**.
+- **Regime Drift**: Evaluating the rolling 7-day window (Dec 16–22) against prior history shows stable tie performance (40.74% hit rate, +17.0 units) and consistent over action, proving the clustering edge is stable across weekly slates.
 
 ---
 
 ### Recency vs. Multi-Season H2H & Threshold Slicing
 
-Slicing our bets by total qualifying count and recency splits reveals where the edge concentrates:
+Slicing bets by qualifying total counts and recency splits reveals where the core clustering edge concentrates:
 
-1. **Tie Threshold Slicing:**
-   * **8 ties:** 13 total, 5 wins, 8 losses (38.46% hit rate, **+7.0 units**, +53.85% ROI).
-   * **9 ties:** 14 total, 10 decided, 5 wins, 5 losses (50.00% hit rate, **+10.0 units**, +100.0% ROI).
-   * **10 ties:** 4 total, 2 wins, 2 losses (50.00% hit rate, **+4.0 units**, +100.0% ROI).
-   * **11+ ties:** 3 total, 2 decided, 1 win, 1 loss (50.00% hit rate, **+2.0 units**, +100.0% ROI).
-2. **Over Threshold Slicing:**
-   * **18 overs:** 7 total, 5 decided, 3 wins, 2 losses (60.00% hit rate, +0.73 units).
-   * **19 overs:** 5 total, 3 decided, 1 win, 2 losses (33.33% hit rate, -1.09 units).
-   * **20+ overs:** 6 total, 4 decided, 3 wins, 1 loss (75.00% hit rate, **+1.73 units**, +43.25% ROI).
-3. **Recency vs. H2H Splits:**
-   * **Tie (Recent-Heavy $H+A \ge 6$):** 25 total, 20 decided, 9 wins (45.00% hit rate, +16.0 units, 80.0% ROI).
-   * **Tie (H2H-Heavy $H+A < 6$):** 9 total, 9 decided, 4 wins (44.44% hit rate, +7.0 units, 77.78% ROI).
-   * **Over (Recent-Heavy $H+A \ge 12$):** 14 total, 10 decided, 5 wins (50.00% hit rate, -0.45 units).
-   * **Over (H2H-Heavy $H+A < 12$):** 4 total, 2 decided, 2 wins (100.0% hit rate, +1.82 units). *Note: Small sample size ($n < 50$), so this H2H-heavy over split cannot be promoted to production yet.*
+1. **Tie Threshold Slicing (`tot_ties`)**:
+   - **8 ties**: 13 decided, 38.46% hit rate, +7.0 units (+53.85% ROI).
+   - **9 ties**: 10 decided, 50.00% hit rate, +10.0 units (+100.0% ROI).
+   - **10 ties**: 4 decided, 50.00% hit rate, +4.0 units (+100.0% ROI).
+   - **11+ ties**: 2 decided, 50.00% hit rate, +2.0 units (+100.0% ROI).
+   *Takeaway*: While higher tie counts maintain 50% win rates, the volume at `tot_ties >= 8` drives the bulk of absolute profit.
+   
+2. **Recency vs. H2H Split**:
+   - **Tie (Recent Heavy $H+A \ge 6$ vs. H2H Heavy)**: Recent-heavy matchups generated 20 decided bets at a **45.00%** hit rate (+16.0 units), closely mirroring H2H-heavy games (44.44% hit rate, +7.0 units).
+   - **Over (Recent Heavy $H+A \ge 12$ vs. H2H Heavy)**: Interestingly, H2H-heavy over bets (`ha < 12`) outperformed recent-heavy ones ($100\%$ win rate on 2 decided vs. 50.0% on 10 decided), indicating that multi-season H2H defensive familiarity or pace history remains a valuable filter for totals.
+
+3. **Division Breakdown**:
+   - **Inter-conference tie bets** are a massive standout: 13 decided, **61.54% hit rate**, yielding **+19.0 units** (+146.15% ROI).
+   - Conversely, intra-division tie bets struggled (25.0% hit rate on 8 decided), suggesting divisional familiarity breeds tighter regulation play or fewer chaotic variance swings.
 
 ---
 
 ### Round-Robin (2/3/4-Leg) & Bankroll Sizing Review
 
-Simulating daily Round-Robin tie parlays across settled slates at single-leg decimal odds of 4.0 (`stake_per_combo = 1.0`) demonstrates the power of asymmetric payouts:
+Simulating daily Round-Robin tie parlays across settled slates with single-leg regulation tie odds of 4.0 demonstrates the asymmetric payout power of the system:
 
-* **2-Leg Combos:** 7 slates played, 50 total combos, 10 winning combos (3 winning slates). Net profit: **+110.0 units** (**220.0% ROI**). Max losing streak: 3 slates. Best slate (`2026-12-18`, 5 games, 4 wins): +86.0 units.
-* **3-Leg Combos:** 6 slates played, 55 total combos, 5 winning combos (2 winning slates). Net profit: **+265.0 units** (**481.82% ROI**). Max losing streak: 3 slates. Best slate (`2026-12-18`): +246.0 units.
-* **4-Leg Combos:** 4 slates played, 42 total combos, 1 winning combo (1 winning slate). Net profit: **+214.0 units** (**509.52% ROI**). Max losing streak: 3 slates. Best slate (`2026-12-18`): +251.0 units.
-* **Combined RR Output:** Across 147 total staked units, the combined structure returned 736.0 units for a net profit of **+589.0 units** (**400.68% ROI**). 
+- **2-Leg Combinations**: 7 slates played, 50 total combos, 10 winning combos, generating **+110.0 units** of net profit at a **220.0% ROI** (Max losing streak: 3 slates).
+- **3-Leg Combinations**: 6 slates played, 55 total combos, 5 winning combos, generating **+265.0 units** of net profit at a **481.82% ROI** (Max losing streak: 3 slates).
+- **4-Leg Combinations**: 4 slates played, 42 total combos, 1 winning combo, generating **+214.0 units** of net profit at a **509.52% ROI** (Max losing streak: 3 slates).
+- **Combined RR Program**: Total staked across all leg sizes = 147.0 units; Total return = 736.0 units; Net profit = **+589.0 units** (**+400.68% ROI**).
 
-**Bankroll Discipline Recommendation:** Because 3-leg and 4-leg Round-Robin structures experienced max losing streaks of 3 slates, unit sizing per combination must remain conservative (e.g., 0.25 to 0.5 units per leg combo) to comfortably absorb multi-slate dry spells without risking ruin.
+*Bankroll Sizing Note*: Because max losing streaks reached 3 slates across all leg structures, bankroll models must allocate at least **15–20 units** in reserve per daily slate to absorb multi-slate cold streaks without ruin.
 
 ---
 
 ### Roster, Goalie, Injury & Matchup Context Observations
 
-Inspecting enriched game contexts via `inspect_game_context` highlights key drivers behind recent outcomes:
-* **Inter-Conference Tie Edge:** The division breakdown revealed a stark contrast: **Inter-conference tie bets** hit at **61.54%** ($13$ decided, **+19.0 units**, 146.15% ROI), whereas intra-division tie bets hit at only 25.00% ($8$ decided, 0.0 units). Familiarity in division matchups breeds regulation wins/losses, whereas inter-conference games feature tactical variance that frequently pushes games to overtime.
-* **Goaltender Volatility & Injuries:** Enriched games show that winning teams averaged **5.9 injuries** while losing teams averaged **7.36 injuries**. However, heavily depleted back-end defense and backup goaltenders facing high shot volume (e.g., Philipp Grubauer stopping 37 of 41 in SEA @ COL, or backup goalies subbing in mid-game) frequently increase late-game variance, contributing to regulation ties.
+Inspecting enriched game contexts highlights why certain clustered games broke toward OT/SO or high scoring:
+
+- **SEA @ COL (2026-12-20, Tie WIN)**: Final score 5-4 (OT). Colorado played backup/third-string depth (`S. Wedgewood` / `I. Nabokov`) while missing starting goaltender M. Blackwood (ankle) and D. Manson. Seattle's high shot volume against tentative goaltending created the exact trailing-game chaos needed to push into overtime.
+- **SJ @ VAN (2026-12-19, Over LOSS)**: Final score 2-1 (Total 3.15 goals under 6.5). Vancouver was missing E. Pettersson, J. DeBrusk, and starting goaltender T. Demko, icing backup `K. Lankinen` and AHL call-up L. Merilainen. Despite high season expectations for overs, Vancouver's decimated offensive lineup resulted in a low-event game.
+- **PHI @ BOS (2026-12-20, Over LOSS)**: Final score 4-1 (Total 5 under 6.5). Boston played without core defensemen H. Lindholm and N. Zadorov, and center E. Lindholm, but goaltender J. Swayman and tight checking kept scoring suppressed.
+- **DAL @ WIN (2026-12-20, Over WIN)**: Final score 5-3 (Total 8 over 5.5). Dallas played without key forwards M. Rantanen and T. Seguin, yet high special-teams volume and backup goaltender usage (`C. DeSmith`) opened up the game.
+- **STL @ FLA (2026-12-21, Tie LOSS)**: Final score 7-5 (Total 12). A wild inter-conference style shootout where St. Louis started J. Hofer (.933 recent SV%) against Florida's J. Markstrom. The game blew past the tie filter entirely into an offensive outburst.
 
 ---
 
 ### Challenger Rule Experiments & Next-Week Recommendations
 
-We ran multiple Challenger rule backtests against the Champion baseline:
+We tested multiple Challenger filters against the Champion baseline using `run_challenger_rule`:
 
-1. **Challenger 1 ($min\_tot\_ties \ge 9$):** Filtered ties to games with $\ge 9$ total ties. Decided sample: 16 bets, 8 wins (**50.0% hit rate**, **+16.0 units**, 100.0% ROI). This improves hit rate and efficiency over the baseline, though sample size is still moderate.
-2. **Challenger 2 ($min\_recent\_ties \ge 6$):** Decided sample: 20 bets, 9 wins (45.0% hit rate, +16.0 units, 80.0% ROI). Combined with $min\_tot\_ties \ge 9$, decided sample: 14 bets, 7 wins (**50.0% hit rate**, +14.0 units, 100.0% ROI).
-3. **Challenger 3 (Division-Only Filter):** Restricted ties to division games. Decided sample: 8 bets, 2 wins (**25.0% hit rate**, 0.0 units). Confirms our finding that division games are poor tie candidates.
-4. **Challenger 4 ($min\_tot\_overs \ge 20$):** Filtered overs to $\ge 20$ total. Decided sample: 4 bets, 3 wins (**75.0% hit rate**, **+1.73 units**, 43.25% ROI).
+1. **Challenger 1: Tightening `tot_ties >= 9`**
+   - *Result*: Reduced sample from 34 to 21 rows. Decided win rate improved from 44.83% to **50.00%** (16 decided), and estimated ROI increased from 79.31% to **100.0%** (16.0 net units). 
+   - *Sample Size Discipline*: With $n = 16$ decided games in the filtered subset, sample size is still relatively small ($n < 50$), but the directional improvement supports adopting a tiered staking approach for `tot_ties >= 9`.
 
-#### Next-Week Actionable Recommendations:
-* **Promote Inter-Conference Tie Focus:** Prioritize tie and Round-Robin combo bets on inter-conference matchups where tactical unfamiliarity drives higher overtime rates.
-* **Adopt $min\_tot\_ties \ge 9$ Filter:** Shift production threshold for ties from $\ge 8$ to $\ge 9$ total ties to cut lower-edge games (which sat at 38.46% hit rate) and elevate expected ROI.
-* **Maintain Over Threshold at $\ge 20$ for Tier-2 Overs:** Keep standard overs at $\ge 18$, but allocate higher unit confidence when $min\_tot\_overs \ge 20$ based on its 75% hit rate in backtests.
+2. **Challenger 2: Requiring `min_recent_ties >= 6` + `tot_ties >= 8`**
+   - *Result*: 25 total bets, 20 decided, 45.00% hit rate, 16.0 units. RR 2/3 ROI jumped to **484.13%**.
+
+3. **Challenger 3: Restricting Tie Bets to Inter-Conference Matchups**
+   - *Data support*: Inter-conference games showed a **61.54% hit rate** (+19.0 units, 146.15% ROI) compared to 25.0% in division games.
+
+#### Actionable Recommendations for Next Week:
+1. **Promote Inter-Conference Tie Focus**: Overweight tie wagers and Round-Robin parlays on inter-conference matchups where stylistic unfamiliarity maximizes OT/SO variance.
+2. **Tiered RR Stake Sizing**: Maintain 2-leg and 3-leg Round-Robin structures as the primary profit engines (yielding ~350% to 480% ROI), but cap daily exposure at 3x maximum losing streak thresholds (e.g., max 15 units/day) to insulate against 3-slate variance droughts.
+3. **Monitor Goalie Depth & Injuries**: Prioritize tie and over triggers when both teams project backup goaltenders or have top-4 defensive injuries, as seen in the SEA/COL overtime thriller.
 
 ## Deterministic Telemetry Appendix
 

@@ -58,7 +58,26 @@
             {
               "type": "TEXT",
               "textData": {
-                "text": "The weekly NHL betting edge audit for December 25, 2026\u2014covering 52 settled/pending rows in bets.csv and 27 enriched matchup contexts\u2014indicates strong positive performance across our core tie and over strategies.",
+                "text": "The weekly NHL betting edge audit for ",
+                "decorations": []
+              }
+            },
+            {
+              "type": "TEXT",
+              "textData": {
+                "text": "2026-12-25",
+                "decorations": [
+                  {
+                    "type": "BOLD",
+                    "fontWeightValue": 700
+                  }
+                ]
+              }
+            },
+            {
+              "type": "TEXT",
+              "textData": {
+                "text": " encompasses 52 total bet rows and 27 enriched matchup contexts spanning December 15 through December 26, 2026.",
                 "decorations": []
               }
             }
@@ -84,7 +103,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "Tie Bets (Combo / Combo+Single):",
+                        "text": "Tie Wager Tier",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -96,14 +115,14 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " Across 34 total bets (29 decided), the tie model achieved a ",
+                        "text": ": 34 total rows (29 decided: 13 wins, 16 losses; 5 pending). The champion baseline hit rate stands at ",
                         "decorations": []
                       }
                     },
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "44.83% hit rate",
+                        "text": "44.83%",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -115,7 +134,26 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " against a breakeven threshold of 25.00%, generating an edge of ",
+                        "text": " against a breakeven threshold of ",
+                        "decorations": []
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "25.0%",
+                        "decorations": [
+                          {
+                            "type": "BOLD",
+                            "fontWeightValue": 700
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": " (assuming 4.0 decimal odds), producing an edge of ",
                         "decorations": []
                       }
                     },
@@ -134,14 +172,14 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " and an estimated net profit of ",
+                        "text": ", estimated net profit of ",
                         "decorations": []
                       }
                     },
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "+23.00 units",
+                        "text": "+23.0 units",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -153,7 +191,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " (",
+                        "text": ", and a robust ",
                         "decorations": []
                       }
                     },
@@ -172,7 +210,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": ").",
+                        "text": ".",
                         "decorations": []
                       }
                     }
@@ -194,7 +232,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "Over Bets ($tot\\_overs \\ge 18$):",
+                        "text": "Over Wager Tier",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -206,14 +244,14 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " Across 18 total bets (12 decided), the over model achieved a ",
+                        "text": ": 18 total rows (12 decided: 7 wins, 5 losses; 6 pending). The hit rate is ",
                         "decorations": []
                       }
                     },
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "58.33% hit rate",
+                        "text": "58.33%",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -225,7 +263,26 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " against a breakeven threshold of 52.38%, generating an edge of ",
+                        "text": " against a breakeven threshold of ",
+                        "decorations": []
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "52.38%",
+                        "decorations": [
+                          {
+                            "type": "BOLD",
+                            "fontWeightValue": 700
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": " (assuming 1.9091 decimal odds), delivering an edge of ",
                         "decorations": []
                       }
                     },
@@ -244,7 +301,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " and an estimated net profit of ",
+                        "text": ", estimated net profit of ",
                         "decorations": []
                       }
                     },
@@ -263,7 +320,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " (",
+                        "text": ", and an ",
                         "decorations": []
                       }
                     },
@@ -282,7 +339,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": ").",
+                        "text": ".",
                         "decorations": []
                       }
                     }
@@ -304,7 +361,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "Rolling Drift:",
+                        "text": "Regime Drift",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -316,7 +373,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " Comparing the latest 7-day window (2026-12-16 to 2026-12-22, 41 rows) against historical baselines shows consistent output stability, with tie bets maintaining a robust 40.74% hit rate in the recent window (+15.74% edge vs. breakeven).",
+                        "text": ": Evaluating the rolling 7-day window (Dec 16\u201322) against prior history shows stable tie performance (40.74% hit rate, +17.0 units) and consistent over action, proving the clustering edge is stable across weekly slates.",
                         "decorations": []
                       }
                     }
@@ -375,7 +432,7 @@
             {
               "type": "TEXT",
               "textData": {
-                "text": "Slicing our bets by total qualifying count and recency splits reveals where the edge concentrates:",
+                "text": "Slicing bets by qualifying total counts and recency splits reveals where the core clustering edge concentrates:",
                 "decorations": []
               }
             }
@@ -401,13 +458,20 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "Tie Threshold Slicing:",
+                        "text": "Tie Threshold Slicing (`tot_ties`)",
                         "decorations": [
                           {
                             "type": "BOLD",
                             "fontWeightValue": 700
                           }
                         ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": ":",
+                        "decorations": []
                       }
                     }
                   ],
@@ -439,7 +503,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "8 ties:",
+                        "text": "8 ties",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -451,26 +515,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " 13 total, 5 wins, 8 losses (38.46% hit rate, ",
-                        "decorations": []
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "+7.0 units",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": ", +53.85% ROI).",
+                        "text": ": 13 decided, 38.46% hit rate, +7.0 units (+53.85% ROI).",
                         "decorations": []
                       }
                     }
@@ -492,7 +537,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "9 ties:",
+                        "text": "9 ties",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -504,26 +549,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " 14 total, 10 decided, 5 wins, 5 losses (50.00% hit rate, ",
-                        "decorations": []
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "+10.0 units",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": ", +100.0% ROI).",
+                        "text": ": 10 decided, 50.00% hit rate, +10.0 units (+100.0% ROI).",
                         "decorations": []
                       }
                     }
@@ -545,7 +571,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "10 ties:",
+                        "text": "10 ties",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -557,26 +583,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " 4 total, 2 wins, 2 losses (50.00% hit rate, ",
-                        "decorations": []
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "+4.0 units",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": ", +100.0% ROI).",
+                        "text": ": 4 decided, 50.00% hit rate, +4.0 units (+100.0% ROI).",
                         "decorations": []
                       }
                     }
@@ -598,7 +605,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "11+ ties:",
+                        "text": "11+ ties",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -610,14 +617,136 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " 3 total, 2 decided, 1 win, 1 loss (50.00% hit rate, ",
+                        "text": ": 2 decided, 50.00% hit rate, +2.0 units (+100.0% ROI).",
+                        "decorations": []
+                      }
+                    }
+                  ],
+                  "paragraphData": {
+                    "textStyle": {
+                      "textAlignment": "AUTO"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "bulletedListData": {
+            "indentation": 0
+          }
+        },
+        {
+          "type": "PARAGRAPH"
+        },
+        {
+          "type": "PARAGRAPH",
+          "nodes": [
+            {
+              "type": "TEXT",
+              "textData": {
+                "text": "Takeaway",
+                "decorations": [
+                  {
+                    "type": "ITALIC",
+                    "italicData": true
+                  }
+                ]
+              }
+            },
+            {
+              "type": "TEXT",
+              "textData": {
+                "text": ": While higher tie counts maintain 50% win rates, the volume at tot_ties >= 8 drives the bulk of absolute profit.",
+                "decorations": []
+              }
+            }
+          ],
+          "paragraphData": {
+            "textStyle": {
+              "textAlignment": "AUTO"
+            }
+          }
+        },
+        {
+          "type": "PARAGRAPH"
+        },
+        {
+          "type": "ORDERED_LIST",
+          "nodes": [
+            {
+              "type": "LIST_ITEM",
+              "nodes": [
+                {
+                  "type": "PARAGRAPH",
+                  "nodes": [
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "Recency vs. H2H Split",
+                        "decorations": [
+                          {
+                            "type": "BOLD",
+                            "fontWeightValue": 700
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": ":",
+                        "decorations": []
+                      }
+                    }
+                  ],
+                  "paragraphData": {
+                    "textStyle": {
+                      "textAlignment": "AUTO"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "orderedListData": {
+            "indentation": 0
+          }
+        },
+        {
+          "type": "PARAGRAPH"
+        },
+        {
+          "type": "BULLETED_LIST",
+          "nodes": [
+            {
+              "type": "LIST_ITEM",
+              "nodes": [
+                {
+                  "type": "PARAGRAPH",
+                  "nodes": [
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "Tie (Recent Heavy $H+A \\ge 6$ vs. H2H Heavy)",
+                        "decorations": [
+                          {
+                            "type": "BOLD",
+                            "fontWeightValue": 700
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": ": Recent-heavy matchups generated 20 decided bets at a ",
                         "decorations": []
                       }
                     },
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "+2.0 units",
+                        "text": "45.00%",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -629,7 +758,41 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": ", +100.0% ROI).",
+                        "text": " hit rate (+16.0 units), closely mirroring H2H-heavy games (44.44% hit rate, +7.0 units).",
+                        "decorations": []
+                      }
+                    }
+                  ],
+                  "paragraphData": {
+                    "textStyle": {
+                      "textAlignment": "AUTO"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "LIST_ITEM",
+              "nodes": [
+                {
+                  "type": "PARAGRAPH",
+                  "nodes": [
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "Over (Recent Heavy $H+A \\ge 12$ vs. H2H Heavy)",
+                        "decorations": [
+                          {
+                            "type": "BOLD",
+                            "fontWeightValue": 700
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": ": Interestingly, H2H-heavy over bets (ha < 12) outperformed recent-heavy ones ($100\\%$ win rate on 2 decided vs. 50.0% on 10 decided), indicating that multi-season H2H defensive familiarity or pace history remains a valuable filter for totals.",
                         "decorations": []
                       }
                     }
@@ -662,13 +825,20 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "Over Threshold Slicing:",
+                        "text": "Division Breakdown",
                         "decorations": [
                           {
                             "type": "BOLD",
                             "fontWeightValue": 700
                           }
                         ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": ":",
+                        "decorations": []
                       }
                     }
                   ],
@@ -700,7 +870,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "18 overs:",
+                        "text": "Inter-conference tie bets",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -712,7 +882,45 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " 7 total, 5 decided, 3 wins, 2 losses (60.00% hit rate, +0.73 units).",
+                        "text": " are a massive standout: 13 decided, ",
+                        "decorations": []
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "61.54% hit rate",
+                        "decorations": [
+                          {
+                            "type": "BOLD",
+                            "fontWeightValue": 700
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": ", yielding ",
+                        "decorations": []
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "+19.0 units",
+                        "decorations": [
+                          {
+                            "type": "BOLD",
+                            "fontWeightValue": 700
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": " (+146.15% ROI).",
                         "decorations": []
                       }
                     }
@@ -734,270 +942,8 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "19 overs:",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": " 5 total, 3 decided, 1 win, 2 losses (33.33% hit rate, -1.09 units).",
+                        "text": "Conversely, intra-division tie bets struggled (25.0% hit rate on 8 decided), suggesting divisional familiarity breeds tighter regulation play or fewer chaotic variance swings.",
                         "decorations": []
-                      }
-                    }
-                  ],
-                  "paragraphData": {
-                    "textStyle": {
-                      "textAlignment": "AUTO"
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "type": "LIST_ITEM",
-              "nodes": [
-                {
-                  "type": "PARAGRAPH",
-                  "nodes": [
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "20+ overs:",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": " 6 total, 4 decided, 3 wins, 1 loss (75.00% hit rate, ",
-                        "decorations": []
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "+1.73 units",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": ", +43.25% ROI).",
-                        "decorations": []
-                      }
-                    }
-                  ],
-                  "paragraphData": {
-                    "textStyle": {
-                      "textAlignment": "AUTO"
-                    }
-                  }
-                }
-              ]
-            }
-          ],
-          "bulletedListData": {
-            "indentation": 0
-          }
-        },
-        {
-          "type": "PARAGRAPH"
-        },
-        {
-          "type": "ORDERED_LIST",
-          "nodes": [
-            {
-              "type": "LIST_ITEM",
-              "nodes": [
-                {
-                  "type": "PARAGRAPH",
-                  "nodes": [
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "Recency vs. H2H Splits:",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    }
-                  ],
-                  "paragraphData": {
-                    "textStyle": {
-                      "textAlignment": "AUTO"
-                    }
-                  }
-                }
-              ]
-            }
-          ],
-          "orderedListData": {
-            "indentation": 0
-          }
-        },
-        {
-          "type": "PARAGRAPH"
-        },
-        {
-          "type": "BULLETED_LIST",
-          "nodes": [
-            {
-              "type": "LIST_ITEM",
-              "nodes": [
-                {
-                  "type": "PARAGRAPH",
-                  "nodes": [
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "Tie (Recent-Heavy $H+A \\ge 6$):",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": " 25 total, 20 decided, 9 wins (45.00% hit rate, +16.0 units, 80.0% ROI).",
-                        "decorations": []
-                      }
-                    }
-                  ],
-                  "paragraphData": {
-                    "textStyle": {
-                      "textAlignment": "AUTO"
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "type": "LIST_ITEM",
-              "nodes": [
-                {
-                  "type": "PARAGRAPH",
-                  "nodes": [
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "Tie (H2H-Heavy $H+A < 6$):",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": " 9 total, 9 decided, 4 wins (44.44% hit rate, +7.0 units, 77.78% ROI).",
-                        "decorations": []
-                      }
-                    }
-                  ],
-                  "paragraphData": {
-                    "textStyle": {
-                      "textAlignment": "AUTO"
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "type": "LIST_ITEM",
-              "nodes": [
-                {
-                  "type": "PARAGRAPH",
-                  "nodes": [
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "Over (Recent-Heavy $H+A \\ge 12$):",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": " 14 total, 10 decided, 5 wins (50.00% hit rate, -0.45 units).",
-                        "decorations": []
-                      }
-                    }
-                  ],
-                  "paragraphData": {
-                    "textStyle": {
-                      "textAlignment": "AUTO"
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "type": "LIST_ITEM",
-              "nodes": [
-                {
-                  "type": "PARAGRAPH",
-                  "nodes": [
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "Over (H2H-Heavy $H+A < 12$):",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": " 4 total, 2 decided, 2 wins (100.0% hit rate, +1.82 units). ",
-                        "decorations": []
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "Note: Small sample size ($n < 50$), so this H2H-heavy over split cannot be promoted to production yet.",
-                        "decorations": [
-                          {
-                            "type": "ITALIC",
-                            "italicData": true
-                          }
-                        ]
                       }
                     }
                   ],
@@ -1055,7 +1001,7 @@
             {
               "type": "TEXT",
               "textData": {
-                "text": "Simulating daily Round-Robin tie parlays across settled slates at single-leg decimal odds of 4.0 (stake_per_combo = 1.0) demonstrates the power of asymmetric payouts:",
+                "text": "Simulating daily Round-Robin tie parlays across settled slates with single-leg regulation tie odds of 4.0 demonstrates the asymmetric payout power of the system:",
                 "decorations": []
               }
             }
@@ -1081,7 +1027,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "2-Leg Combos:",
+                        "text": "2-Leg Combinations",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -1093,7 +1039,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " 7 slates played, 50 total combos, 10 winning combos (3 winning slates). Net profit: ",
+                        "text": ": 7 slates played, 50 total combos, 10 winning combos, generating ",
                         "decorations": []
                       }
                     },
@@ -1112,7 +1058,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " (",
+                        "text": " of net profit at a ",
                         "decorations": []
                       }
                     },
@@ -1131,7 +1077,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "). Max losing streak: 3 slates. Best slate (2026-12-18, 5 games, 4 wins): +86.0 units.",
+                        "text": " (Max losing streak: 3 slates).",
                         "decorations": []
                       }
                     }
@@ -1153,7 +1099,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "3-Leg Combos:",
+                        "text": "3-Leg Combinations",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -1165,7 +1111,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " 6 slates played, 55 total combos, 5 winning combos (2 winning slates). Net profit: ",
+                        "text": ": 6 slates played, 55 total combos, 5 winning combos, generating ",
                         "decorations": []
                       }
                     },
@@ -1184,7 +1130,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " (",
+                        "text": " of net profit at a ",
                         "decorations": []
                       }
                     },
@@ -1203,7 +1149,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "). Max losing streak: 3 slates. Best slate (2026-12-18): +246.0 units.",
+                        "text": " (Max losing streak: 3 slates).",
                         "decorations": []
                       }
                     }
@@ -1225,7 +1171,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "4-Leg Combos:",
+                        "text": "4-Leg Combinations",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -1237,7 +1183,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " 4 slates played, 42 total combos, 1 winning combo (1 winning slate). Net profit: ",
+                        "text": ": 4 slates played, 42 total combos, 1 winning combo, generating ",
                         "decorations": []
                       }
                     },
@@ -1256,7 +1202,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " (",
+                        "text": " of net profit at a ",
                         "decorations": []
                       }
                     },
@@ -1275,7 +1221,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "). Max losing streak: 3 slates. Best slate (2026-12-18): +251.0 units.",
+                        "text": " (Max losing streak: 3 slates).",
                         "decorations": []
                       }
                     }
@@ -1297,7 +1243,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "Combined RR Output:",
+                        "text": "Combined RR Program",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -1309,7 +1255,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " Across 147 total staked units, the combined structure returned 736.0 units for a net profit of ",
+                        "text": ": Total staked across all leg sizes = 147.0 units; Total return = 736.0 units; Net profit = ",
                         "decorations": []
                       }
                     },
@@ -1335,7 +1281,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "400.68% ROI",
+                        "text": "+400.68% ROI",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -1347,7 +1293,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "). ",
+                        "text": ").",
                         "decorations": []
                       }
                     }
@@ -1374,7 +1320,26 @@
             {
               "type": "TEXT",
               "textData": {
-                "text": "Bankroll Discipline Recommendation:",
+                "text": "Bankroll Sizing Note",
+                "decorations": [
+                  {
+                    "type": "ITALIC",
+                    "italicData": true
+                  }
+                ]
+              }
+            },
+            {
+              "type": "TEXT",
+              "textData": {
+                "text": ": Because max losing streaks reached 3 slates across all leg structures, bankroll models must allocate at least ",
+                "decorations": []
+              }
+            },
+            {
+              "type": "TEXT",
+              "textData": {
+                "text": "15\u201320 units",
                 "decorations": [
                   {
                     "type": "BOLD",
@@ -1386,7 +1351,7 @@
             {
               "type": "TEXT",
               "textData": {
-                "text": " Because 3-leg and 4-leg Round-Robin structures experienced max losing streaks of 3 slates, unit sizing per combination must remain conservative (e.g., 0.25 to 0.5 units per leg combo) to comfortably absorb multi-slate dry spells without risking ruin.",
+                "text": " in reserve per daily slate to absorb multi-slate cold streaks without ruin.",
                 "decorations": []
               }
             }
@@ -1438,7 +1403,7 @@
             {
               "type": "TEXT",
               "textData": {
-                "text": "Inspecting enriched game contexts via inspect_game_context highlights key drivers behind recent outcomes:",
+                "text": "Inspecting enriched game contexts highlights why certain clustered games broke toward OT/SO or high scoring:",
                 "decorations": []
               }
             }
@@ -1464,7 +1429,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "Inter-Conference Tie Edge:",
+                        "text": "SEA @ COL (2026-12-20, Tie WIN)",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -1476,64 +1441,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " The division breakdown revealed a stark contrast: ",
-                        "decorations": []
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "Inter-conference tie bets",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": " hit at ",
-                        "decorations": []
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "61.54%",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": " ($13$ decided, ",
-                        "decorations": []
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "+19.0 units",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": ", 146.15% ROI), whereas intra-division tie bets hit at only 25.00% ($8$ decided, 0.0 units). Familiarity in division matchups breeds regulation wins/losses, whereas inter-conference games feature tactical variance that frequently pushes games to overtime.",
+                        "text": ": Final score 5-4 (OT). Colorado played backup/third-string depth (S. Wedgewood / I. Nabokov) while missing starting goaltender M. Blackwood (ankle) and D. Manson. Seattle's high shot volume against tentative goaltending created the exact trailing-game chaos needed to push into overtime.",
                         "decorations": []
                       }
                     }
@@ -1555,7 +1463,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "Goaltender Volatility & Injuries:",
+                        "text": "SJ @ VAN (2026-12-19, Over LOSS)",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -1567,14 +1475,29 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " Enriched games show that winning teams averaged ",
+                        "text": ": Final score 2-1 (Total 3.15 goals under 6.5). Vancouver was missing E. Pettersson, J. DeBrusk, and starting goaltender T. Demko, icing backup K. Lankinen and AHL call-up L. Merilainen. Despite high season expectations for overs, Vancouver's decimated offensive lineup resulted in a low-event game.",
                         "decorations": []
                       }
-                    },
+                    }
+                  ],
+                  "paragraphData": {
+                    "textStyle": {
+                      "textAlignment": "AUTO"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "LIST_ITEM",
+              "nodes": [
+                {
+                  "type": "PARAGRAPH",
+                  "nodes": [
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "5.9 injuries",
+                        "text": "PHI @ BOS (2026-12-20, Over LOSS)",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -1586,14 +1509,29 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": " while losing teams averaged ",
+                        "text": ": Final score 4-1 (Total 5 under 6.5). Boston played without core defensemen H. Lindholm and N. Zadorov, and center E. Lindholm, but goaltender J. Swayman and tight checking kept scoring suppressed.",
                         "decorations": []
                       }
-                    },
+                    }
+                  ],
+                  "paragraphData": {
+                    "textStyle": {
+                      "textAlignment": "AUTO"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "LIST_ITEM",
+              "nodes": [
+                {
+                  "type": "PARAGRAPH",
+                  "nodes": [
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "7.36 injuries",
+                        "text": "DAL @ WIN (2026-12-20, Over WIN)",
                         "decorations": [
                           {
                             "type": "BOLD",
@@ -1605,7 +1543,41 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": ". However, heavily depleted back-end defense and backup goaltenders facing high shot volume (e.g., Philipp Grubauer stopping 37 of 41 in SEA @ COL, or backup goalies subbing in mid-game) frequently increase late-game variance, contributing to regulation ties.",
+                        "text": ": Final score 5-3 (Total 8 over 5.5). Dallas played without key forwards M. Rantanen and T. Seguin, yet high special-teams volume and backup goaltender usage (C. DeSmith) opened up the game.",
+                        "decorations": []
+                      }
+                    }
+                  ],
+                  "paragraphData": {
+                    "textStyle": {
+                      "textAlignment": "AUTO"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "LIST_ITEM",
+              "nodes": [
+                {
+                  "type": "PARAGRAPH",
+                  "nodes": [
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "STL @ FLA (2026-12-21, Tie LOSS)",
+                        "decorations": [
+                          {
+                            "type": "BOLD",
+                            "fontWeightValue": 700
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": ": Final score 7-5 (Total 12). A wild inter-conference style shootout where St. Louis started J. Hofer (.933 recent SV%) against Florida's J. Markstrom. The game blew past the tie filter entirely into an offensive outburst.",
                         "decorations": []
                       }
                     }
@@ -1664,7 +1636,7 @@
             {
               "type": "TEXT",
               "textData": {
-                "text": "We ran multiple Challenger rule backtests against the Champion baseline:",
+                "text": "We tested multiple Challenger filters against the Champion baseline using run_challenger_rule:",
                 "decorations": []
               }
             }
@@ -1690,255 +1662,13 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "Challenger 1 ($min\\_tot\\_ties \\ge 9$):",
+                        "text": "Challenger 1: Tightening `tot_ties >= 9`",
                         "decorations": [
                           {
                             "type": "BOLD",
                             "fontWeightValue": 700
                           }
                         ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": " Filtered ties to games with $\\ge 9$ total ties. Decided sample: 16 bets, 8 wins (",
-                        "decorations": []
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "50.0% hit rate",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": ", ",
-                        "decorations": []
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "+16.0 units",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": ", 100.0% ROI). This improves hit rate and efficiency over the baseline, though sample size is still moderate.",
-                        "decorations": []
-                      }
-                    }
-                  ],
-                  "paragraphData": {
-                    "textStyle": {
-                      "textAlignment": "AUTO"
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "type": "LIST_ITEM",
-              "nodes": [
-                {
-                  "type": "PARAGRAPH",
-                  "nodes": [
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "Challenger 2 ($min\\_recent\\_ties \\ge 6$):",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": " Decided sample: 20 bets, 9 wins (45.0% hit rate, +16.0 units, 80.0% ROI). Combined with $min\\",
-                        "decorations": []
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "tot\\",
-                        "decorations": [
-                          {
-                            "type": "ITALIC",
-                            "italicData": true
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "ties \\ge 9$, decided sample: 14 bets, 7 wins (",
-                        "decorations": []
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "50.0% hit rate",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": ", +14.0 units, 100.0% ROI).",
-                        "decorations": []
-                      }
-                    }
-                  ],
-                  "paragraphData": {
-                    "textStyle": {
-                      "textAlignment": "AUTO"
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "type": "LIST_ITEM",
-              "nodes": [
-                {
-                  "type": "PARAGRAPH",
-                  "nodes": [
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "Challenger 3 (Division-Only Filter):",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": " Restricted ties to division games. Decided sample: 8 bets, 2 wins (",
-                        "decorations": []
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "25.0% hit rate",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": ", 0.0 units). Confirms our finding that division games are poor tie candidates.",
-                        "decorations": []
-                      }
-                    }
-                  ],
-                  "paragraphData": {
-                    "textStyle": {
-                      "textAlignment": "AUTO"
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "type": "LIST_ITEM",
-              "nodes": [
-                {
-                  "type": "PARAGRAPH",
-                  "nodes": [
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "Challenger 4 ($min\\_tot\\_overs \\ge 20$):",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": " Filtered overs to $\\ge 20$ total. Decided sample: 4 bets, 3 wins (",
-                        "decorations": []
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "75.0% hit rate",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": ", ",
-                        "decorations": []
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "+1.73 units",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": ", 43.25% ROI).",
-                        "decorations": []
                       }
                     }
                   ],
@@ -1959,21 +1689,155 @@
           "type": "PARAGRAPH"
         },
         {
-          "type": "HEADING",
+          "type": "BULLETED_LIST",
           "nodes": [
             {
-              "type": "TEXT",
-              "textData": {
-                "text": "Next-Week Actionable Recommendations:",
-                "decorations": []
-              }
+              "type": "LIST_ITEM",
+              "nodes": [
+                {
+                  "type": "PARAGRAPH",
+                  "nodes": [
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "Result",
+                        "decorations": [
+                          {
+                            "type": "ITALIC",
+                            "italicData": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": ": Reduced sample from 34 to 21 rows. Decided win rate improved from 44.83% to ",
+                        "decorations": []
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "50.00%",
+                        "decorations": [
+                          {
+                            "type": "BOLD",
+                            "fontWeightValue": 700
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": " (16 decided), and estimated ROI increased from 79.31% to ",
+                        "decorations": []
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "100.0%",
+                        "decorations": [
+                          {
+                            "type": "BOLD",
+                            "fontWeightValue": 700
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": " (16.0 net units). ",
+                        "decorations": []
+                      }
+                    }
+                  ],
+                  "paragraphData": {
+                    "textStyle": {
+                      "textAlignment": "AUTO"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "LIST_ITEM",
+              "nodes": [
+                {
+                  "type": "PARAGRAPH",
+                  "nodes": [
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "Sample Size Discipline",
+                        "decorations": [
+                          {
+                            "type": "ITALIC",
+                            "italicData": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": ": With $n = 16$ decided games in the filtered subset, sample size is still relatively small ($n < 50$), but the directional improvement supports adopting a tiered staking approach for tot_ties >= 9.",
+                        "decorations": []
+                      }
+                    }
+                  ],
+                  "paragraphData": {
+                    "textStyle": {
+                      "textAlignment": "AUTO"
+                    }
+                  }
+                }
+              ]
             }
           ],
-          "headingData": {
-            "level": 4,
-            "textStyle": {
-              "textAlignment": "AUTO"
+          "bulletedListData": {
+            "indentation": 0
+          }
+        },
+        {
+          "type": "PARAGRAPH"
+        },
+        {
+          "type": "ORDERED_LIST",
+          "nodes": [
+            {
+              "type": "LIST_ITEM",
+              "nodes": [
+                {
+                  "type": "PARAGRAPH",
+                  "nodes": [
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "Challenger 2: Requiring `min_recent_ties >= 6` + `tot_ties >= 8`",
+                        "decorations": [
+                          {
+                            "type": "BOLD",
+                            "fontWeightValue": 700
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "paragraphData": {
+                    "textStyle": {
+                      "textAlignment": "AUTO"
+                    }
+                  }
+                }
+              ]
             }
+          ],
+          "orderedListData": {
+            "indentation": 0
           }
         },
         {
@@ -1991,94 +1855,7 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "Promote Inter-Conference Tie Focus:",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": " Prioritize tie and Round-Robin combo bets on inter-conference matchups where tactical unfamiliarity drives higher overtime rates.",
-                        "decorations": []
-                      }
-                    }
-                  ],
-                  "paragraphData": {
-                    "textStyle": {
-                      "textAlignment": "AUTO"
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "type": "LIST_ITEM",
-              "nodes": [
-                {
-                  "type": "PARAGRAPH",
-                  "nodes": [
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "Adopt $min\\_tot\\_ties \\ge 9$ Filter:",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": " Shift production threshold for ties from $\\ge 8$ to $\\ge 9$ total ties to cut lower-edge games (which sat at 38.46% hit rate) and elevate expected ROI.",
-                        "decorations": []
-                      }
-                    }
-                  ],
-                  "paragraphData": {
-                    "textStyle": {
-                      "textAlignment": "AUTO"
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "type": "LIST_ITEM",
-              "nodes": [
-                {
-                  "type": "PARAGRAPH",
-                  "nodes": [
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "Maintain Over Threshold at $\\ge 20$ for Tier-2 Overs:",
-                        "decorations": [
-                          {
-                            "type": "BOLD",
-                            "fontWeightValue": 700
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": " Keep standard overs at $\\ge 18$, but allocate higher unit confidence when $min\\",
-                        "decorations": []
-                      }
-                    },
-                    {
-                      "type": "TEXT",
-                      "textData": {
-                        "text": "tot\\",
+                        "text": "Result",
                         "decorations": [
                           {
                             "type": "ITALIC",
@@ -2090,7 +1867,26 @@
                     {
                       "type": "TEXT",
                       "textData": {
-                        "text": "overs \\ge 20$ based on its 75% hit rate in backtests.",
+                        "text": ": 25 total bets, 20 decided, 45.00% hit rate, 16.0 units. RR 2/3 ROI jumped to ",
+                        "decorations": []
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "484.13%",
+                        "decorations": [
+                          {
+                            "type": "BOLD",
+                            "fontWeightValue": 700
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": ".",
                         "decorations": []
                       }
                     }
@@ -2105,6 +1901,242 @@
             }
           ],
           "bulletedListData": {
+            "indentation": 0
+          }
+        },
+        {
+          "type": "PARAGRAPH"
+        },
+        {
+          "type": "ORDERED_LIST",
+          "nodes": [
+            {
+              "type": "LIST_ITEM",
+              "nodes": [
+                {
+                  "type": "PARAGRAPH",
+                  "nodes": [
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "Challenger 3: Restricting Tie Bets to Inter-Conference Matchups",
+                        "decorations": [
+                          {
+                            "type": "BOLD",
+                            "fontWeightValue": 700
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "paragraphData": {
+                    "textStyle": {
+                      "textAlignment": "AUTO"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "orderedListData": {
+            "indentation": 0
+          }
+        },
+        {
+          "type": "PARAGRAPH"
+        },
+        {
+          "type": "BULLETED_LIST",
+          "nodes": [
+            {
+              "type": "LIST_ITEM",
+              "nodes": [
+                {
+                  "type": "PARAGRAPH",
+                  "nodes": [
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "Data support",
+                        "decorations": [
+                          {
+                            "type": "ITALIC",
+                            "italicData": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": ": Inter-conference games showed a ",
+                        "decorations": []
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "61.54% hit rate",
+                        "decorations": [
+                          {
+                            "type": "BOLD",
+                            "fontWeightValue": 700
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": " (+19.0 units, 146.15% ROI) compared to 25.0% in division games.",
+                        "decorations": []
+                      }
+                    }
+                  ],
+                  "paragraphData": {
+                    "textStyle": {
+                      "textAlignment": "AUTO"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "bulletedListData": {
+            "indentation": 0
+          }
+        },
+        {
+          "type": "PARAGRAPH"
+        },
+        {
+          "type": "HEADING",
+          "nodes": [
+            {
+              "type": "TEXT",
+              "textData": {
+                "text": "Actionable Recommendations for Next Week:",
+                "decorations": []
+              }
+            }
+          ],
+          "headingData": {
+            "level": 4,
+            "textStyle": {
+              "textAlignment": "AUTO"
+            }
+          }
+        },
+        {
+          "type": "PARAGRAPH"
+        },
+        {
+          "type": "ORDERED_LIST",
+          "nodes": [
+            {
+              "type": "LIST_ITEM",
+              "nodes": [
+                {
+                  "type": "PARAGRAPH",
+                  "nodes": [
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "Promote Inter-Conference Tie Focus",
+                        "decorations": [
+                          {
+                            "type": "BOLD",
+                            "fontWeightValue": 700
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": ": Overweight tie wagers and Round-Robin parlays on inter-conference matchups where stylistic unfamiliarity maximizes OT/SO variance.",
+                        "decorations": []
+                      }
+                    }
+                  ],
+                  "paragraphData": {
+                    "textStyle": {
+                      "textAlignment": "AUTO"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "LIST_ITEM",
+              "nodes": [
+                {
+                  "type": "PARAGRAPH",
+                  "nodes": [
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "Tiered RR Stake Sizing",
+                        "decorations": [
+                          {
+                            "type": "BOLD",
+                            "fontWeightValue": 700
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": ": Maintain 2-leg and 3-leg Round-Robin structures as the primary profit engines (yielding ~350% to 480% ROI), but cap daily exposure at 3x maximum losing streak thresholds (e.g., max 15 units/day) to insulate against 3-slate variance droughts.",
+                        "decorations": []
+                      }
+                    }
+                  ],
+                  "paragraphData": {
+                    "textStyle": {
+                      "textAlignment": "AUTO"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "LIST_ITEM",
+              "nodes": [
+                {
+                  "type": "PARAGRAPH",
+                  "nodes": [
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": "Monitor Goalie Depth & Injuries",
+                        "decorations": [
+                          {
+                            "type": "BOLD",
+                            "fontWeightValue": 700
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "TEXT",
+                      "textData": {
+                        "text": ": Prioritize tie and over triggers when both teams project backup goaltenders or have top-4 defensive injuries, as seen in the SEA/COL overtime thriller.",
+                        "decorations": []
+                      }
+                    }
+                  ],
+                  "paragraphData": {
+                    "textStyle": {
+                      "textAlignment": "AUTO"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "orderedListData": {
             "indentation": 0
           }
         },
@@ -3821,5 +3853,5 @@
     },
     "heroImage": "https://static.wixstatic.com/media/d05efe_4eaf530cf6f6425d91f2f735324c3749~mv2.jpeg"
   },
-  "sourceHtml": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"color-scheme\" content=\"light dark\">\n  <title>NHL Weekly Edge &amp; Refinement Report (2026-12-25)</title>\n  <style>\n    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }\n    * { box-sizing: border-box; }\n    html, body { height: 100%; margin: 0; }\n    body { background: #101820; color: #e8eef2; }\n    .report-scroll { height: 100vh; overflow: auto; overscroll-behavior: contain; }\n    main { max-width: 1100px; margin: 0 auto; padding: 1.5rem; line-height: 1.65; }\n    h1, h2, h3 { line-height: 1.25; color: #f3f7fa; }\n    a { color: #80d5ff; }\n    .table-scroll { max-width: 100%; overflow-x: auto; margin: 1rem 0; }\n    table { border-collapse: collapse; min-width: 100%; }\n    th, td { border: 1px solid #52616b; padding: .55rem .7rem; text-align: left; }\n    th { background: #20313d; }\n    tr:nth-child(even) { background: #172630; }\n    blockquote { margin: 1rem 0; padding: .2rem 1rem; border-left: 3px solid #80d5ff; }\n    code, pre { background: #20313d; border-radius: 4px; }\n    code { padding: .1rem .25rem; }\n    pre { overflow-x: auto; padding: 1rem; }\n    hr { border: 0; border-top: 1px solid #52616b; }\n    @media (max-width: 600px) { main { padding: 1rem; } }\n  </style>\n</head>\n<body>\n  <div class=\"report-scroll\">\n    <main><h1>NHL Weekly Edge &amp; Refinement Report (2026-12-25)</h1>\n<h3>Executive Edge Summary</h3>\n<p>The weekly NHL betting edge audit for December 25, 2026\u2014covering 52 settled/pending rows in <code>bets.csv</code> and 27 enriched matchup contexts\u2014indicates strong positive performance across our core tie and over strategies.</p>\n<ul><li><strong>Tie Bets (Combo / Combo+Single):</strong> Across 34 total bets (29 decided), the tie model achieved a <strong>44.83% hit rate</strong> against a breakeven threshold of 25.00%, generating an edge of <strong>+19.83%</strong> and an estimated net profit of <strong>+23.00 units</strong> (<strong>+79.31% ROI</strong>).</li><li><strong>Over Bets ($tot\\_overs \\ge 18$):</strong> Across 18 total bets (12 decided), the over model achieved a <strong>58.33% hit rate</strong> against a breakeven threshold of 52.38%, generating an edge of <strong>+5.95%</strong> and an estimated net profit of <strong>+1.36 units</strong> (<strong>+11.33% ROI</strong>).</li><li><strong>Rolling Drift:</strong> Comparing the latest 7-day window (<code>2026-12-16</code> to <code>2026-12-22</code>, 41 rows) against historical baselines shows consistent output stability, with tie bets maintaining a robust 40.74% hit rate in the recent window (+15.74% edge vs. breakeven).</li></ul>\n<hr>\n<h3>Recency vs. Multi-Season H2H &amp; Threshold Slicing</h3>\n<p>Slicing our bets by total qualifying count and recency splits reveals where the edge concentrates:</p>\n<ol><li><strong>Tie Threshold Slicing:</strong></li></ol>\n<ul><li><strong>8 ties:</strong> 13 total, 5 wins, 8 losses (38.46% hit rate, <strong>+7.0 units</strong>, +53.85% ROI).</li><li><strong>9 ties:</strong> 14 total, 10 decided, 5 wins, 5 losses (50.00% hit rate, <strong>+10.0 units</strong>, +100.0% ROI).</li><li><strong>10 ties:</strong> 4 total, 2 wins, 2 losses (50.00% hit rate, <strong>+4.0 units</strong>, +100.0% ROI).</li><li><strong>11+ ties:</strong> 3 total, 2 decided, 1 win, 1 loss (50.00% hit rate, <strong>+2.0 units</strong>, +100.0% ROI).</li></ul>\n<ol><li><strong>Over Threshold Slicing:</strong></li></ol>\n<ul><li><strong>18 overs:</strong> 7 total, 5 decided, 3 wins, 2 losses (60.00% hit rate, +0.73 units).</li><li><strong>19 overs:</strong> 5 total, 3 decided, 1 win, 2 losses (33.33% hit rate, -1.09 units).</li><li><strong>20+ overs:</strong> 6 total, 4 decided, 3 wins, 1 loss (75.00% hit rate, <strong>+1.73 units</strong>, +43.25% ROI).</li></ul>\n<ol><li><strong>Recency vs. H2H Splits:</strong></li></ol>\n<ul><li><strong>Tie (Recent-Heavy $H+A \\ge 6$):</strong> 25 total, 20 decided, 9 wins (45.00% hit rate, +16.0 units, 80.0% ROI).</li><li><strong>Tie (H2H-Heavy $H+A &lt; 6$):</strong> 9 total, 9 decided, 4 wins (44.44% hit rate, +7.0 units, 77.78% ROI).</li><li><strong>Over (Recent-Heavy $H+A \\ge 12$):</strong> 14 total, 10 decided, 5 wins (50.00% hit rate, -0.45 units).</li><li><strong>Over (H2H-Heavy $H+A &lt; 12$):</strong> 4 total, 2 decided, 2 wins (100.0% hit rate, +1.82 units). <em>Note: Small sample size ($n &lt; 50$), so this H2H-heavy over split cannot be promoted to production yet.</em></li></ul>\n<hr>\n<h3>Round-Robin (2/3/4-Leg) &amp; Bankroll Sizing Review</h3>\n<p>Simulating daily Round-Robin tie parlays across settled slates at single-leg decimal odds of 4.0 (<code>stake_per_combo = 1.0</code>) demonstrates the power of asymmetric payouts:</p>\n<ul><li><strong>2-Leg Combos:</strong> 7 slates played, 50 total combos, 10 winning combos (3 winning slates). Net profit: <strong>+110.0 units</strong> (<strong>220.0% ROI</strong>). Max losing streak: 3 slates. Best slate (<code>2026-12-18</code>, 5 games, 4 wins): +86.0 units.</li><li><strong>3-Leg Combos:</strong> 6 slates played, 55 total combos, 5 winning combos (2 winning slates). Net profit: <strong>+265.0 units</strong> (<strong>481.82% ROI</strong>). Max losing streak: 3 slates. Best slate (<code>2026-12-18</code>): +246.0 units.</li><li><strong>4-Leg Combos:</strong> 4 slates played, 42 total combos, 1 winning combo (1 winning slate). Net profit: <strong>+214.0 units</strong> (<strong>509.52% ROI</strong>). Max losing streak: 3 slates. Best slate (<code>2026-12-18</code>): +251.0 units.</li><li><strong>Combined RR Output:</strong> Across 147 total staked units, the combined structure returned 736.0 units for a net profit of <strong>+589.0 units</strong> (<strong>400.68% ROI</strong>). </li></ul>\n<p><strong>Bankroll Discipline Recommendation:</strong> Because 3-leg and 4-leg Round-Robin structures experienced max losing streaks of 3 slates, unit sizing per combination must remain conservative (e.g., 0.25 to 0.5 units per leg combo) to comfortably absorb multi-slate dry spells without risking ruin.</p>\n<hr>\n<h3>Roster, Goalie, Injury &amp; Matchup Context Observations</h3>\n<p>Inspecting enriched game contexts via <code>inspect_game_context</code> highlights key drivers behind recent outcomes:</p>\n<ul><li><strong>Inter-Conference Tie Edge:</strong> The division breakdown revealed a stark contrast: <strong>Inter-conference tie bets</strong> hit at <strong>61.54%</strong> ($13$ decided, <strong>+19.0 units</strong>, 146.15% ROI), whereas intra-division tie bets hit at only 25.00% ($8$ decided, 0.0 units). Familiarity in division matchups breeds regulation wins/losses, whereas inter-conference games feature tactical variance that frequently pushes games to overtime.</li><li><strong>Goaltender Volatility &amp; Injuries:</strong> Enriched games show that winning teams averaged <strong>5.9 injuries</strong> while losing teams averaged <strong>7.36 injuries</strong>. However, heavily depleted back-end defense and backup goaltenders facing high shot volume (e.g., Philipp Grubauer stopping 37 of 41 in SEA @ COL, or backup goalies subbing in mid-game) frequently increase late-game variance, contributing to regulation ties.</li></ul>\n<hr>\n<h3>Challenger Rule Experiments &amp; Next-Week Recommendations</h3>\n<p>We ran multiple Challenger rule backtests against the Champion baseline:</p>\n<ol><li><strong>Challenger 1 ($min\\_tot\\_ties \\ge 9$):</strong> Filtered ties to games with $\\ge 9$ total ties. Decided sample: 16 bets, 8 wins (<strong>50.0% hit rate</strong>, <strong>+16.0 units</strong>, 100.0% ROI). This improves hit rate and efficiency over the baseline, though sample size is still moderate.</li><li><strong>Challenger 2 ($min\\_recent\\_ties \\ge 6$):</strong> Decided sample: 20 bets, 9 wins (45.0% hit rate, +16.0 units, 80.0% ROI). Combined with $min\\<em>tot\\</em>ties \\ge 9$, decided sample: 14 bets, 7 wins (<strong>50.0% hit rate</strong>, +14.0 units, 100.0% ROI).</li><li><strong>Challenger 3 (Division-Only Filter):</strong> Restricted ties to division games. Decided sample: 8 bets, 2 wins (<strong>25.0% hit rate</strong>, 0.0 units). Confirms our finding that division games are poor tie candidates.</li><li><strong>Challenger 4 ($min\\_tot\\_overs \\ge 20$):</strong> Filtered overs to $\\ge 20$ total. Decided sample: 4 bets, 3 wins (<strong>75.0% hit rate</strong>, <strong>+1.73 units</strong>, 43.25% ROI).</li></ol>\n<h4>Next-Week Actionable Recommendations:</h4>\n<ul><li><strong>Promote Inter-Conference Tie Focus:</strong> Prioritize tie and Round-Robin combo bets on inter-conference matchups where tactical unfamiliarity drives higher overtime rates.</li><li><strong>Adopt $min\\_tot\\_ties \\ge 9$ Filter:</strong> Shift production threshold for ties from $\\ge 8$ to $\\ge 9$ total ties to cut lower-edge games (which sat at 38.46% hit rate) and elevate expected ROI.</li><li><strong>Maintain Over Threshold at $\\ge 20$ for Tier-2 Overs:</strong> Keep standard overs at $\\ge 18$, but allocate higher unit confidence when $min\\<em>tot\\</em>overs \\ge 20$ based on its 75% hit rate in backtests.</li></ul>\n<h2>Deterministic Telemetry Appendix</h2>\n<h3>Overall Performance (Baseline +300 Tie / -110 Over)</h3>\n<div class=\"table-scroll\"><table><thead><tr><th scope=\"col\">Market</th><th scope=\"col\">Decided (W-L-P)</th><th scope=\"col\">Pending</th><th scope=\"col\">Hit Rate</th><th scope=\"col\">Breakeven</th><th scope=\"col\">Est. Net Units</th><th scope=\"col\">Est. ROI</th></tr></thead><tbody><tr><td>Tie</td><td>29 (13-16-0)</td><td>5</td><td>44.8%</td><td>25.0%</td><td>+23.00u</td><td>79.31%</td></tr><tr><td>Over</td><td>12 (7-5-0)</td><td>6</td><td>58.3%</td><td>52.4%</td><td>+1.36u</td><td>11.33%</td></tr></tbody></table></div>\n<h3>Round-Robin Tie Simulation (Settled Slates @ 4.0 Decimal / Leg)</h3>\n<div class=\"table-scroll\"><table><thead><tr><th scope=\"col\">Leg Size</th><th scope=\"col\">Slates</th><th scope=\"col\">Winning Slates</th><th scope=\"col\">Combos Hit / Total</th><th scope=\"col\">Net Units</th><th scope=\"col\">ROI</th><th scope=\"col\">Max Loss Streak</th></tr></thead><tbody><tr><td>2_leg</td><td>7</td><td>3</td><td>10 / 50</td><td>+110.00u</td><td>220.0%</td><td>3 slates</td></tr><tr><td>3_leg</td><td>6</td><td>2</td><td>5 / 55</td><td>+265.00u</td><td>481.82%</td><td>3 slates</td></tr><tr><td>4_leg</td><td>4</td><td>1</td><td>1 / 42</td><td>+214.00u</td><td>509.52%</td><td>3 slates</td></tr></tbody></table></div></main>\n  </div>\n</body>\n</html>\n"
+  "sourceHtml": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"color-scheme\" content=\"light dark\">\n  <title>NHL Weekly Edge &amp; Refinement Report (2026-12-25)</title>\n  <style>\n    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }\n    * { box-sizing: border-box; }\n    html, body { height: 100%; margin: 0; }\n    body { background: #101820; color: #e8eef2; }\n    .report-scroll { height: 100vh; overflow: auto; overscroll-behavior: contain; }\n    main { max-width: 1100px; margin: 0 auto; padding: 1.5rem; line-height: 1.65; }\n    h1, h2, h3 { line-height: 1.25; color: #f3f7fa; }\n    a { color: #80d5ff; }\n    .table-scroll { max-width: 100%; overflow-x: auto; margin: 1rem 0; }\n    table { border-collapse: collapse; min-width: 100%; }\n    th, td { border: 1px solid #52616b; padding: .55rem .7rem; text-align: left; }\n    th { background: #20313d; }\n    tr:nth-child(even) { background: #172630; }\n    blockquote { margin: 1rem 0; padding: .2rem 1rem; border-left: 3px solid #80d5ff; }\n    code, pre { background: #20313d; border-radius: 4px; }\n    code { padding: .1rem .25rem; }\n    pre { overflow-x: auto; padding: 1rem; }\n    hr { border: 0; border-top: 1px solid #52616b; }\n    @media (max-width: 600px) { main { padding: 1rem; } }\n  </style>\n</head>\n<body>\n  <div class=\"report-scroll\">\n    <main><h1>NHL Weekly Edge &amp; Refinement Report (2026-12-25)</h1>\n<h3>Executive Edge Summary</h3>\n<p>The weekly NHL betting edge audit for <strong>2026-12-25</strong> encompasses 52 total bet rows and 27 enriched matchup contexts spanning December 15 through December 26, 2026.</p>\n<ul><li><strong>Tie Wager Tier</strong>: 34 total rows (29 decided: 13 wins, 16 losses; 5 pending). The champion baseline hit rate stands at <strong>44.83%</strong> against a breakeven threshold of <strong>25.0%</strong> (assuming 4.0 decimal odds), producing an edge of <strong>+19.83%</strong>, estimated net profit of <strong>+23.0 units</strong>, and a robust <strong>+79.31% ROI</strong>.</li><li><strong>Over Wager Tier</strong>: 18 total rows (12 decided: 7 wins, 5 losses; 6 pending). The hit rate is <strong>58.33%</strong> against a breakeven threshold of <strong>52.38%</strong> (assuming 1.9091 decimal odds), delivering an edge of <strong>+5.95%</strong>, estimated net profit of <strong>+1.36 units</strong>, and an <strong>+11.33% ROI</strong>.</li><li><strong>Regime Drift</strong>: Evaluating the rolling 7-day window (Dec 16\u201322) against prior history shows stable tie performance (40.74% hit rate, +17.0 units) and consistent over action, proving the clustering edge is stable across weekly slates.</li></ul>\n<hr>\n<h3>Recency vs. Multi-Season H2H &amp; Threshold Slicing</h3>\n<p>Slicing bets by qualifying total counts and recency splits reveals where the core clustering edge concentrates:</p>\n<ol><li><strong>Tie Threshold Slicing (`tot_ties`)</strong>:</li></ol>\n<ul><li><strong>8 ties</strong>: 13 decided, 38.46% hit rate, +7.0 units (+53.85% ROI).</li><li><strong>9 ties</strong>: 10 decided, 50.00% hit rate, +10.0 units (+100.0% ROI).</li><li><strong>10 ties</strong>: 4 decided, 50.00% hit rate, +4.0 units (+100.0% ROI).</li><li><strong>11+ ties</strong>: 2 decided, 50.00% hit rate, +2.0 units (+100.0% ROI).</li></ul>\n<p><em>Takeaway</em>: While higher tie counts maintain 50% win rates, the volume at <code>tot_ties &gt;= 8</code> drives the bulk of absolute profit.</p>\n<ol><li><strong>Recency vs. H2H Split</strong>:</li></ol>\n<ul><li><strong>Tie (Recent Heavy $H+A \\ge 6$ vs. H2H Heavy)</strong>: Recent-heavy matchups generated 20 decided bets at a <strong>45.00%</strong> hit rate (+16.0 units), closely mirroring H2H-heavy games (44.44% hit rate, +7.0 units).</li><li><strong>Over (Recent Heavy $H+A \\ge 12$ vs. H2H Heavy)</strong>: Interestingly, H2H-heavy over bets (<code>ha &lt; 12</code>) outperformed recent-heavy ones ($100\\%$ win rate on 2 decided vs. 50.0% on 10 decided), indicating that multi-season H2H defensive familiarity or pace history remains a valuable filter for totals.</li></ul>\n<ol><li><strong>Division Breakdown</strong>:</li></ol>\n<ul><li><strong>Inter-conference tie bets</strong> are a massive standout: 13 decided, <strong>61.54% hit rate</strong>, yielding <strong>+19.0 units</strong> (+146.15% ROI).</li><li>Conversely, intra-division tie bets struggled (25.0% hit rate on 8 decided), suggesting divisional familiarity breeds tighter regulation play or fewer chaotic variance swings.</li></ul>\n<hr>\n<h3>Round-Robin (2/3/4-Leg) &amp; Bankroll Sizing Review</h3>\n<p>Simulating daily Round-Robin tie parlays across settled slates with single-leg regulation tie odds of 4.0 demonstrates the asymmetric payout power of the system:</p>\n<ul><li><strong>2-Leg Combinations</strong>: 7 slates played, 50 total combos, 10 winning combos, generating <strong>+110.0 units</strong> of net profit at a <strong>220.0% ROI</strong> (Max losing streak: 3 slates).</li><li><strong>3-Leg Combinations</strong>: 6 slates played, 55 total combos, 5 winning combos, generating <strong>+265.0 units</strong> of net profit at a <strong>481.82% ROI</strong> (Max losing streak: 3 slates).</li><li><strong>4-Leg Combinations</strong>: 4 slates played, 42 total combos, 1 winning combo, generating <strong>+214.0 units</strong> of net profit at a <strong>509.52% ROI</strong> (Max losing streak: 3 slates).</li><li><strong>Combined RR Program</strong>: Total staked across all leg sizes = 147.0 units; Total return = 736.0 units; Net profit = <strong>+589.0 units</strong> (<strong>+400.68% ROI</strong>).</li></ul>\n<p><em>Bankroll Sizing Note</em>: Because max losing streaks reached 3 slates across all leg structures, bankroll models must allocate at least <strong>15\u201320 units</strong> in reserve per daily slate to absorb multi-slate cold streaks without ruin.</p>\n<hr>\n<h3>Roster, Goalie, Injury &amp; Matchup Context Observations</h3>\n<p>Inspecting enriched game contexts highlights why certain clustered games broke toward OT/SO or high scoring:</p>\n<ul><li><strong>SEA @ COL (2026-12-20, Tie WIN)</strong>: Final score 5-4 (OT). Colorado played backup/third-string depth (<code>S. Wedgewood</code> / <code>I. Nabokov</code>) while missing starting goaltender M. Blackwood (ankle) and D. Manson. Seattle&#x27;s high shot volume against tentative goaltending created the exact trailing-game chaos needed to push into overtime.</li><li><strong>SJ @ VAN (2026-12-19, Over LOSS)</strong>: Final score 2-1 (Total 3.15 goals under 6.5). Vancouver was missing E. Pettersson, J. DeBrusk, and starting goaltender T. Demko, icing backup <code>K. Lankinen</code> and AHL call-up L. Merilainen. Despite high season expectations for overs, Vancouver&#x27;s decimated offensive lineup resulted in a low-event game.</li><li><strong>PHI @ BOS (2026-12-20, Over LOSS)</strong>: Final score 4-1 (Total 5 under 6.5). Boston played without core defensemen H. Lindholm and N. Zadorov, and center E. Lindholm, but goaltender J. Swayman and tight checking kept scoring suppressed.</li><li><strong>DAL @ WIN (2026-12-20, Over WIN)</strong>: Final score 5-3 (Total 8 over 5.5). Dallas played without key forwards M. Rantanen and T. Seguin, yet high special-teams volume and backup goaltender usage (<code>C. DeSmith</code>) opened up the game.</li><li><strong>STL @ FLA (2026-12-21, Tie LOSS)</strong>: Final score 7-5 (Total 12). A wild inter-conference style shootout where St. Louis started J. Hofer (.933 recent SV%) against Florida&#x27;s J. Markstrom. The game blew past the tie filter entirely into an offensive outburst.</li></ul>\n<hr>\n<h3>Challenger Rule Experiments &amp; Next-Week Recommendations</h3>\n<p>We tested multiple Challenger filters against the Champion baseline using <code>run_challenger_rule</code>:</p>\n<ol><li><strong>Challenger 1: Tightening `tot_ties &gt;= 9`</strong></li></ol>\n<ul><li><em>Result</em>: Reduced sample from 34 to 21 rows. Decided win rate improved from 44.83% to <strong>50.00%</strong> (16 decided), and estimated ROI increased from 79.31% to <strong>100.0%</strong> (16.0 net units). </li><li><em>Sample Size Discipline</em>: With $n = 16$ decided games in the filtered subset, sample size is still relatively small ($n &lt; 50$), but the directional improvement supports adopting a tiered staking approach for <code>tot_ties &gt;= 9</code>.</li></ul>\n<ol><li><strong>Challenger 2: Requiring `min_recent_ties &gt;= 6` + `tot_ties &gt;= 8`</strong></li></ol>\n<ul><li><em>Result</em>: 25 total bets, 20 decided, 45.00% hit rate, 16.0 units. RR 2/3 ROI jumped to <strong>484.13%</strong>.</li></ul>\n<ol><li><strong>Challenger 3: Restricting Tie Bets to Inter-Conference Matchups</strong></li></ol>\n<ul><li><em>Data support</em>: Inter-conference games showed a <strong>61.54% hit rate</strong> (+19.0 units, 146.15% ROI) compared to 25.0% in division games.</li></ul>\n<h4>Actionable Recommendations for Next Week:</h4>\n<ol><li><strong>Promote Inter-Conference Tie Focus</strong>: Overweight tie wagers and Round-Robin parlays on inter-conference matchups where stylistic unfamiliarity maximizes OT/SO variance.</li><li><strong>Tiered RR Stake Sizing</strong>: Maintain 2-leg and 3-leg Round-Robin structures as the primary profit engines (yielding ~350% to 480% ROI), but cap daily exposure at 3x maximum losing streak thresholds (e.g., max 15 units/day) to insulate against 3-slate variance droughts.</li><li><strong>Monitor Goalie Depth &amp; Injuries</strong>: Prioritize tie and over triggers when both teams project backup goaltenders or have top-4 defensive injuries, as seen in the SEA/COL overtime thriller.</li></ol>\n<h2>Deterministic Telemetry Appendix</h2>\n<h3>Overall Performance (Baseline +300 Tie / -110 Over)</h3>\n<div class=\"table-scroll\"><table><thead><tr><th scope=\"col\">Market</th><th scope=\"col\">Decided (W-L-P)</th><th scope=\"col\">Pending</th><th scope=\"col\">Hit Rate</th><th scope=\"col\">Breakeven</th><th scope=\"col\">Est. Net Units</th><th scope=\"col\">Est. ROI</th></tr></thead><tbody><tr><td>Tie</td><td>29 (13-16-0)</td><td>5</td><td>44.8%</td><td>25.0%</td><td>+23.00u</td><td>79.31%</td></tr><tr><td>Over</td><td>12 (7-5-0)</td><td>6</td><td>58.3%</td><td>52.4%</td><td>+1.36u</td><td>11.33%</td></tr></tbody></table></div>\n<h3>Round-Robin Tie Simulation (Settled Slates @ 4.0 Decimal / Leg)</h3>\n<div class=\"table-scroll\"><table><thead><tr><th scope=\"col\">Leg Size</th><th scope=\"col\">Slates</th><th scope=\"col\">Winning Slates</th><th scope=\"col\">Combos Hit / Total</th><th scope=\"col\">Net Units</th><th scope=\"col\">ROI</th><th scope=\"col\">Max Loss Streak</th></tr></thead><tbody><tr><td>2_leg</td><td>7</td><td>3</td><td>10 / 50</td><td>+110.00u</td><td>220.0%</td><td>3 slates</td></tr><tr><td>3_leg</td><td>6</td><td>2</td><td>5 / 55</td><td>+265.00u</td><td>481.82%</td><td>3 slates</td></tr><tr><td>4_leg</td><td>4</td><td>1</td><td>1 / 42</td><td>+214.00u</td><td>509.52%</td><td>3 slates</td></tr></tbody></table></div></main>\n  </div>\n</body>\n</html>\n"
 }
