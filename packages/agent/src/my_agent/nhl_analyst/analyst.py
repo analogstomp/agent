@@ -39,6 +39,12 @@ from my_agent.nhl_analyst.feedback import (
     render_feedback_addendum,
 )
 from my_agent.nhl_analyst.scraper import MatchupContext, enrich_matchup_contexts
+from my_agent.nhl_analyst.suggestions import (
+    SUGGESTIONS_FILENAME,
+    extract_suggestions,
+    record_suggestions,
+    render_suggestions_context,
+)
 from my_agent.nhl_analyst.tools import ANALYST_TOOL_DECLARATIONS, build_analyst_tools
 
 WORKFLOW_TIMEZONE = ZoneInfo("America/New_York")
@@ -476,10 +482,20 @@ def run_weekly_analysis(
             f"There are {len(rows)} rows in bets.csv and {len(contexts_by_url)} enriched "
             "matchup contexts cached/scraped. Inspect the metrics, simulate Round-Robin leg "
             "structures, test Challenger thresholds, inspect notable game contexts, and "
-            "summarize actionable refinements."
+            "summarize actionable refinements.\n"
+            + render_suggestions_context(
+                output_dir / SUGGESTIONS_FILENAME, source="weekly", max_items=10
+            )
         )
         try:
-            agent_analysis = agent.ask(prompt).strip()
+            agent_analysis, raw_suggestions = extract_suggestions(agent.ask(prompt).strip())
+            record_suggestions(
+                output_dir / SUGGESTIONS_FILENAME,
+                raw_suggestions,
+                source="weekly",
+                date_iso=target_date,
+                rows=rows,
+            )
             used_llm = True
         except Exception as exc:
             print(

@@ -25,6 +25,12 @@ from my_agent.nhl_analyst.analyst import (
 from my_agent.nhl_analyst.analytics import load_analyst_bet_rows, rolling_drift
 from my_agent.nhl_analyst.feedback import FEEDBACK_FILENAME, load_feedback
 from my_agent.nhl_analyst.scraper import enrich_matchup_contexts
+from my_agent.nhl_analyst.suggestions import (
+    SUGGESTIONS_FILENAME,
+    extract_suggestions,
+    record_suggestions,
+    render_suggestions_context,
+)
 
 MONTHLY_WINDOW_DAYS = 30
 WEEKLY_LOOKBACK_DAYS = 35
@@ -60,7 +66,11 @@ Additional rules:
    - Weekly Agent Audit (claim-by-claim verdicts)
    - Deeper Correlation & Challenger Findings
    - Round-Robin & Bankroll Allocation Deep Dive
+   - Alternative Betting Models (1-3 developed and backtested; see the suggestion box)
    - Steering Recommendations for the Weekly Agent (Keep / Stop / Test Next / Model Changes)
+5. Develop alternative betting models: propose distinct rule sets or allocation schemes that
+   could replace or run alongside the champion, justify each hypothesis, and backtest it with
+   run_challenger_rule. Submit each through the suggestion box as kind alt_model.
 """
 )
 
@@ -186,10 +196,20 @@ def run_monthly_analysis(
             f"matchup contexts. Focus on the last {MONTHLY_WINDOW_DAYS} days versus history. "
             "Use your tools extensively, audit the weekly reports below, and finish with "
             "concrete steering recommendations for the weekly agent.\n\n"
-            f"## Weekly reports to audit ({len(weekly_reports)})\n\n{weekly_block}"
+            f"## Weekly reports to audit ({len(weekly_reports)})\n\n{weekly_block}\n\n"
+            + render_suggestions_context(
+                output_dir / SUGGESTIONS_FILENAME, source="monthly", max_items=25
+            )
         )
         try:
-            agent_analysis = agent.ask(prompt).strip()
+            agent_analysis, raw_suggestions = extract_suggestions(agent.ask(prompt).strip())
+            record_suggestions(
+                output_dir / SUGGESTIONS_FILENAME,
+                raw_suggestions,
+                source="monthly",
+                date_iso=target_date,
+                rows=rows,
+            )
             used_llm = True
         except Exception as exc:
             print(

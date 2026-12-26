@@ -165,7 +165,7 @@ jobs:
           echo "NY_DATE=${NY_DATE}" >> "$GITHUB_ENV"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add packages/nhl-betting/data/bets.csv packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_*.md packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_*.html packages/nhl-betting/data/analyst/NHL_ANALYST_SNAPSHOT_*.json packages/nhl-betting/data/wix/wix_payload_weekly_*.json
+          git add packages/nhl-betting/data/bets.csv packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_*.md packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_*.html packages/nhl-betting/data/analyst/NHL_ANALYST_SNAPSHOT_*.json packages/nhl-betting/data/analyst/suggestions.json packages/nhl-betting/data/wix/wix_payload_weekly_*.json
           if [ -f packages/nhl-betting/data/wix/insights_hero_image_url.txt ]; then
             git add packages/nhl-betting/data/wix/insights_hero_image_url.txt
           fi

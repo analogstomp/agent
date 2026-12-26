@@ -57,6 +57,17 @@ report date to retry publishing without rerunning the analysis.
 
    The `Monthly NHL Analyst Agent` workflow runs it on the 1st of each month at 10:00 ET.
 
+### Suggestion box
+
+Weekly and monthly analysts append proposals to `packages/nhl-betting/data/analyst/suggestions.json`
+(schema documented in `nhl_analyst/suggestions.py`). Entries carry a `source`, confidence/impact/effort
+tags, sample size, and an implementation-ready `proposal` (steps, files, acceptance criteria).
+Ranking weights monthly (1.5x) over weekly (1.0x), scales by confidence, impact and sample size
+(n < 50 halves the score), and repeated keys endorse existing entries. Weekly may submit up to 3
+strong changes per run; monthly up to 8 and may add `alt_model` entries whose rule backtest is
+recomputed by code. To act on one, implement it and set `status` (`accepted`, `implemented`,
+`rejected`, `superseded`) with a `resolution` note.
+
 ## Development
 
 - Run tests: `pytest -v`
