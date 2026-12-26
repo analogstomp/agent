@@ -457,3 +457,17 @@ def test_allocated_round_robin_splits_budget_across_combos():
     assert two["total_return_units"] == round(0.65 / 6 * 16, 3)
     assert out["by_tier"]["3"]["total_return_units"] == 0.0
     assert out["by_tier"]["N"]["total_staked_units"] == 0.1
+
+
+def test_allocation_keys_tolerate_llm_formats():
+    import pytest
+
+    from my_agent.nhl_analyst.analytics import normalize_allocation
+
+    assert normalize_allocation({'"2"': 0.5, "3-leg": 0.3, "n_leg": 0.2}) == {
+        "2": 0.5,
+        "3": 0.3,
+        "N": 0.2,
+    }
+    with pytest.raises(ValueError):
+        normalize_allocation({"abc": 1})
