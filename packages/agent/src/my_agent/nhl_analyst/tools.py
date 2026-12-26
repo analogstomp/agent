@@ -93,18 +93,26 @@ ANALYST_TOOL_DECLARATIONS: list[dict[str, Any]] = [
             "Replay daily tie parlays using the standing unit allocation per slate "
             "(default 0.65u 2-leg, 0.25u 3-leg, 0.10u N-leg where N = tie games that day, "
             "each budget split evenly across its combos). Use this for bankroll sizing; "
-            "pass allocation to challenge the split."
+            "pass the *_units arguments to challenge the split."
         ),
         "parameters": {
             "type": "object",
             "properties": {
-                "allocation": {
-                    "type": "object",
-                    "description": (
-                        'Units per slate by tier, e.g. {"2": 0.65, "3": 0.25, "N": 0.1}. '
-                        'Tiers may include "4", "5", etc. Omit for the default split.'
-                    ),
-                    "additionalProperties": {"type": "number"},
+                "two_leg_units": {
+                    "type": "number",
+                    "description": "Units per slate for 2-leg parlays (default 0.65).",
+                },
+                "three_leg_units": {
+                    "type": "number",
+                    "description": "Units per slate for 3-leg parlays (default 0.25).",
+                },
+                "n_leg_units": {
+                    "type": "number",
+                    "description": "Units per slate for the all-tie-games N-leg parlay (default 0.10).",
+                },
+                "four_leg_units": {
+                    "type": "number",
+                    "description": "Optional units per slate for 4-leg parlays (default 0, not played).",
                 },
                 "tie_decimal_odds": {
                     "type": "number",
@@ -224,11 +232,19 @@ def build_analyst_tools(
         )
 
     def simulate_allocated_round_robin_tool(
-        allocation: dict[str, float] | None = None,
+        two_leg_units: float = 0.65,
+        three_leg_units: float = 0.25,
+        n_leg_units: float = 0.10,
+        four_leg_units: float = 0.0,
         tie_decimal_odds: float = DEFAULT_TIE_DECIMAL_ODDS,
     ) -> dict[str, Any]:
+        allocation = {"2": two_leg_units, "3": three_leg_units, "N": n_leg_units}
+        if four_leg_units:
+            allocation["4"] = four_leg_units
         return simulate_allocated_round_robin(
-            rows, allocation=allocation, tie_decimal=tie_decimal_odds
+            rows,
+            allocation={k: float(v) for k, v in allocation.items()},
+            tie_decimal=tie_decimal_odds,
         )
 
     def get_rolling_drift(window_days: int = 7) -> dict[str, Any]:

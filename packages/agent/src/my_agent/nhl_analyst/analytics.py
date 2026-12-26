@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import math
+import re
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -361,6 +362,20 @@ def simulate_round_robin(
 DEFAULT_TIER_ALLOCATION: dict[str, float] = {"2": 0.65, "3": 0.25, "N": 0.10}
 
 
+def normalize_allocation(allocation: Mapping[str, Any] | None) -> dict[str, float]:
+    """Coerce LLM-supplied tier keys ("2", '"2"', "2-leg", "n_leg") to "2"/"3"/.../"N"."""
+    if not allocation:
+        return dict(DEFAULT_TIER_ALLOCATION)
+    normalized: dict[str, float] = {}
+    for raw_key, budget in allocation.items():
+        token = re.sub(r"(?i)[\s\"'_-]*legs?$", "", str(raw_key)).strip(" \"'")
+        key = "N" if token.upper() == "N" else token
+        if key != "N" and not (key.isdigit() and int(key) >= 2):
+            raise ValueError(f"Invalid allocation tier {raw_key!r}; use 2, 3, 4... or N")
+        normalized[key] = float(budget)
+    return normalized
+
+
 def simulate_allocated_round_robin(
     rows: Sequence[AnalystBetRow],
     *,
@@ -373,7 +388,7 @@ def simulate_allocated_round_robin(
     parlay of every tie game on the slate and is only played when N > 3 (otherwise it
     duplicates the 2/3-leg tiers). Tiers that cannot be built on a slate stay unstaked.
     """
-    alloc = dict(allocation or DEFAULT_TIER_ALLOCATION)
+    alloc = normalize_allocation(allocation)
     by_date: dict[str, list[AnalystBetRow]] = defaultdict(list)
     for row in rows:
         if row.bet_type == "tie" and row.win_loss in {"WIN", "LOSS"}:
@@ -422,7 +437,7 @@ def simulate_allocated_round_robin(
         net = tier["returned"] - tier["staked"]
         total_staked += tier["staked"]
         total_return += tier["returned"]
-        out_tiers[key] = {
+        out_tiers[f"{key}_leg"] = {
             "budget_per_slate_units": tier["budget_per_slate"],
             "slates_played": tier["slates_played"],
             "winning_slates": tier["winning_slates"],
@@ -434,7 +449,7 @@ def simulate_allocated_round_robin(
     net_total = total_return - total_staked
     return {
         "assumed_single_tie_decimal_odds": tie_decimal,
-        "allocation_units_per_slate": alloc,
+        "allocation_units_per_slate": {f"{k}_leg": v for k, v in alloc.items()},
         "by_tier": out_tiers,
         "combined": {
             "total_staked_units": round(total_staked, 3),

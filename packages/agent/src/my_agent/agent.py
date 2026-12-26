@@ -108,7 +108,11 @@ class StarterAgent:
         tool_fn = self.config.available_tools.get(name)
         if tool_fn is None:
             return json.dumps({"error": f"Unknown tool: {name}"})
-        result = tool_fn(**(arguments or {}))
+        try:
+            result = tool_fn(**(arguments or {}))
+        except (TypeError, ValueError, KeyError) as exc:
+            # Let the model correct bad arguments instead of aborting the run.
+            return json.dumps({"error": f"{type(exc).__name__}: {exc}"})
         return result if isinstance(result, str) else json.dumps(result)
         
     def _create_interaction_with_retry(self, create_kwargs: dict[str, Any],*,round_num: int = 1, max_rounds: int = 1 )-> Any:

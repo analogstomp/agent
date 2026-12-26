@@ -8,6 +8,7 @@ import os
 import re
 import smtplib
 import ssl
+import traceback
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
@@ -188,7 +189,7 @@ def render_deterministic_appendix(snapshot: Mapping[str, Any]) -> str:
     for label, stats in alloc["by_tier"].items():
         roi_str = f"{stats['roi_pct']}%" if stats["roi_pct"] is not None else "n/a"
         lines.append(
-            f"| {label}-leg | {stats['budget_per_slate_units']}u | {stats['slates_played']} "
+            f"| {label.replace('_', '-')} | {stats['budget_per_slate_units']}u | {stats['slates_played']} "
             f"| {stats['winning_slates']} | {stats['total_staked_units']:.2f}u "
             f"| {stats['net_profit_units']:+.2f}u | {roi_str} |"
         )
@@ -474,6 +475,7 @@ def run_weekly_analysis(
                 f"[nhl-analyst] LLM synthesis unavailable; using deterministic report: {exc}",
                 flush=True,
             )
+            traceback.print_exc()
             agent_analysis = (
                 "_LLM synthesis unavailable; the deterministic appendix below was generated "
                 "from the saved worksheet._"
