@@ -452,11 +452,11 @@ def test_allocated_round_robin_splits_budget_across_combos():
         for result in ("WIN", "WIN", "LOSS", "LOSS")
     ]
     out = simulate_allocated_round_robin(rows, tie_decimal=4.0)
-    two = out["by_tier"]["2"]
+    two = out["by_tier"]["2_leg"]
     assert two["total_staked_units"] == 0.65
     assert two["total_return_units"] == round(0.65 / 6 * 16, 3)
-    assert out["by_tier"]["3"]["total_return_units"] == 0.0
-    assert out["by_tier"]["N"]["total_staked_units"] == 0.1
+    assert out["by_tier"]["3_leg"]["total_return_units"] == 0.0
+    assert out["by_tier"]["N_leg"]["total_staked_units"] == 0.1
 
 
 def test_allocation_keys_tolerate_llm_formats():

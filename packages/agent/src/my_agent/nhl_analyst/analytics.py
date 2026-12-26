@@ -437,7 +437,7 @@ def simulate_allocated_round_robin(
         net = tier["returned"] - tier["staked"]
         total_staked += tier["staked"]
         total_return += tier["returned"]
-        out_tiers[key] = {
+        out_tiers[f"{key}_leg"] = {
             "budget_per_slate_units": tier["budget_per_slate"],
             "slates_played": tier["slates_played"],
             "winning_slates": tier["winning_slates"],
@@ -449,7 +449,7 @@ def simulate_allocated_round_robin(
     net_total = total_return - total_staked
     return {
         "assumed_single_tie_decimal_odds": tie_decimal,
-        "allocation_units_per_slate": alloc,
+        "allocation_units_per_slate": {f"{k}_leg": v for k, v in alloc.items()},
         "by_tier": out_tiers,
         "combined": {
             "total_staked_units": round(total_staked, 3),
