@@ -25,6 +25,7 @@ dev = [
 [project.scripts]
 my-agent = "my_agent.cli:main"
 nhl-analyst = "my_agent.nhl_analyst.cli:main"
+nhl-monthly-analyst = "my_agent.nhl_analyst.monthly_cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

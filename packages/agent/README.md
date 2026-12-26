@@ -44,6 +44,19 @@ item into the Wix `Insights` collection. The default field IDs are `publishDate`
 secrets/variables. Use the `Publish Existing Weekly NHL Report to Wix` workflow with an existing
 report date to retry publishing without rerunning the analysis.
 
+5. Run the monthly NHL Analyst agent. It repeats the weekly analysis with more tool rounds and a
+   longer timeout, audits the last ~35 days of weekly reports claim-by-claim, and ends with
+   steering recommendations for the weekly agent. It writes `NHL_MONTHLY_REPORT_*` and
+   `NHL_MONTHLY_SNAPSHOT_*` files beside the weekly outputs and is published to the same Wix `Insights` collection
+   (`nhl-wix-sync --monthly-report-html ...`):
+
+   ```bash
+   nhl-monthly-analyst
+   nhl-monthly-analyst --no-llm --no-scrape
+   ```
+
+   The `Monthly NHL Analyst Agent` workflow runs it on the 1st of each month at 10:00 ET.
+
 ## Development
 
 - Run tests: `pytest -v`

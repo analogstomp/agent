@@ -28,6 +28,7 @@ from nhl_betting.storage import (
 from nhl_betting.wix_cms import (
     WixCMSClient,
     WixCMSConfig,
+    build_monthly_insight_payload,
     build_weekly_insight_payload,
     sync_wix_payload,
 )
@@ -642,3 +643,13 @@ def test_weekly_wix_sync_uploads_and_caches_hero_image(tmp_path: Path) -> None:
     )
     assert len(posted) == 3
     assert len(uploaded) == 1
+
+
+def test_monthly_insight_payload_has_distinct_id_and_title() -> None:
+    html = "<html><body><main><h1>Monthly</h1></main></body></html>"
+    monthly = build_monthly_insight_payload("2026-12-26", html)["insightItem"]
+    weekly = build_weekly_insight_payload("2026-12-26", html)["insightItem"]
+
+    assert monthly["_id"] == "monthly_nhl_report_2026_12_26"
+    assert monthly["title"] == "NHL Monthly Analysis & Weekly Audit Report (2026-12-26)"
+    assert monthly["_id"] != weekly["_id"]

@@ -289,19 +289,20 @@ def html_to_wix_rich_content(html_content: str) -> dict[str, Any]:
     return {"nodes": nodes}
 
 
-def build_weekly_insight_payload(
+def _build_insight_payload(
     date_iso: str,
     report_html: str,
-    config: WixCMSConfig | None = None,
+    config: WixCMSConfig | None,
+    *,
+    id_prefix: str,
+    title: str,
 ) -> dict[str, Any]:
-    """Build an idempotent Wix Insights item with HTML converted to Ricos content."""
     resolved = config or WixCMSConfig.from_env()
     publish_date = datetime.strptime(date_iso, "%Y-%m-%d").replace(
         hour=12, minute=0, second=0, microsecond=0, tzinfo=UTC
     )
-    title = f"NHL Weekly Edge & Refinement Report ({date_iso})"
     insight_item = {
-        "_id": f"weekly_nhl_report_{date_iso.replace('-', '_')}",
+        "_id": f"{id_prefix}_{date_iso.replace('-', '_')}",
         resolved.insights_publish_date_field: publish_date.isoformat().replace("+00:00", "Z"),
         resolved.insights_title_field: title,
         resolved.insights_rich_content_field: html_to_wix_rich_content(report_html),
@@ -313,6 +314,36 @@ def build_weekly_insight_payload(
         "insightItem": insight_item,
         "sourceHtml": report_html,
     }
+
+
+def build_weekly_insight_payload(
+    date_iso: str,
+    report_html: str,
+    config: WixCMSConfig | None = None,
+) -> dict[str, Any]:
+    """Build an idempotent Wix Insights item with HTML converted to Ricos content."""
+    return _build_insight_payload(
+        date_iso,
+        report_html,
+        config,
+        id_prefix="weekly_nhl_report",
+        title=f"NHL Weekly Edge & Refinement Report ({date_iso})",
+    )
+
+
+def build_monthly_insight_payload(
+    date_iso: str,
+    report_html: str,
+    config: WixCMSConfig | None = None,
+) -> dict[str, Any]:
+    """Build an idempotent monthly-report Wix Insights item."""
+    return _build_insight_payload(
+        date_iso,
+        report_html,
+        config,
+        id_prefix="monthly_nhl_report",
+        title=f"NHL Monthly Analysis & Weekly Audit Report ({date_iso})",
+    )
 
 
 def write_wix_payload(payload_path: Path, payload: Mapping[str, Any]) -> Path:
@@ -503,11 +534,16 @@ def main() -> int:
         help="Target date in YYYY-MM-DD (defaults to today EST).",
     )
     parser.add_argument("--data-dir", type=Path, help="Override data directory path.")
-    parser.add_argument(
+    report_group = parser.add_mutually_exclusive_group(required=True)
+    report_group.add_argument(
         "--weekly-report-html",
         type=Path,
-        required=True,
         help="Publish this weekly analyst HTML report to the Wix Insights collection.",
+    )
+    report_group.add_argument(
+        "--monthly-report-html",
+        type=Path,
+        help="Publish this monthly analyst HTML report to the Wix Insights collection.",
     )
     parser.add_argument(
         "--hero-image",
@@ -524,13 +560,15 @@ def main() -> int:
     target_date = args.date or datetime.now(WORKFLOW_TIMEZONE).date().isoformat()
     paths = get_data_paths(args.data_dir)
     if not args.date:
-        parser.error("--date is required when publishing --weekly-report-html.")
+        parser.error("--date is required when publishing a report.")
 
-    payload_path = paths.wix_dir / f"wix_payload_weekly_{target_date.replace('-', '_')}.json"
+    kind = "monthly" if args.monthly_report_html else "weekly"
+    build_payload = build_monthly_insight_payload if kind == "monthly" else build_weekly_insight_payload
+    payload_path = paths.wix_dir / f"wix_payload_{kind}_{target_date.replace('-', '_')}.json"
     config = WixCMSConfig.from_env()
 
-    report_html = args.weekly_report_html.read_text(encoding="utf-8")
-    payload = build_weekly_insight_payload(target_date, report_html, config=config)
+    report_html = (args.monthly_report_html or args.weekly_report_html).read_text(encoding="utf-8")
+    payload = build_payload(target_date, report_html, config=config)
 
     hero_image_path = args.hero_image
     if not hero_image_path:

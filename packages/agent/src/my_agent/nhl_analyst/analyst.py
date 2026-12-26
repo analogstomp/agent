@@ -97,15 +97,19 @@ def build_analyst_agent(
     client: genai.Client | None = None,
     max_tool_rounds: int = 12,
     feedback: Sequence[FeedbackEntry] = (),
+    system_instruction: str = NHL_ANALYST_SYSTEM_INSTRUCTION,
+    request_timeout_ms: int = 30_000,
+    retry_budget_s: float = 30.0,
 ) -> StarterAgent:
     """Create a StarterAgent configured with NHL betting analysis tools."""
     config = AgentConfig(
         model=model or os.getenv("GEMINI_MODEL", DEFAULT_MODEL),
-        system_instruction=NHL_ANALYST_SYSTEM_INSTRUCTION
-        + render_feedback_addendum(list(feedback)),
+        system_instruction=system_instruction + render_feedback_addendum(list(feedback)),
         tool_declarations=ANALYST_TOOL_DECLARATIONS,
         available_tools=build_analyst_tools(rows, contexts_by_url),
         max_tool_rounds=max_tool_rounds,
+        request_timeout_ms=request_timeout_ms,
+        retry_budget_s=retry_budget_s,
     )
     return StarterAgent(config=config, client=client)
 
@@ -342,8 +346,10 @@ def render_markdown_html(markdown_text: str) -> str:
     return "\n".join(blocks)
 
 
-def _build_report_html(report_markdown: str, date_iso: str) -> str:
-    title = html.escape(f"NHL Weekly Edge & Refinement Report ({date_iso})")
+def _build_report_html(
+    report_markdown: str, date_iso: str, *, title_prefix: str = "NHL Weekly Edge & Refinement Report"
+) -> str:
+    title = html.escape(f"{title_prefix} ({date_iso})")
     rendered_report = render_markdown_html(report_markdown)
     return f"""<!doctype html>
 <html lang="en">
@@ -383,7 +389,12 @@ def _build_report_html(report_markdown: str, date_iso: str) -> str:
 """
 
 
-def _send_analyst_email(date_iso: str, report_markdown: str) -> None:
+def _send_analyst_email(
+    date_iso: str,
+    report_markdown: str,
+    *,
+    subject_prefix: str = "NHL Edge & Refinement Weekly Report",
+) -> None:
     smtp_host = os.getenv("SMTP_HOST", "").strip()
     smtp_port = int(os.getenv("SMTP_PORT", "587").strip() or "587")
     smtp_username = os.getenv("SMTP_USERNAME", "").strip()
@@ -400,7 +411,7 @@ def _send_analyst_email(date_iso: str, report_markdown: str) -> None:
         )
 
     msg = EmailMessage()
-    msg["Subject"] = f"NHL Edge & Refinement Weekly Report - {date_iso}"
+    msg["Subject"] = f"{subject_prefix} - {date_iso}"
     msg["From"] = email_from
     msg["To"] = ", ".join(recipients)
     msg.set_content(report_markdown)
