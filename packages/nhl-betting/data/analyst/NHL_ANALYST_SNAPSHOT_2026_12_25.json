@@ -379,12 +379,12 @@
   "allocated_round_robin": {
     "assumed_single_tie_decimal_odds": 4.0,
     "allocation_units_per_slate": {
-      "2": 0.65,
-      "3": 0.25,
-      "N": 0.1
+      "2_leg": 0.65,
+      "3_leg": 0.25,
+      "N_leg": 0.1
     },
     "by_tier": {
-      "2": {
+      "2_leg": {
         "budget_per_slate_units": 0.65,
         "slates_played": 7,
         "winning_slates": 3,
@@ -393,7 +393,7 @@
         "net_profit_units": 17.29,
         "roi_pct": 380.0
       },
-      "3": {
+      "3_leg": {
         "budget_per_slate_units": 0.25,
         "slates_played": 6,
         "winning_slates": 2,
@@ -402,7 +402,7 @@
         "net_profit_units": 8.9,
         "roi_pct": 593.33
       },
-      "N": {
+      "N_leg": {
         "budget_per_slate_units": 0.1,
         "slates_played": 4,
         "winning_slates": 0,
