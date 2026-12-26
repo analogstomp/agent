@@ -11,6 +11,7 @@ from my_agent.nhl_analyst.analytics import (
     AnalystBetRow,
     rolling_drift,
     run_challenger_backtest,
+    simulate_allocated_round_robin,
     simulate_round_robin,
     slice_by_division,
     slice_by_thresholds,
@@ -81,6 +82,33 @@ ANALYST_TOOL_DECLARATIONS: list[dict[str, Any]] = [
                 "stake_per_combo": {
                     "type": "number",
                     "description": "Unit stake per combination (default 1.0).",
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "name": "simulate_allocated_round_robin",
+        "description": (
+            "Replay daily tie parlays using the standing unit allocation per slate "
+            "(default 0.65u 2-leg, 0.25u 3-leg, 0.10u N-leg where N = tie games that day, "
+            "each budget split evenly across its combos). Use this for bankroll sizing; "
+            "pass allocation to challenge the split."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "allocation": {
+                    "type": "object",
+                    "description": (
+                        'Units per slate by tier, e.g. {"2": 0.65, "3": 0.25, "N": 0.1}. '
+                        'Tiers may include "4", "5", etc. Omit for the default split.'
+                    ),
+                    "additionalProperties": {"type": "number"},
+                },
+                "tie_decimal_odds": {
+                    "type": "number",
+                    "description": "Single-leg regulation tie decimal odds (default 4.0).",
                 },
             },
         },
@@ -195,6 +223,14 @@ def build_analyst_tools(
             stake_per_combo=stake_per_combo,
         )
 
+    def simulate_allocated_round_robin_tool(
+        allocation: dict[str, float] | None = None,
+        tie_decimal_odds: float = DEFAULT_TIE_DECIMAL_ODDS,
+    ) -> dict[str, Any]:
+        return simulate_allocated_round_robin(
+            rows, allocation=allocation, tie_decimal=tie_decimal_odds
+        )
+
     def get_rolling_drift(window_days: int = 7) -> dict[str, Any]:
         return rolling_drift(rows, window_days=window_days)
 
@@ -250,6 +286,7 @@ def build_analyst_tools(
         "get_threshold_and_recency_slices": get_threshold_and_recency_slices,
         "get_division_breakdown": get_division_breakdown,
         "simulate_round_robin_legs": simulate_round_robin_legs,
+        "simulate_allocated_round_robin": simulate_allocated_round_robin_tool,
         "get_rolling_drift": get_rolling_drift,
         "run_challenger_rule": run_challenger_rule,
         "get_matchup_context_summary": get_matchup_context_summary,

@@ -418,3 +418,42 @@ def test_run_weekly_analysis_degrades_when_llm_raises(
     assert result.used_llm is False
     assert "LLM synthesis unavailable" in result.report_markdown
     assert "Deterministic Telemetry Appendix" in result.report_markdown
+
+
+def test_feedback_addendum_groups_active_entries(tmp_path):
+    import json
+
+    from my_agent.nhl_analyst.feedback import load_feedback, render_feedback_addendum
+
+    path = tmp_path / "feedback.json"
+    path.write_text(
+        json.dumps(
+            {
+                "entries": [
+                    {"id": "a", "category": "Style", "note": "Be brief."},
+                    {"id": "b", "category": "style", "note": "Be fun."},
+                    {"id": "c", "category": "content", "note": "Retired.", "active": False},
+                ]
+            }
+        )
+    )
+    entries = load_feedback(path)
+    text = render_feedback_addendum(entries)
+    assert [e.id for e in entries] == ["a", "b"]
+    assert "- style:" in text and "Be brief." in text and "Retired." not in text
+    assert load_feedback(tmp_path / "missing.json") == []
+
+
+def test_allocated_round_robin_splits_budget_across_combos():
+    from my_agent.nhl_analyst.analytics import AnalystBetRow, simulate_allocated_round_robin
+
+    rows = [
+        AnalystBetRow("2026-12-01", "BOS", "TOR", 4, 4, 4, "tie", result, "", "", "")
+        for result in ("WIN", "WIN", "LOSS", "LOSS")
+    ]
+    out = simulate_allocated_round_robin(rows, tie_decimal=4.0)
+    two = out["by_tier"]["2"]
+    assert two["total_staked_units"] == 0.65
+    assert two["total_return_units"] == round(0.65 / 6 * 16, 3)
+    assert out["by_tier"]["3"]["total_return_units"] == 0.0
+    assert out["by_tier"]["N"]["total_staked_units"] == 0.1
