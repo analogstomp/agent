@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import math
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -355,6 +355,94 @@ def simulate_round_robin(
             if overall_staked > 0
             else None,
         },
+    }
+
+
+DEFAULT_TIER_ALLOCATION: dict[str, float] = {"2": 0.65, "3": 0.25, "N": 0.10}
+
+
+def simulate_allocated_round_robin(
+    rows: Sequence[AnalystBetRow],
+    *,
+    allocation: Mapping[str, float] | None = None,
+    tie_decimal: float = DEFAULT_TIE_DECIMAL_ODDS,
+) -> dict[str, Any]:
+    """Replay daily tie parlays with a fixed per-slate unit budget per leg tier.
+
+    Each tier's budget is split evenly across its combinations. Tier "N" is the single
+    parlay of every tie game on the slate and is only played when N > 3 (otherwise it
+    duplicates the 2/3-leg tiers). Tiers that cannot be built on a slate stay unstaked.
+    """
+    alloc = dict(allocation or DEFAULT_TIER_ALLOCATION)
+    by_date: dict[str, list[AnalystBetRow]] = defaultdict(list)
+    for row in rows:
+        if row.bet_type == "tie" and row.win_loss in {"WIN", "LOSS"}:
+            by_date[row.date].append(row)
+
+    tiers: dict[str, dict[str, Any]] = {
+        key: {
+            "budget_per_slate": budget,
+            "slates_played": 0,
+            "winning_slates": 0,
+            "staked": 0.0,
+            "returned": 0.0,
+        }
+        for key, budget in alloc.items()
+    }
+    daily_net: list[dict[str, Any]] = []
+
+    for date_iso in sorted(by_date):
+        day_rows = by_date[date_iso]
+        n_games = len(day_rows)
+        n_wins = sum(1 for r in day_rows if r.win_loss == "WIN")
+        day_staked = day_return = 0.0
+        for key, tier in tiers.items():
+            if key.upper() == "N":
+                leg_k = n_games if n_games > 3 else 0
+            else:
+                leg_k = int(key)
+            if leg_k < 2 or n_games < leg_k:
+                continue
+            combos = math.comb(n_games, leg_k)
+            hits = math.comb(n_wins, leg_k)
+            stake_each = tier["budget_per_slate"] / combos
+            returned = hits * stake_each * (tie_decimal**leg_k)
+            tier["slates_played"] += 1
+            tier["winning_slates"] += 1 if hits else 0
+            tier["staked"] += tier["budget_per_slate"]
+            tier["returned"] += returned
+            day_staked += tier["budget_per_slate"]
+            day_return += returned
+        if day_staked:
+            daily_net.append({"date": date_iso, "net_units": round(day_return - day_staked, 3)})
+
+    total_staked = total_return = 0.0
+    out_tiers: dict[str, dict[str, Any]] = {}
+    for key, tier in tiers.items():
+        net = tier["returned"] - tier["staked"]
+        total_staked += tier["staked"]
+        total_return += tier["returned"]
+        out_tiers[key] = {
+            "budget_per_slate_units": tier["budget_per_slate"],
+            "slates_played": tier["slates_played"],
+            "winning_slates": tier["winning_slates"],
+            "total_staked_units": round(tier["staked"], 3),
+            "total_return_units": round(tier["returned"], 3),
+            "net_profit_units": round(net, 3),
+            "roi_pct": round(net / tier["staked"] * 100.0, 2) if tier["staked"] else None,
+        }
+    net_total = total_return - total_staked
+    return {
+        "assumed_single_tie_decimal_odds": tie_decimal,
+        "allocation_units_per_slate": alloc,
+        "by_tier": out_tiers,
+        "combined": {
+            "total_staked_units": round(total_staked, 3),
+            "total_return_units": round(total_return, 3),
+            "net_profit_units": round(net_total, 3),
+            "roi_pct": round(net_total / total_staked * 100.0, 2) if total_staked else None,
+        },
+        "daily_net": daily_net,
     }
 
 

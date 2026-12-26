@@ -24,11 +24,18 @@ from my_agent.nhl_analyst.analytics import (
     AnalystBetRow,
     load_analyst_bet_rows,
     rolling_drift,
+    simulate_allocated_round_robin,
     simulate_round_robin,
     slice_by_division,
     slice_by_thresholds,
     summarize_context_patterns,
     summarize_overall,
+)
+from my_agent.nhl_analyst.feedback import (
+    FEEDBACK_FILENAME,
+    FeedbackEntry,
+    load_feedback,
+    render_feedback_addendum,
 )
 from my_agent.nhl_analyst.scraper import MatchupContext, enrich_matchup_contexts
 from my_agent.nhl_analyst.tools import ANALYST_TOOL_DECLARATIONS, build_analyst_tools
@@ -47,11 +54,14 @@ Core thesis:
 Rules for your analysis:
 1. Always call your deterministic tools before citing any count, hit rate, ROI, or game detail.
 2. Call get_overall_summary, get_threshold_and_recency_slices, get_division_breakdown,
-   simulate_round_robin_legs, get_rolling_drift, and get_matchup_context_summary.
+   simulate_round_robin_legs, simulate_allocated_round_robin, get_rolling_drift, and get_matchup_context_summary.
 3. Test at least 2 concrete Challenger rules using run_challenger_rule (e.g., weighting H+A recency
    higher than multi-season H2H, tightening tot_ties to 9+, or filtering by division).
 4. Use inspect_game_context on notable recent games if enriched data is available to check for
    roster/injury/goalie/special-teams explanations behind wins or losses.
+   Bankroll sizing must use simulate_allocated_round_robin (standing split: 0.65u 2-leg, 0.25u
+   3-leg, 0.10u N-leg where N = tie games on the slate); report staked/net units per tier
+   and challenge the split with at least one alternative allocation.
 5. Be disciplined about sample size: explicitly call out when settled counts are too small (n < 50)
    to promote a threshold change into production yet.
 6. Output crisp Markdown sections:
@@ -85,11 +95,13 @@ def build_analyst_agent(
     model: str | None = None,
     client: genai.Client | None = None,
     max_tool_rounds: int = 12,
+    feedback: Sequence[FeedbackEntry] = (),
 ) -> StarterAgent:
     """Create a StarterAgent configured with NHL betting analysis tools."""
     config = AgentConfig(
         model=model or os.getenv("GEMINI_MODEL", DEFAULT_MODEL),
-        system_instruction=NHL_ANALYST_SYSTEM_INSTRUCTION,
+        system_instruction=NHL_ANALYST_SYSTEM_INSTRUCTION
+        + render_feedback_addendum(list(feedback)),
         tool_declarations=ANALYST_TOOL_DECLARATIONS,
         available_tools=build_analyst_tools(rows, contexts_by_url),
         max_tool_rounds=max_tool_rounds,
@@ -110,6 +122,7 @@ def compute_snapshot(
         "thresholds": slice_by_thresholds(rows),
         "division": slice_by_division(rows),
         "round_robin": simulate_round_robin(rows, leg_sizes=(2, 3, 4)),
+        "allocated_round_robin": simulate_allocated_round_robin(rows),
         "rolling_7d": rolling_drift(rows, window_days=7, anchor_date=date_iso),
         "context_summary": summarize_context_patterns(rows, contexts_by_url),
     }
@@ -164,6 +177,27 @@ def render_deterministic_appendix(snapshot: Mapping[str, Any]) -> str:
             f"| {stats['net_profit_units']:+.2f}u | {roi_str} "
             f"| {stats['max_losing_streak_slates']} slates |"
         )
+    alloc = snapshot["allocated_round_robin"]
+    lines += [
+        "",
+        "### Allocated Tie Parlays (0.65u 2-leg / 0.25u 3-leg / 0.10u N-leg per slate)",
+        "",
+        "| Tier | Budget/Slate | Slates | Winning Slates | Staked | Net Units | ROI |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for label, stats in alloc["by_tier"].items():
+        roi_str = f"{stats['roi_pct']}%" if stats["roi_pct"] is not None else "n/a"
+        lines.append(
+            f"| {label}-leg | {stats['budget_per_slate_units']}u | {stats['slates_played']} "
+            f"| {stats['winning_slates']} | {stats['total_staked_units']:.2f}u "
+            f"| {stats['net_profit_units']:+.2f}u | {roi_str} |"
+        )
+    combined = alloc["combined"]
+    roi_str = f"{combined['roi_pct']}%" if combined["roi_pct"] is not None else "n/a"
+    lines.append(
+        f"| **Combined** | | | | {combined['total_staked_units']:.2f}u "
+        f"| {combined['net_profit_units']:+.2f}u | {roi_str} |"
+    )
     lines.append("")
     return "\n".join(lines)
 
@@ -419,7 +453,12 @@ def run_weekly_analysis(
     agent_analysis = ""
     used_llm = False
     if use_llm and rows:
-        agent = build_analyst_agent(rows, contexts_by_url, client=client)
+        agent = build_analyst_agent(
+            rows,
+            contexts_by_url,
+            client=client,
+            feedback=load_feedback(output_dir / FEEDBACK_FILENAME),
+        )
         prompt = (
             f"Run the weekly NHL betting edge audit for {target_date}. "
             f"There are {len(rows)} rows in bets.csv and {len(contexts_by_url)} enriched "
