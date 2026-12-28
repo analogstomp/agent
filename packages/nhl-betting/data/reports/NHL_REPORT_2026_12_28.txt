@@ -10,12 +10,6 @@ PREVIOUS DAY REVIEW:
 - 2026-12-27 | COL @ ANA (TIE): LOSS [FINAL | 6.5o (0.5)]
 
 TODAY'S MATCHUPS:
-VEG vs MIN
-Conference game
-Ties: 9 (H:2, A:4, H2H:3)
-Overs: 16 (H:5, A:6, H2H:5)
-Bet Combo Tie
-
 SJ vs WIN
 Conference game
 Ties: 8 (H:2, A:4, H2H:2)
@@ -47,7 +41,7 @@ Division game
 Ties: 5 (H:0, A:2, H2H:3)
 Overs: 12 (H:3, A:5, H2H:4)
 
-Total Tie Combo Games: 3
+Total Tie Combo Games: 2
 Total Tie Single Games: 0
 Total Over Games: 1
 
