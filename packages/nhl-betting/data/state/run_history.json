@@ -121,10 +121,10 @@
     "note_updated": false
   },
   "2026-12-28": {
-    "bets_added": 4,
+    "bets_added": 0,
     "daily_scrape_status": "completed",
-    "email_sent": true,
-    "executed_at": "2026-12-28T09:51:32-05:00",
+    "email_sent": false,
+    "executed_at": "2026-12-28T12:51:20-05:00",
     "matchup_count": 7,
     "note_updated": false
   }
