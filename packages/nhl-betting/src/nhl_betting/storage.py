@@ -20,6 +20,7 @@ CSV_FIELDNAMES = [
     "away_last_ten",
     "h2h_last_ten",
     "bet_type",
+    "line",
     "win_loss",
     "bet_tier",
     "game_url",
@@ -38,6 +39,7 @@ class BetRow:
     away_last_ten: int
     h2h_last_ten: int
     bet_type: str
+    line: str = ""
     win_loss: str = "PENDING"
     bet_tier: str = ""
     game_url: str = ""
@@ -122,6 +124,7 @@ def load_bet_rows(csv_path: Path) -> list[BetRow]:
                     away_last_ten=int(raw["away_last_ten"]),
                     h2h_last_ten=int(raw["h2h_last_ten"]),
                     bet_type=raw["bet_type"],
+                    line=raw.get("line") or "",
                     win_loss=raw.get("win_loss") or "PENDING",
                     bet_tier=raw.get("bet_tier") or "",
                     game_url=raw.get("game_url") or "",

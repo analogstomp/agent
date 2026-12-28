@@ -30,6 +30,7 @@ from nhl_betting.constants import (
     TIE_SINGLE_THRESHOLD,
 )
 from nhl_betting.storage import BetRow
+from nhl_betting.totals import extract_total_line, format_over_line
 
 _HEADING_TEAMS_RE = re.compile(r"^\s*([A-Z]+)\s+vs\s+([A-Z]+)\b")
 _SCHEDULE_DATE_RE = re.compile(
@@ -58,6 +59,7 @@ class MatchupAnalysis:
     home_overs: int
     away_overs: int
     h2h_overs: int
+    over_line: str = ""
 
     @property
     def tot_ties(self) -> int:
@@ -116,6 +118,7 @@ class MatchupAnalysis:
                     away_last_ten=self.away_overs,
                     h2h_last_ten=self.h2h_overs,
                     bet_type="over",
+                    line=self.over_line,
                     win_loss="PENDING",
                     bet_tier="over",
                     game_url=self.game_url,
@@ -225,6 +228,12 @@ def parse_matchup_html(matchup_html: str, game_url: str, date_iso: str) -> Match
         home_overs=home_overs,
         away_overs=away_overs,
         h2h_overs=h2h_overs,
+        over_line=format_over_line(
+            extract_total_line(
+                soup,
+                skip_classes=(H2H_SECTION_CLASS, HOME_SECTION_CLASS, AWAY_SECTION_CLASS),
+            )
+        ),
     )
 
 

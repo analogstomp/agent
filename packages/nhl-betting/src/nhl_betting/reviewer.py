@@ -17,8 +17,14 @@ from nhl_betting.constants import (
     REQUEST_TIMEOUT_SECONDS,
 )
 from nhl_betting.storage import BetRow
+from nhl_betting.totals import (
+    extract_total_goals,
+    extract_total_line,
+    format_over_line,
+    line_value,
+    parse_ou_cell,
+)
 
-_OU_MARGIN_RE = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*([ou])\s*\(([^)]+)\)", re.IGNORECASE)
 _STATUS_OT_SO_TOKEN_RE = re.compile(r"\b(?:OT|SO)\b", re.IGNORECASE)
 _PERIOD_MARKERS = {"1", "2", "3", "1ST", "2ND", "3RD"}
 _OT_SO_MARKERS = {"OT", "SO"}
@@ -32,6 +38,8 @@ class GameOutcome:
     went_to_ot_or_so: bool
     ou_outcome: str | None  # "OVER", "UNDER", "PUSH", or None
     detail: str
+    total_goals: int | None = None
+    line: str | None = None
 
 
 def _is_game_final(soup: BeautifulSoup) -> tuple[bool, str]:
@@ -96,9 +104,8 @@ def _extract_ou_outcome(soup: BeautifulSoup) -> tuple[str | None, str]:
         for cell_text in ou_cells:
             if "push" in cell_text.lower():
                 return "PUSH", cell_text
-            match = _OU_MARGIN_RE.match(cell_text)
-            if match:
-                side = match.group(2).lower()
+            side, _, margin = parse_ou_cell(cell_text)
+            if side and margin:
                 return ("OVER" if side == "o" else "UNDER"), cell_text
 
         if ou_cells and all(re.match(r"^\d+(?:\.\d+)?[ou]$", c, re.I) for c in ou_cells):
@@ -121,6 +128,8 @@ def parse_completed_game_html(html: str) -> GameOutcome:
 
     went_to_ot_or_so = _detect_ot_or_so(soup, status_text)
     ou_outcome, ou_detail = _extract_ou_outcome(soup)
+    total_goals = extract_total_goals(soup)
+    page_line = extract_total_line(BeautifulSoup(html, "html.parser"))
 
     parts = [status_text]
     if went_to_ot_or_so and "OT" not in status_text.upper() and "SO" not in status_text.upper():
@@ -133,10 +142,12 @@ def parse_completed_game_html(html: str) -> GameOutcome:
         went_to_ot_or_so=went_to_ot_or_so,
         ou_outcome=ou_outcome,
         detail=" | ".join(parts),
+        total_goals=total_goals,
+        line=page_line,
     )
 
 
-def evaluate_bet_outcome(bet_type: str, outcome: GameOutcome) -> tuple[str, str]:
+def evaluate_bet_outcome(bet_type: str, outcome: GameOutcome, line: str = "") -> tuple[str, str]:
     """Return (win_loss, result_detail) for a bet row given a parsed GameOutcome."""
     if not outcome.is_final:
         return "PENDING", outcome.detail
@@ -146,6 +157,10 @@ def evaluate_bet_outcome(bet_type: str, outcome: GameOutcome) -> tuple[str, str]
         return ("WIN" if outcome.went_to_ot_or_so else "LOSS"), outcome.detail
 
     if normalized == "over":
+        effective_line = line or format_over_line(outcome.line)
+        graded = _grade_over_from_total(effective_line, outcome)
+        if graded is not None:
+            return graded, f"{outcome.detail} | {outcome.total_goals}g vs {effective_line}"
         if outcome.ou_outcome == "OVER":
             return "WIN", outcome.detail
         if outcome.ou_outcome == "PUSH":
@@ -155,6 +170,16 @@ def evaluate_bet_outcome(bet_type: str, outcome: GameOutcome) -> tuple[str, str]
         return "PENDING", outcome.detail
 
     raise ValueError(f"Unsupported bet_type: {bet_type}")
+
+
+def _grade_over_from_total(line: str, outcome: GameOutcome) -> str | None:
+    """Grade an over from the goal total and line when the page O/U cell is unavailable."""
+    threshold = line_value(line)
+    if threshold is None or outcome.total_goals is None:
+        return None
+    if outcome.total_goals > threshold:
+        return "WIN"
+    return "PUSH" if outcome.total_goals == threshold else "LOSS"
 
 
 def _postgame_cache_file(cache_root: Path, bet: BetRow) -> Path:
@@ -216,7 +241,10 @@ def review_pending_bets(
 
                 outcomes_by_url[bet.game_url] = outcome
 
-            win_loss, detail = evaluate_bet_outcome(bet.bet_type, outcomes_by_url[bet.game_url])
+            outcome = outcomes_by_url[bet.game_url]
+            win_loss, detail = evaluate_bet_outcome(bet.bet_type, outcome, bet.line)
+            if bet.bet_type.strip().lower() == "over" and not bet.line:
+                bet.line = format_over_line(outcome.line)
             bet.win_loss = win_loss
             bet.result_detail = detail
             if win_loss != "PENDING":
