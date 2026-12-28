@@ -202,6 +202,47 @@ def test_parse_completed_game_outcomes() -> None:
     assert push.ou_outcome == "PUSH"
 
 
+def test_over_graded_from_goal_total_and_stored_line_without_ou_cell(tmp_path: Path) -> None:
+    html = """
+    <html><body>
+      <div class="matchup-DateTime"><span class="matchup-time">FINAL SO</span></div>
+      <table>
+        <tr><th>Team</th><th>1</th><th>2</th><th>3</th><th>SO</th><th>Total</th></tr>
+        <tr><td>SJ</td><td>1</td><td>1</td><td>1</td><td>1</td><td>4</td></tr>
+        <tr><td>VEG</td><td>2</td><td>1</td><td>0</td><td>0</td><td>3</td></tr>
+      </table>
+    </body></html>
+    """
+    url = "https://www.covers.com/sport/hockey/nhl/matchup/1"
+    rows = [
+        BetRow("2026-12-26", "VEG", "SJ", 7, 6, 7, "over", line="o5.5", game_url=url),
+        BetRow("2026-12-26", "VEG", "SJ", 7, 6, 7, "over", line="o6", game_url=url + "2"),
+    ]
+    updated, _ = review_pending_bets(
+        rows, "2026-12-27", tmp_path, delay_seconds=0, fetcher=lambda _u: html
+    )
+    assert updated[0].win_loss == "WIN"  # 6 goals; the shootout goal is excluded
+    assert updated[1].win_loss == "PUSH"
+
+
+def test_over_line_backfilled_from_page_and_scraped_pregame() -> None:
+    rows = [BetRow("2026-12-13", "STL", "TB", 10, 3, 9, "over", game_url="u")]
+    updated, _ = review_pending_bets(
+        rows,
+        "2026-12-14",
+        Path("/nonexistent-cache"),
+        delay_seconds=0,
+        fetcher=lambda _u: COMPLETED_OT_OVER_HTML,
+    )
+    assert updated[0].line == "o5.5"
+
+    html = MATCHUP_HTML.replace("</body>", "<div>Over/Under: 6.5</div></body>")
+    analysis = parse_matchup_html(html, "https://www.covers.com/x/1", "2026-12-14")
+    assert analysis is not None
+    over = [r for r in analysis.to_bet_rows() if r.bet_type == "over"]
+    assert over and over[0].line == "o6.5"
+
+
 def test_review_pending_bets_deduplicates_game_fetches(tmp_path: Path) -> None:
     rows = [
         BetRow(
