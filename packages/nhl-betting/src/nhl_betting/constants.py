@@ -1,4 +1,14 @@
-"""Constants, team metadata, thresholds, and Covers.com URLs."""
+"""Constants, team metadata, thresholds, and Covers.com URLs.
+
+Big-picture role:
+    Single source of truth for `nhl_betting` scraping targets, polite request pacing,
+    betting qualification thresholds (8/11 ties, 18 overs), and NHL team divisions.
+
+Dependencies:
+    - Imported by `daily`, `notes`, `review`, `reviewer`, `scraper`, `storage`, `wix_cms`.
+    - Mirrored (without import coupling) by `packages/agent/src/my_agent/nhl_analyst/analytics.py`
+      (`TEAM_META`) and `nhl_analyst/scraper.py` (request headers/timeouts).
+"""
 
 from __future__ import annotations
 

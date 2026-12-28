@@ -4,9 +4,17 @@ on:
   workflow_dispatch:
     inputs:
       date:
-        description: "Date of an existing NHL_ANALYST_REPORT_YYYY_MM_DD.html file"
+        description: "Date of an existing analyst HTML report (YYYY-MM-DD)"
         required: true
         type: string
+      report_type:
+        description: "Report kind to republish to Wix Insights"
+        required: false
+        default: weekly
+        type: choice
+        options:
+          - weekly
+          - monthly
 
 concurrency:
   group: weekly-nhl-analyst
@@ -37,6 +45,7 @@ jobs:
         id: wix_publish
         env:
           REPORT_DATE_INPUT: ${{ inputs.date }}
+          REPORT_TYPE_INPUT: ${{ inputs.report_type || 'weekly' }}
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
           WIX_SITE_ID: ${{ secrets.WIX_SITE_ID }}
           WIX_API_BASE_URL: ${{ vars.WIX_API_BASE_URL }}
@@ -53,14 +62,20 @@ jobs:
             exit 1
           fi
           REPORT_SLUG=$(printf '%s' "$REPORT_DATE" | tr '-' '_')
-          REPORT_HTML="packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_${REPORT_SLUG}.html"
+          if [ "$REPORT_TYPE_INPUT" = "monthly" ]; then
+            REPORT_HTML="packages/nhl-betting/data/analyst/NHL_MONTHLY_REPORT_${REPORT_SLUG}.html"
+            WIX_FLAG="--monthly-report-html"
+          else
+            REPORT_HTML="packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_${REPORT_SLUG}.html"
+            WIX_FLAG="--weekly-report-html"
+          fi
           if [ ! -f "$REPORT_HTML" ]; then
-            echo "No existing weekly report HTML found at $REPORT_HTML" >&2
+            echo "No existing ${REPORT_TYPE_INPUT} report HTML found at $REPORT_HTML" >&2
             exit 1
           fi
           nhl-wix-sync \
             --data-dir packages/nhl-betting/data \
-            --weekly-report-html "$REPORT_HTML" \
+            "$WIX_FLAG" "$REPORT_HTML" \
             --date "$REPORT_DATE" \
             --strict
 
@@ -68,9 +83,10 @@ jobs:
         if: always()
         env:
           REPORT_DATE_INPUT: ${{ inputs.date }}
+          REPORT_TYPE_INPUT: ${{ inputs.report_type || 'weekly' }}
         run: |
           REPORT_SLUG=$(printf '%s' "$REPORT_DATE_INPUT" | tr '-' '_')
-          PAYLOAD="packages/nhl-betting/data/wix/wix_payload_weekly_${REPORT_SLUG}.json"
+          PAYLOAD="packages/nhl-betting/data/wix/wix_payload_${REPORT_TYPE_INPUT}_${REPORT_SLUG}.json"
           if [ ! -f "$PAYLOAD" ]; then
             echo "No Wix payload was generated."
             exit 0
@@ -82,7 +98,7 @@ jobs:
             git add packages/nhl-betting/data/wix/insights_hero_image_url.txt
           fi
           if ! git diff --cached --quiet; then
-            git commit -m "chore: publish weekly NHL report to Wix (${REPORT_DATE_INPUT})"
+            git commit -m "chore: publish ${REPORT_TYPE_INPUT} NHL report to Wix (${REPORT_DATE_INPUT})"
             git pull --rebase
             git push
           else
@@ -109,7 +125,7 @@ jobs:
 
       - name: Verify existing daily HTML
         run: |
-          REPORT_PATH="packages/nhl-betting/data/analyst/site/index.html"
+          REPORT_PATH="packages/nhl-betting/data/site/index.html"
           if [ ! -s "$REPORT_PATH" ]; then
             echo "::error::No existing daily HTML report found at $REPORT_PATH"
             exit 1
@@ -123,7 +139,7 @@ jobs:
       - name: Upload existing daily HTML site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: packages/nhl-betting/data/analyst/site
+          path: packages/nhl-betting/data/site
 
       - name: Deploy existing daily HTML site
         id: deployment

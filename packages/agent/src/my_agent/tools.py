@@ -1,4 +1,14 @@
-"""Example tools and Interactions API tool declarations."""
+"""Example tools and Interactions API tool declarations for `StarterAgent`.
+
+Big-picture role:
+    Supplies the default lightweight tools (`get_current_time`, `calculate`) used by
+    the interactive `my-agent` REPL. The NHL analyst agents swap these out for domain-
+    specific tools in `my_agent.nhl_analyst.tools`.
+
+Dependencies:
+    - Imported by `my_agent.agent` as default `AgentConfig` values.
+    - Tested by `packages/agent/tests/test_agent.py`.
+"""
 
 from __future__ import annotations
 

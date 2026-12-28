@@ -225,12 +225,12 @@ def test_over_graded_from_goal_total_and_stored_line_without_ou_cell(tmp_path: P
     assert updated[1].win_loss == "PUSH"
 
 
-def test_over_line_backfilled_from_page_and_scraped_pregame() -> None:
+def test_over_line_backfilled_from_page_and_scraped_pregame(tmp_path: Path) -> None:
     rows = [BetRow("2026-12-13", "STL", "TB", 10, 3, 9, "over", game_url="u")]
     updated, _ = review_pending_bets(
         rows,
         "2026-12-14",
-        Path("/nonexistent-cache"),
+        tmp_path / "cache",
         delay_seconds=0,
         fetcher=lambda _u: COMPLETED_OT_OVER_HTML,
     )
@@ -461,8 +461,8 @@ def test_daily_workflow_writes_branded_html_report(tmp_path: Path, monkeypatch) 
     monkeypatch.setattr("nhl_betting.daily.scrape_daily_matchups", fake_scrape)
     assert run_daily_workflow(date_iso="2026-12-14", data_dir=data_dir, skip_note=True) == 0
 
-    latest = data_dir / "analyst" / "site" / "index.html"
-    dated = data_dir / "analyst" / "site" / "reports" / "NHL_DAILY_REPORT_2026_12_14.html"
+    latest = data_dir / "site" / "index.html"
+    dated = data_dir / "site" / "reports" / "NHL_DAILY_REPORT_2026_12_14.html"
     assert latest.exists()
     assert dated.exists()
     content = latest.read_text(encoding="utf-8")

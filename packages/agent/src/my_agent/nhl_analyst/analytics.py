@@ -1,4 +1,17 @@
-"""Deterministic betting telemetry, slicing, Round-Robin simulation, and challenger backtests."""
+"""Deterministic betting telemetry, slicing, Round-Robin simulation, and challenger backtests.
+
+Big-picture role:
+    Pure-Python analytics engine powering both deterministic report appendices and LLM
+    function calls. Reads `packages/nhl-betting/data/bets.csv` directly and computes all
+    hit rates, ROI estimates, Round-Robin simulations, and Challenger rule evaluations so
+    the Gemini agent never performs mental arithmetic.
+
+Dependencies:
+    - Internal: `my_agent.nhl_analyst.scraper.MatchupContext`.
+    - Callers: `nhl_analyst.tools`, `nhl_analyst.analyst`, `nhl_analyst.monthly`,
+      and `nhl_analyst.suggestions` (`run_challenger_backtest`).
+    - Data contract: Reads `packages/nhl-betting/data/bets.csv` independently of `nhl_betting`.
+"""
 
 from __future__ import annotations
 
@@ -17,6 +30,9 @@ from my_agent.nhl_analyst.scraper import MatchupContext
 DEFAULT_TIE_DECIMAL_ODDS = 4.0  # +300 baseline regulation tie payout
 DEFAULT_OVER_DECIMAL_ODDS = 1.9091  # -110 baseline O/U payout
 
+# REFACTOR(data-duplication): `TEAM_META` duplicates `nhl_betting.constants.TEAMS` division/
+# conference mappings so `packages/agent` stays import-independent. Consider sharing a
+# static `teams.json` schema or workspace-common constant if a shared package is introduced.
 TEAM_META: dict[str, tuple[str, str]] = {
     # Atlantic / East
     "BOS": ("atlantic", "east"),
@@ -72,6 +88,7 @@ class AnalystBetRow:
     bet_tier: str
     game_url: str
     result_detail: str
+    line: str = ""
 
     @property
     def total_count(self) -> int:
@@ -116,6 +133,7 @@ def load_analyst_bet_rows(csv_path: Path) -> list[AnalystBetRow]:
                     bet_tier=(raw.get("bet_tier") or "").strip().lower(),
                     game_url=(raw.get("game_url") or "").strip(),
                     result_detail=(raw.get("result_detail") or "").strip(),
+                    line=(raw.get("line") or "").strip(),
                 )
             )
         return rows
@@ -263,6 +281,14 @@ def slice_by_division(
     }
 
 
+def _settled_ties_by_date(rows: Sequence[AnalystBetRow]) -> dict[str, list[AnalystBetRow]]:
+    by_date: dict[str, list[AnalystBetRow]] = defaultdict(list)
+    for row in rows:
+        if row.bet_type == "tie" and row.win_loss in {"WIN", "LOSS"}:
+            by_date[row.date].append(row)
+    return by_date
+
+
 def simulate_round_robin(
     rows: Sequence[AnalystBetRow],
     *,
@@ -271,10 +297,7 @@ def simulate_round_robin(
     stake_per_combo: float = 1.0,
 ) -> dict[str, Any]:
     """Replay daily Round-Robin tie parlays across settled slates."""
-    by_date: dict[str, list[AnalystBetRow]] = defaultdict(list)
-    for row in rows:
-        if row.bet_type == "tie" and row.win_loss in {"WIN", "LOSS"}:
-            by_date[row.date].append(row)
+    by_date = _settled_ties_by_date(rows)
 
     per_leg: dict[str, dict[str, Any]] = {}
     overall_staked = 0.0
@@ -389,10 +412,7 @@ def simulate_allocated_round_robin(
     duplicates the 2/3-leg tiers). Tiers that cannot be built on a slate stay unstaked.
     """
     alloc = normalize_allocation(allocation)
-    by_date: dict[str, list[AnalystBetRow]] = defaultdict(list)
-    for row in rows:
-        if row.bet_type == "tie" and row.win_loss in {"WIN", "LOSS"}:
-            by_date[row.date].append(row)
+    by_date = _settled_ties_by_date(rows)
 
     tiers: dict[str, dict[str, Any]] = {
         key: {

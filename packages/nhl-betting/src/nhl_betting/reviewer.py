@@ -1,4 +1,15 @@
-"""Completed-game result scraper for reviewing previous days' NHL bets."""
+"""Completed-game result scraper for reviewing previous days' NHL bets.
+
+Big-picture role:
+    Grades `PENDING` rows in `data/bets.csv` dated strictly before today (`nhl-review`).
+    Deduplicates game URLs, caches final postgame HTML under `data/cache/YYYY-MM-DD/`,
+    evaluates `tie` via OT/SO status/linescore, and evaluates `over` via stored/page line
+    + regulation/OT goal total (falling back to Covers' `O/U (Margin)` cell).
+
+Dependencies:
+    - Internal: `nhl_betting.{constants,storage,totals}`.
+    - Callers: `nhl_betting.review`.
+"""
 
 from __future__ import annotations
 
@@ -129,7 +140,7 @@ def parse_completed_game_html(html: str) -> GameOutcome:
     went_to_ot_or_so = _detect_ot_or_so(soup, status_text)
     ou_outcome, ou_detail = _extract_ou_outcome(soup)
     total_goals = extract_total_goals(soup)
-    page_line = extract_total_line(BeautifulSoup(html, "html.parser"))
+    page_line = extract_total_line(soup)
 
     parts = [status_text]
     if went_to_ot_or_so and "OT" not in status_text.upper() and "SO" not in status_text.upper():

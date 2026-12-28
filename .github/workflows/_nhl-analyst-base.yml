@@ -1,0 +1,234 @@
+name: NHL Analyst Reusable Job
+
+on:
+  workflow_call:
+    inputs:
+      report_kind:
+        required: true
+        type: string
+      ny_target_hour:
+        required: true
+        type: number
+      is_scheduled:
+        required: true
+        type: boolean
+      date:
+        required: false
+        default: ""
+        type: string
+      use_llm:
+        required: false
+        default: true
+        type: boolean
+      send_email:
+        required: false
+        default: true
+        type: boolean
+      timeout_minutes:
+        required: false
+        default: 20
+        type: number
+    secrets:
+      GEMINI_API_KEY:
+        required: false
+      GEMINI_MODEL:
+        required: false
+      GEMINI_FALLBACK_MODEL:
+        required: false
+      SMTP_HOST:
+        required: false
+      SMTP_PORT:
+        required: false
+      SMTP_USE_SSL:
+        required: false
+      SMTP_USERNAME:
+        required: false
+      SMTP_PASSWORD:
+        required: false
+      EMAIL_FROM:
+        required: false
+      EMAIL_TO:
+        required: false
+      WIX_API_KEY:
+        required: false
+      WIX_SITE_ID:
+        required: false
+      WIX_INSIGHTS_CMS_COMMAND:
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  run-analyst:
+    timeout-minutes: ${{ inputs.timeout_minutes }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check America/New_York schedule window
+        id: schedule_guard
+        shell: bash
+        run: |
+          if [ "${{ inputs.is_scheduled }}" != "true" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          NY_HOUR=$(TZ=America/New_York date +%H)
+          if [ "$((10#$NY_HOUR))" -eq "${{ inputs.ny_target_hour }}" ]; then
+            echo "Current America/New_York hour is $NY_HOUR; running ${{ inputs.report_kind }} NHL analyst."
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Current America/New_York hour is $NY_HOUR (!= ${{ inputs.ny_target_hour }}); skipping offset UTC slot."
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.schedule_guard.outputs.should_run == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        if: steps.schedule_guard.outputs.should_run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            packages/agent/pyproject.toml
+            packages/nhl-betting/pyproject.toml
+
+      - name: Install package dependencies
+        if: steps.schedule_guard.outputs.should_run == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install ./packages/nhl-betting ./packages/agent
+
+      - name: Refresh previous game outcomes in bets.csv
+        if: steps.schedule_guard.outputs.should_run == 'true'
+        working-directory: packages/nhl-betting
+        run: nhl-review
+
+      - name: Run ${{ inputs.report_kind }} NHL Analyst agent
+        id: run_agent
+        if: steps.schedule_guard.outputs.should_run == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || secrets.GEMINI_MODEL || 'gemini-4-hydrogen' }}
+          GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL || secrets.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite' }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
+          SMTP_USE_SSL: ${{ secrets.SMTP_USE_SSL }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          REPORT_DATE_INPUT: ${{ inputs.date }}
+        run: |
+          REPORT_DATE="$REPORT_DATE_INPUT"
+          if [ -z "$REPORT_DATE" ]; then
+            REPORT_DATE=$(TZ=America/New_York date +%F)
+          fi
+          if ! [[ "$REPORT_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || ! python -c 'from datetime import date; import sys; date.fromisoformat(sys.argv[1])' "$REPORT_DATE"; then
+            echo "Report date must be a valid YYYY-MM-DD date." >&2
+            exit 1
+          fi
+          echo "REPORT_DATE=${REPORT_DATE}" >> "$GITHUB_ENV"
+
+          ARGS=()
+          if [ "${{ inputs.use_llm }}" != "true" ]; then
+            ARGS+=(--no-llm)
+          fi
+          ARGS+=(--date "$REPORT_DATE")
+          if [ "${{ inputs.send_email }}" = "true" ] && [ -n "$SMTP_HOST" ] && [ -n "$EMAIL_TO" ]; then
+            ARGS+=(--send-email)
+          fi
+
+          if [ "${{ inputs.report_kind }}" = "monthly" ]; then
+            nhl-monthly-analyst "${ARGS[@]}"
+          else
+            nhl-analyst "${ARGS[@]}"
+          fi
+
+      - name: Publish ${{ inputs.report_kind }} report to Wix Insights CMS
+        id: wix_publish
+        if: steps.schedule_guard.outputs.should_run == 'true'
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          WIX_SITE_ID: ${{ secrets.WIX_SITE_ID }}
+          WIX_API_BASE_URL: ${{ vars.WIX_API_BASE_URL }}
+          WIX_INSIGHTS_COLLECTION: ${{ vars.WIX_INSIGHTS_COLLECTION || 'insights' }}
+          WIX_INSIGHTS_PUBLISH_DATE_FIELD: ${{ vars.WIX_INSIGHTS_PUBLISH_DATE_FIELD || 'publishDate' }}
+          WIX_INSIGHTS_TITLE_FIELD: ${{ vars.WIX_INSIGHTS_TITLE_FIELD || 'title' }}
+          WIX_INSIGHTS_RICH_CONTENT_FIELD: ${{ vars.WIX_INSIGHTS_RICH_CONTENT_FIELD || 'richContent' }}
+          WIX_INSIGHTS_HERO_IMAGE_FIELD: ${{ vars.WIX_INSIGHTS_HERO_IMAGE_FIELD || 'heroImage' }}
+          WIX_INSIGHTS_CMS_COMMAND: ${{ vars.WIX_INSIGHTS_CMS_COMMAND || secrets.WIX_INSIGHTS_CMS_COMMAND }}
+        run: |
+          REPORT_SLUG=$(printf '%s' "$REPORT_DATE" | tr '-' '_')
+          if [ "${{ inputs.report_kind }}" = "monthly" ]; then
+            nhl-wix-sync \
+              --data-dir packages/nhl-betting/data \
+              --monthly-report-html "packages/nhl-betting/data/analyst/NHL_MONTHLY_REPORT_${REPORT_SLUG}.html" \
+              --date "$REPORT_DATE" \
+              --strict
+          else
+            nhl-wix-sync \
+              --data-dir packages/nhl-betting/data \
+              --weekly-report-html "packages/nhl-betting/data/analyst/NHL_ANALYST_REPORT_${REPORT_SLUG}.html" \
+              --date "$REPORT_DATE" \
+              --strict
+          fi
+
+      - name: Upload ${{ inputs.report_kind }} analyst artifacts
+        id: upload_artifacts
+        if: always() && steps.schedule_guard.outputs.should_run == 'true' && steps.run_agent.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nhl-${{ inputs.report_kind }}-analyst-reports
+          path: |
+            packages/nhl-betting/data/analyst/NHL_*_REPORT_*.md
+            packages/nhl-betting/data/analyst/NHL_*_REPORT_*.html
+            packages/nhl-betting/data/analyst/NHL_*_SNAPSHOT_*.json
+            packages/nhl-betting/data/wix/wix_payload_${{ inputs.report_kind }}_*.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Commit and push updated outcomes and ${{ inputs.report_kind }} analyst report
+        id: commit_push
+        if: always() && steps.schedule_guard.outputs.should_run == 'true' && steps.run_agent.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/nhl-betting/data/bets.csv packages/nhl-betting/data/analyst/NHL_*_REPORT_*.md packages/nhl-betting/data/analyst/NHL_*_REPORT_*.html packages/nhl-betting/data/analyst/NHL_*_SNAPSHOT_*.json packages/nhl-betting/data/analyst/suggestions.json packages/nhl-betting/data/wix/wix_payload_${{ inputs.report_kind }}_*.json
+          if [ -f packages/nhl-betting/data/wix/insights_hero_image_url.txt ]; then
+            git add packages/nhl-betting/data/wix/insights_hero_image_url.txt
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: ${{ inputs.report_kind }} NHL analyst report (${REPORT_DATE})"
+            git pull --rebase
+            git push
+          else
+            echo "No ${{ inputs.report_kind }} report or worksheet changes to commit."
+          fi
+
+      - name: Write job summary
+        if: always()
+        env:
+          AGENT_STATUS: ${{ steps.run_agent.outcome }}
+          WIX_PUBLISH_STATUS: ${{ steps.wix_publish.outcome }}
+          UPLOAD_STATUS: ${{ steps.upload_artifacts.outcome }}
+          PUSH_STATUS: ${{ steps.commit_push.outcome }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || secrets.GEMINI_MODEL || 'gemini-4-hydrogen' }}
+          GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL || secrets.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite' }}
+        run: |
+          {
+            echo "### ${{ inputs.report_kind }} NHL Analyst Run Summary"
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Date (America/New_York) | ${REPORT_DATE:-unknown} |"
+            echo "| Primary Model | ${GEMINI_MODEL:-unset} |"
+            echo "| Fallback Model | ${GEMINI_FALLBACK_MODEL:-none} |"
+            echo "| Agent Step | ${AGENT_STATUS:-skipped} |"
+            echo "| Wix CMS Publish | ${WIX_PUBLISH_STATUS:-skipped} |"
+            echo "| Artifacts Upload | ${UPLOAD_STATUS:-skipped} |"
+            echo "| Git Push | ${PUSH_STATUS:-skipped} |"
+          } >> "$GITHUB_STEP_SUMMARY"

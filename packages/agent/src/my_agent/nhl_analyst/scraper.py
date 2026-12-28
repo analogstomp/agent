@@ -1,4 +1,16 @@
-"""Ethical, cached Covers matchup context scraper (records, rosters, goalies, injuries, stats)."""
+"""Ethical, cached Covers matchup context scraper (records, rosters, goalies, injuries, stats).
+
+Big-picture role:
+    Enriches `bets.csv` game URLs with deeper team/roster/goalie/injury/odds context for
+    the weekly and monthly analyst agents. Runs read-only against Covers cache or HTTPS
+    and caches parsed JSON under `data/analyst/cache/` so games are never re-fetched.
+
+Dependencies:
+    - Reuses (read-only) HTML snapshots saved by `nhl_betting` under `data/cache/YYYY-MM-DD/`
+      without importing `nhl_betting`.
+    - Consumed by `my_agent.nhl_analyst.analytics` (`MatchupContext`) and orchestrated by
+      `my_agent.nhl_analyst.analyst` / `my_agent.nhl_analyst.monthly`.
+"""
 
 from __future__ import annotations
 
@@ -13,6 +25,9 @@ from typing import Any
 import requests
 from bs4 import BeautifulSoup
 
+# REFACTOR(shared-http): Constants/headers and rate-limited `requests.Session` fetching mirror
+# `nhl_betting.constants` / `nhl_betting.scraper`. Keep decoupled intentionally while the two
+# packages stay separate, or extract a tiny shared HTTP/cache utility if merged later.
 REQUEST_TIMEOUT_SECONDS = 20
 REQUEST_DELAY_SECONDS = 2.0
 

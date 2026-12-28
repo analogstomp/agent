@@ -1,5 +1,14 @@
 """Reader-feedback context addendums appended to the NHL analyst system instruction.
 
+Big-picture role:
+    Allows an operator to steer future weekly and monthly LLM reports without editing
+    Python code by placing active notes in `packages/nhl-betting/data/analyst/feedback.json`.
+
+Dependencies:
+    - Called by `my_agent.nhl_analyst.analyst.run_weekly_analysis` and
+      `my_agent.nhl_analyst.monthly.run_monthly_analysis`.
+    - Reads `data/analyst/feedback.json` (no runtime dependency on `nhl_betting`).
+
 Schema (``feedback.json``)::
 
     {

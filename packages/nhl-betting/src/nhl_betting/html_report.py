@@ -1,12 +1,24 @@
-"""Render the daily NHL report into the branded static HTML template."""
+"""Render the daily NHL report into the branded static HTML template.
+
+Big-picture role:
+    Produces the Kosty Covers ticket-style HTML published to GitHub Pages by
+    `.github/workflows/daily-nhl-betting.yml` (and redeployed on demand by
+    `publish-existing-weekly-report-to-wix.yml`).
+
+Dependencies:
+    - Internal: `nhl_betting.scraper` (`MatchupAnalysis`, `summarize_matchup_counts`),
+      `nhl_betting.storage` (`DataPaths`, `atomic_write_text`).
+    - Template: `src/nhl_betting/templates/daily-report.html`.
+    - Callers: `nhl_betting.daily`.
+"""
 
 from __future__ import annotations
 
 import html
 from pathlib import Path
 
-from nhl_betting.scraper import MatchupAnalysis
-from nhl_betting.storage import DataPaths, _atomic_write_text
+from nhl_betting.scraper import MatchupAnalysis, summarize_matchup_counts
+from nhl_betting.storage import DataPaths, atomic_write_text
 
 TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "daily-report.html"
 
@@ -18,15 +30,7 @@ def _render_matchup(matchup: MatchupAnalysis) -> str:
         if matchup.division_note
         else ""
     )
-    picks = [
-        pick
-        for enabled, pick in (
-            (matchup.bet_combo, "Bet Combo Tie"),
-            (matchup.bet_single, "Bet Single Tie"),
-            (matchup.bet_over, "Bet Over"),
-        )
-        if enabled
-    ]
+    picks = matchup.qualifying_picks()
     pick_html = (
         '<div class="game-picks">'
         + "".join(f'<div class="pick">{html.escape(pick)}</div>' for pick in picks)
@@ -51,9 +55,7 @@ def _render_matchup(matchup: MatchupAnalysis) -> str:
 def render_daily_report_html(date_iso: str, analyses: list[MatchupAnalysis]) -> str:
     """Render a date-specific ticket-style HTML report from parsed matchup data."""
     template = TEMPLATE_PATH.read_text(encoding="utf-8")
-    combo_count = sum(matchup.bet_combo for matchup in analyses)
-    single_count = sum(matchup.bet_single for matchup in analyses)
-    over_count = sum(matchup.bet_over for matchup in analyses)
+    combo_count, single_count, over_count = summarize_matchup_counts(analyses)
     matchup_html = (
         "".join(_render_matchup(matchup) for matchup in analyses)
         if analyses
@@ -80,9 +82,8 @@ def write_daily_report_html(
 ) -> tuple[Path, Path]:
     """Write the stable hosted page and a date-stamped copy of the daily report."""
     html_content = render_daily_report_html(date_iso, analyses)
-    site_dir = paths.root / "analyst" / "site"
-    latest_path = site_dir / "index.html"
-    dated_path = site_dir / "reports" / f"NHL_DAILY_REPORT_{date_iso.replace('-', '_')}.html"
-    _atomic_write_text(latest_path, html_content)
-    _atomic_write_text(dated_path, html_content)
+    latest_path = paths.site_dir / "index.html"
+    dated_path = paths.site_dir / "reports" / f"NHL_DAILY_REPORT_{date_iso.replace('-', '_')}.html"
+    atomic_write_text(latest_path, html_content)
+    atomic_write_text(dated_path, html_content)
     return latest_path, dated_path

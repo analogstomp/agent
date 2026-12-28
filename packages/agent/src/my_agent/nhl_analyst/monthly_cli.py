@@ -1,40 +1,32 @@
-"""CLI entry point for the monthly NHL Analyst agent."""
+"""CLI entry point (`nhl-monthly-analyst`) for the monthly NHL Analyst agent.
+
+Big-picture role:
+    Reuses shared CLI argument parsing from `nhl_analyst.cli` and invokes
+    `my_agent.nhl_analyst.monthly.run_monthly_analysis`.
+
+Dependencies:
+    - Internal: `my_agent.nhl_analyst.cli`, `my_agent.nhl_analyst.monthly.run_monthly_analysis`.
+"""
 
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 
 from dotenv import load_dotenv
 
-from my_agent.nhl_analyst.cli import _resolve_default_data_root
+from my_agent.nhl_analyst.cli import add_common_analyst_args, resolve_default_data_root
 from my_agent.nhl_analyst.monthly import run_monthly_analysis
 
 
 def main() -> int:
     """Run the monthly NHL Analyst agent from the command line."""
     load_dotenv()
-    default_data = _resolve_default_data_root()
+    default_data = resolve_default_data_root()
 
     parser = argparse.ArgumentParser(
         description="Run the monthly NHL deep-dive analyst that audits the weekly agent."
     )
-    parser.add_argument("--bets-csv", type=Path, default=default_data / "bets.csv")
-    parser.add_argument("--betting-cache-dir", type=Path, default=default_data / "cache")
-    parser.add_argument(
-        "--analyst-cache-dir", type=Path, default=default_data / "analyst" / "cache"
-    )
-    parser.add_argument(
-        "--output-dir",
-        type=Path,
-        default=default_data / "analyst",
-        help="Directory holding weekly reports; monthly reports/snapshots are written here too.",
-    )
-    parser.add_argument("--date", help="Report date in YYYY-MM-DD (defaults to today EST).")
-    parser.add_argument("--max-scrape", type=int, default=50)
-    parser.add_argument("--no-scrape", action="store_true")
-    parser.add_argument("--no-llm", action="store_true")
-    parser.add_argument("--send-email", action="store_true")
+    add_common_analyst_args(parser, default_data, default_max_scrape=50)
     args = parser.parse_args()
 
     result = run_monthly_analysis(

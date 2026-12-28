@@ -1,6 +1,6 @@
 name: Daily NHL Betting Workflow
 
-# Runs daily at 8:00 AM America/New_York (12:00 UTC during EDT, 13:00 UTC during EST).
+# Runs daily at 1:00 AM America/Winnipeg (06:00 UTC during CDT, 07:00 UTC during CST).
 # Required GitHub Repository Secrets for email publishing:
 #   - SMTP_HOST (e.g. smtp.gmail.com)
 #   - SMTP_PORT (e.g. 587 or 465)
@@ -40,7 +40,7 @@ jobs:
       should_run: ${{ steps.schedule_guard.outputs.should_run }}
 
     steps:
-      - name: Check America/New_York schedule window
+      - name: Check America/Winnipeg schedule window
         id: schedule_guard
         shell: bash
         run: |
@@ -49,12 +49,12 @@ jobs:
             exit 0
           fi
 
-          NY_HOUR=$(TZ=America/New_York date +%H)
-          if [ "$((10#$NY_HOUR))" -lt 0 ]; then
-            echo "Current America/New_York hour is $NY_HOUR (< 00); skipping early UTC cron slot."
+          WPG_HOUR=$(TZ=America/Winnipeg date +%H)
+          if [ "$((10#$WPG_HOUR))" -lt 1 ]; then
+            echo "Current America/Winnipeg hour is $WPG_HOUR (< 01); skipping early UTC cron slot."
             echo "should_run=false" >> "$GITHUB_OUTPUT"
           else
-            echo "Current America/New_York hour is $NY_HOUR; proceeding with daily run."
+            echo "Current America/Winnipeg hour is $WPG_HOUR; proceeding with daily run."
             echo "should_run=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -109,7 +109,7 @@ jobs:
       - name: Verify GitHub Pages report was generated
         if: steps.schedule_guard.outputs.should_run == 'true'
         run: |
-          REPORT_PATH="packages/nhl-betting/data/analyst/site/index.html"
+          REPORT_PATH="packages/nhl-betting/data/site/index.html"
           if [ ! -s "$REPORT_PATH" ]; then
             echo "::error::Daily workflow did not generate $REPORT_PATH"
             exit 1
@@ -121,7 +121,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add packages/nhl-betting/data/bets.csv packages/nhl-betting/data/state/run_history.json packages/nhl-betting/data/reports packages/nhl-betting/data/analyst/site
+          git add packages/nhl-betting/data/bets.csv packages/nhl-betting/data/state/run_history.json packages/nhl-betting/data/reports packages/nhl-betting/data/site
           if ! git diff --cached --quiet; then
             NY_DATE=$(TZ=America/New_York date +%F)
             git commit -m "chore: daily NHL betting update (${NY_DATE})"
@@ -135,7 +135,7 @@ jobs:
         if: steps.schedule_guard.outputs.should_run == 'true' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: packages/nhl-betting/data/analyst/site
+          path: packages/nhl-betting/data/site
 
   deploy:
     needs: run-nhl-workflow

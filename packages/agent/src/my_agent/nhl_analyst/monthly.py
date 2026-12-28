@@ -1,10 +1,19 @@
-"""Monthly NHL analyst: deeper bet-result analysis and audit of the weekly agent's reasoning."""
+"""Monthly NHL analyst: deeper bet-result analysis and audit of the weekly agent's reasoning.
+
+Big-picture role:
+    Monthly orchestrator (`nhl-monthly-analyst`) triggered on the 1st of each month by
+    `.github/workflows/monthly-nhl-analyst.yml`. Recomputes 30-day + full-history telemetry,
+    audits the last ~35 days of weekly Markdown reports claim-by-claim, develops `alt_model`
+    entries in `suggestions.json`, and emits HTML consumed by `nhl-wix-sync`.
+
+Dependencies:
+    - Internal: `nhl_analyst.{analyst,analytics,rendering}`.
+    - Downstream consumer: `nhl_betting.wix_cms` (`--monthly-report-html`).
+"""
 
 from __future__ import annotations
 
-import json
 import re
-import traceback
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -16,21 +25,14 @@ from google import genai
 from my_agent.nhl_analyst.analyst import (
     NHL_ANALYST_SYSTEM_INSTRUCTION,
     WORKFLOW_TIMEZONE,
-    _build_report_html,
-    _send_analyst_email,
     build_analyst_agent,
     compute_snapshot,
-    render_deterministic_appendix,
+    load_and_enrich_rows,
+    persist_and_publish_report,
+    run_llm_synthesis,
 )
-from my_agent.nhl_analyst.analytics import load_analyst_bet_rows, rolling_drift
-from my_agent.nhl_analyst.feedback import FEEDBACK_FILENAME, load_feedback
-from my_agent.nhl_analyst.scraper import enrich_matchup_contexts
-from my_agent.nhl_analyst.suggestions import (
-    SUGGESTIONS_FILENAME,
-    extract_suggestions,
-    record_suggestions,
-    render_suggestions_context,
-)
+from my_agent.nhl_analyst.analytics import rolling_drift
+from my_agent.nhl_analyst.rendering import render_deterministic_appendix
 
 MONTHLY_WINDOW_DAYS = 30
 WEEKLY_LOOKBACK_DAYS = 35
@@ -157,99 +159,65 @@ def run_monthly_analysis(
 ) -> NHLMonthlyResult:
     """Run the monthly analysis, persist report & snapshot, and optionally email."""
     target_date = date_iso or datetime.now(WORKFLOW_TIMEZONE).date().isoformat()
-    rows = load_analyst_bet_rows(bets_csv)
-
-    ordered_entries = [(r.date, r.game_url) for r in reversed(rows) if r.game_url]
-    contexts_by_url = enrich_matchup_contexts(
-        ordered_entries,
-        analyst_cache_dir,
+    rows, contexts_by_url = load_and_enrich_rows(
+        bets_csv=bets_csv,
+        analyst_cache_dir=analyst_cache_dir,
         betting_cache_dir=betting_cache_dir,
-        allow_network=allow_scrape,
+        allow_scrape=allow_scrape,
         max_network_fetches=max_network_fetches,
     )
 
     snapshot = compute_monthly_snapshot(rows, contexts_by_url, date_iso=target_date)
     appendix = render_deterministic_appendix(snapshot)
     weekly_reports = load_recent_weekly_reports(output_dir, anchor_date=target_date)
-
-    agent_analysis = ""
-    used_llm = False
-    if use_llm and rows:
-        agent = build_analyst_agent(
-            rows,
-            contexts_by_url,
+    weekly_block = (
+        _weekly_reports_for_prompt(weekly_reports)
+        if weekly_reports
+        else "_No weekly reports were found for this window; skip the audit section._"
+    )
+    prompt_body = (
+        f"Run the monthly NHL betting deep-dive and weekly-agent audit for {target_date}. "
+        f"There are {len(rows)} rows in bets.csv and {len(contexts_by_url)} enriched "
+        f"matchup contexts. Focus on the last {MONTHLY_WINDOW_DAYS} days versus history. "
+        "Use your tools extensively, audit the weekly reports below, and finish with "
+        "concrete steering recommendations for the weekly agent.\n\n"
+        f"## Weekly reports to audit ({len(weekly_reports)})\n\n{weekly_block}\n\n"
+    )
+    agent_analysis, used_llm = run_llm_synthesis(
+        rows=rows,
+        contexts_by_url=contexts_by_url,
+        output_dir=output_dir,
+        target_date=target_date,
+        use_llm=use_llm,
+        source="monthly",
+        prompt_body=prompt_body,
+        max_suggestion_items=25,
+        agent_factory=lambda r, ctx, feedback=(): build_analyst_agent(
+            r,
+            ctx,
             client=client,
-            feedback=load_feedback(output_dir / FEEDBACK_FILENAME),
+            feedback=feedback,
             system_instruction=NHL_MONTHLY_SYSTEM_INSTRUCTION,
             max_tool_rounds=30,
             request_timeout_ms=120_000,
             retry_budget_s=180.0,
-        )
-        weekly_block = (
-            _weekly_reports_for_prompt(weekly_reports)
-            if weekly_reports
-            else "_No weekly reports were found for this window; skip the audit section._"
-        )
-        prompt = (
-            f"Run the monthly NHL betting deep-dive and weekly-agent audit for {target_date}. "
-            f"There are {len(rows)} rows in bets.csv and {len(contexts_by_url)} enriched "
-            f"matchup contexts. Focus on the last {MONTHLY_WINDOW_DAYS} days versus history. "
-            "Use your tools extensively, audit the weekly reports below, and finish with "
-            "concrete steering recommendations for the weekly agent.\n\n"
-            f"## Weekly reports to audit ({len(weekly_reports)})\n\n{weekly_block}\n\n"
-            + render_suggestions_context(
-                output_dir / SUGGESTIONS_FILENAME, source="monthly", max_items=25
-            )
-        )
-        try:
-            agent_analysis, raw_suggestions = extract_suggestions(agent.ask(prompt).strip())
-            record_suggestions(
-                output_dir / SUGGESTIONS_FILENAME,
-                raw_suggestions,
-                source="monthly",
-                date_iso=target_date,
-                rows=rows,
-            )
-            used_llm = True
-        except Exception as exc:
-            print(
-                f"[nhl-monthly-analyst] LLM synthesis unavailable; using deterministic report: {exc}",
-                flush=True,
-            )
-            traceback.print_exc()
-            agent_analysis = (
-                "_LLM synthesis unavailable; the deterministic appendix below was generated "
-                "from the saved worksheet._"
-            )
-    elif not rows:
-        agent_analysis = "_No rows found in `bets.csv`; skipping LLM analysis._"
-    else:
-        agent_analysis = "_LLM synthesis skipped (`--no-llm` mode)._"
-
-    report_markdown = (
-        f"# NHL Monthly Analysis & Weekly Audit Report ({target_date})\n\n"
-        f"{agent_analysis}\n\n{appendix}"
+        ),
+        log_prefix="nhl-monthly-analyst",
     )
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-    date_slug = target_date.replace("-", "_")
-    report_path = output_dir / f"NHL_MONTHLY_REPORT_{date_slug}.md"
-    report_html_path = output_dir / f"NHL_MONTHLY_REPORT_{date_slug}.html"
-    snapshot_path = output_dir / f"NHL_MONTHLY_SNAPSHOT_{date_slug}.json"
-
-    report_html = _build_report_html(
-        report_markdown, target_date, title_prefix="NHL Monthly Analysis & Weekly Audit Report"
-    )
-    report_path.write_text(report_markdown, encoding="utf-8")
-    report_html_path.write_text(report_html, encoding="utf-8")
-    snapshot_path.write_text(json.dumps(snapshot, indent=2) + "\n", encoding="utf-8")
-
-    email_sent = False
-    if send_email:
-        _send_analyst_email(
-            target_date, report_markdown, subject_prefix="NHL Monthly Analysis & Weekly Audit"
+    report_path, report_html_path, snapshot_path, report_markdown, email_sent = (
+        persist_and_publish_report(
+            output_dir=output_dir,
+            file_prefix="NHL_MONTHLY",
+            target_date=target_date,
+            report_title="NHL Monthly Analysis & Weekly Audit Report",
+            agent_analysis=agent_analysis,
+            appendix=appendix,
+            snapshot=snapshot,
+            send_email=send_email,
+            email_subject_prefix="NHL Monthly Analysis & Weekly Audit",
         )
-        email_sent = True
+    )
 
     return NHLMonthlyResult(
         date_iso=target_date,

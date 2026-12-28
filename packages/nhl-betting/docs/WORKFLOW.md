@@ -17,9 +17,9 @@ packages/nhl-betting/
 │   │   └── NHL_REPORT_YYYY_MM_DD.txt    # Daily plain-text report archive
 │   ├── state/
 │   │   └── run_history.json             # Daily execution lock (blocks >1 scrape per day)
-│   └── analyst/site/
-│       ├── index.html                   # Latest daily report for GitHub Pages
-│       └── reports/                     # Date-stamped HTML report archive
+│   ├── site/
+│   │   ├── index.html                   # Latest daily report for GitHub Pages
+│   │   └── reports/                     # Date-stamped HTML report archive
 ├── docs/
 │   └── WORKFLOW.md                      # This architecture & usage guide
 ├── scripts/
@@ -31,12 +31,15 @@ packages/nhl-betting/
 │   │   └── daily-report.html            # Ticket-style template for daily published HTML
 │   ├── constants.py                     # Teams, thresholds, Covers URLs, headers, timezone
 │   ├── daily.py                         # Script 1 orchestration & single-run guard
+│   ├── html_report.py                   # Ticket-style HTML renderer for GitHub Pages
 │   ├── notes.py                         # Report formatter, Apple Notes, & SMTP email publisher
 │   ├── review.py                        # Script 2 CLI orchestration
 │   ├── reviewer.py                      # Completed-game HTML parser & W/L evaluator
 │   ├── scraper.py                       # Matchup scraper & per-section tie/over counter
 │   ├── storage.py                       # Atomic CSV I/O, deduplication, run_history lock
-│   └── wix_cms.py                       # Weekly LLM report Wix CMS publisher
+│   ├── totals.py                        # Over/under line & linescore goal total parser
+│   ├── ricos.py                         # Pure HTML→Wix Ricos Rich Content AST converter
+│   └── wix_cms.py                       # Weekly/monthly Wix Insights CMS publisher
 ├── tests/
 │   └── test_nhl_betting.py              # Offline unit tests using HTML fixtures
 ├── .env.example
@@ -53,9 +56,9 @@ packages/nhl-betting/
 - **Why run before today's scrape?** Closing yesterday's open bets before generating today's card keeps the worksheet accurate every morning and lets today's Apple Note include a **Previous Day Results** summary at the top.
 - **Direct game-page lookup (no blind re-crawling):** Each row in `data/bets.csv` stores the `game_url` captured during the morning scrape. The reviewer only visits URLs for rows where `win_loss == "PENDING"` and `date < today`.
 - **URL deduplication & caching:** If a game triggered both a `tie` bet and an `over` bet, its URL is fetched **once** per review run. Once a game is `FINAL`, its postgame HTML is cached in `data/cache/YYYY-MM-DD/<id>_postgame.html` so subsequent runs never re-fetch it.
-- **Outcome rules (directly from Covers HTML, no manual score math for O/U):**
+- **Outcome rules (`reviewer.py` + `totals.py`):**
   - `tie`: Marks `WIN` if the game went to `OT` or `SO` (checked across `.matchup-DateTime .matchup-time`, `Livescore Details` period columns, and `Scoring Summary`), otherwise `LOSS`.
-  - `over`: Reads Covers' `O/U (Margin)` summary table directly. A row showing `<line>o (<margin>)` means the Over hit (`WIN`); `<line>u (<margin>)` means Under (`LOSS`); `Push` or no margin on either side means `PUSH`.
+  - `over`: Uses the stored `line` (backfilled from the postgame page when missing) and `extract_total_goals` (regulation + OT, excluding shootout goals) when available, falling back to Covers' `O/U (Margin)` summary cell (`WIN` / `LOSS` / `PUSH`).
   - Non-final/postponed games remain `PENDING`.
 
 ### Step 2 — Ethical Single-Run Guard (`storage.py` & `daily.py`)
@@ -79,6 +82,7 @@ packages/nhl-betting/
   - `home_team`, `away_team`
   - `home_last_ten`, `away_last_ten`, `h2h_last_ten`
   - `bet_type` (`tie` or `over`)
+  - `line` (e.g., `o6.5` for `over` rows; empty for `tie` rows)
   - `win_loss` (`PENDING` initially; updated to `WIN`, `LOSS`, or `PUSH` by Script 2)
   - `bet_tier` (`combo`, `combo+single`, `over`)
   - `game_url` (used by Script 2 to review completed results)
@@ -87,14 +91,14 @@ packages/nhl-betting/
 
 ### Step 5 — Report Archive, Email Publishing & Apple Notes (`notes.py`)
 - **Daily report & cleanup:** Saves plain-text output to `data/reports/NHL_REPORT_YYYY_MM_DD.txt` and automatically deletes any prior `NHL_REPORT_*.txt` files once the new report is written.
-- **Formatted HTML:** Renders `src/nhl_betting/templates/daily-report.html` with the scraped matchups and saves the latest page at `data/analyst/site/index.html` plus a dated copy in `data/analyst/site/reports/`.
+- **Formatted HTML:** Renders `src/nhl_betting/templates/daily-report.html` with the scraped matchups and saves the latest page at `data/site/index.html` plus a dated copy in `data/site/reports/`.
 - **Email publishing (`--send-email` / `NHL_EMAIL_ENABLED=true`):** Sends a multipart (`text/plain` + `text/html`) email via SMTP (`STARTTLS` on port `587` by default, or `SMTP_SSL` when `SMTP_PORT=465` / `SMTP_USE_SSL=true`) using `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_FROM`, and `EMAIL_TO`.
 - **Apple Notes (`*NHL DAILY REPORT*`, macOS only):** Maintained in clean HTML when running locally without `--skip-note`. Cloud/Linux runs pass `--skip-note`.
 
 ### Step 6 — Cloud Execution via GitHub Actions (`.github/workflows/daily-nhl-betting.yml`)
-- **Schedule (8:00 AM `America/New_York`):** Runs on UTC cron `0 12,13 * * *` with a DST guard (`TZ=America/New_York date +%H`) so the job executes at 8:00 AM during both EDT (`12:00 UTC`) and EST (`13:00 UTC`), while `data/state/run_history.json` prevents a duplicate run on the second slot.
-- **State persistence:** Verifies `data/analyst/site/index.html` was generated, then commits and pushes updated `data/bets.csv`, `data/state/run_history.json`, `data/reports/`, and generated HTML under `data/analyst/site/`.
-- **HTML hosting:** The daily workflow uploads `data/analyst/site/` and deploys it to GitHub Pages after a successful run on `main`. Enable Pages with the GitHub Actions source in repository settings if it is not already enabled.
+- **Schedule (1:00 AM `America/Winnipeg`):** Runs daily on UTC cron `0 6,7 * * *` with a DST guard (`TZ=America/Winnipeg date +%H`) so execution begins at 1:00 AM during both CDT (`06:00 UTC`) and CST (`07:00 UTC`), while `data/state/run_history.json` blocks duplicate scrapes on the same date (`America/New_York`).
+- **State persistence:** Verifies `data/site/index.html` was generated, then commits and pushes updated `data/bets.csv`, `data/state/run_history.json`, `data/reports/`, and generated HTML under `data/site/`.
+- **HTML hosting:** The daily workflow uploads `data/site/` and deploys it to GitHub Pages after a successful run on `main`. Enable Pages with the GitHub Actions source in repository settings if it is not already enabled.
 - **Required GitHub Repository Secrets:**
   - `SMTP_HOST`, `SMTP_PORT` (optional, default `587`), `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_TO`, and optionally `EMAIL_FROM` / `SMTP_USE_SSL`.
 

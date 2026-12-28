@@ -1,4 +1,15 @@
-"""Daily NHL matchup scraping, worksheet logging, email, and HTML publishing workflow."""
+"""Daily NHL matchup scraping, worksheet logging, email, and HTML publishing workflow.
+
+Big-picture role:
+    Main daily orchestrator (`nhl-daily`) run after `nhl-review` in `.github/workflows/
+    daily-nhl-betting.yml`. Enforces one-run-per-day via `run_history.json`, appends new
+    bets to `data/bets.csv` (read by `packages/agent`), renders plain-text + GitHub Pages
+    HTML reports, and publishes to macOS Apple Notes and/or SMTP email.
+
+Dependencies:
+    - Internal: `nhl_betting.{constants,html_report,notes,scraper,storage}`.
+    - Wrapper script: `scripts/run_daily_scrape.py`.
+"""
 
 from __future__ import annotations
 

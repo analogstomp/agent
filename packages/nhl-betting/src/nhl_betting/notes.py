@@ -1,4 +1,16 @@
-"""Human-readable report formatting, Apple Notes, and email publishing."""
+"""Human-readable report formatting, Apple Notes, and email publishing.
+
+Big-picture role:
+    Formats the daily plain-text archive (`data/reports/NHL_REPORT_*.txt`), macOS Apple
+    Notes HTML body (`osascript`), and multipart SMTP email (with `bets.csv` attached).
+    Called by `nhl_betting.daily`.
+
+Dependencies:
+    - Internal: `nhl_betting.{constants,scraper,storage}`.
+    - Callers: `nhl_betting.daily`.
+    - Cross-package note: `packages/agent` (`nhl_analyst.analyst._send_analyst_email`)
+      currently duplicates the SMTP connection/login boilerplate below.
+"""
 
 from __future__ import annotations
 
@@ -13,7 +25,7 @@ from email.message import EmailMessage
 from pathlib import Path
 
 from nhl_betting.constants import APPLE_NOTE_TITLE
-from nhl_betting.scraper import MatchupAnalysis
+from nhl_betting.scraper import MatchupAnalysis, summarize_matchup_counts
 from nhl_betting.storage import BetRow, get_data_paths
 
 
@@ -44,10 +56,6 @@ def format_daily_report(
         text_lines.append("")
         html_parts.append("</ul>")
 
-    combo_count = 0
-    single_count = 0
-    over_count = 0
-
     text_lines.append("TODAY'S MATCHUPS:")
     html_parts.append("<h2>Today's Matchups</h2>")
 
@@ -56,13 +64,6 @@ def format_daily_report(
         html_parts.append("<p>No NHL matchups scheduled today.</p>")
 
     for matchup in analyses:
-        if matchup.bet_combo:
-            combo_count += 1
-        if matchup.bet_single:
-            single_count += 1
-        if matchup.bet_over:
-            over_count += 1
-
         text_lines.append(matchup.matchup_label)
         card_lines = [f"<strong>{html.escape(matchup.matchup_label)}</strong>"]
 
@@ -81,21 +82,14 @@ def format_daily_report(
         text_lines.extend([ties_line, overs_line])
         card_lines.extend([html.escape(ties_line), html.escape(overs_line)])
 
-        picks: list[str] = []
-        if matchup.bet_combo:
-            picks.append("Bet Combo Tie")
-        if matchup.bet_single:
-            picks.append("Bet Single Tie")
-        if matchup.bet_over:
-            picks.append("Bet Over")
-
-        for pick in picks:
+        for pick in matchup.qualifying_picks():
             text_lines.append(pick)
             card_lines.append(f"<strong>{html.escape(pick)}</strong>")
 
         text_lines.append("")
         html_parts.append("<p>" + "<br/>".join(card_lines) + "</p>")
 
+    combo_count, single_count, over_count = summarize_matchup_counts(analyses)
     summary_lines = [
         f"Total Tie Combo Games: {combo_count}",
         f"Total Tie Single Games: {single_count}",
@@ -158,6 +152,8 @@ def _parse_bool_env(value: str | None, *, default: bool = False) -> bool:
     return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
+# REFACTOR(mailer-dedup): `EmailConfig` + `send_daily_email` duplicate SMTP transport setup
+# with `packages/agent/src/my_agent/nhl_analyst/analyst.py:_send_analyst_email`.
 @dataclass(frozen=True, slots=True)
 class EmailConfig:
     """SMTP configuration for publishing the daily NHL report by email."""
@@ -244,6 +240,32 @@ def build_daily_email_message(
     return message
 
 
+def send_smtp_message(
+    message: EmailMessage,
+    *,
+    smtp_host: str,
+    smtp_port: int,
+    smtp_username: str = "",
+    smtp_password: str = "",
+    use_ssl: bool = False,
+) -> None:
+    """Send a prepared `EmailMessage` over SMTP using SSL or STARTTLS."""
+    ssl_context = ssl.create_default_context()
+    if use_ssl:
+        with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=30, context=ssl_context) as server:
+            if smtp_username and smtp_password:
+                server.login(smtp_username, smtp_password)
+            server.send_message(message)
+    else:
+        with smtplib.SMTP(smtp_host, smtp_port, timeout=30) as server:
+            server.ehlo()
+            server.starttls(context=ssl_context)
+            server.ehlo()
+            if smtp_username and smtp_password:
+                server.login(smtp_username, smtp_password)
+            server.send_message(message)
+
+
 def send_daily_email(
     date_iso: str,
     report_text: str,
@@ -259,25 +281,12 @@ def send_daily_email(
         if default_csv.is_file():
             attachment_path = default_csv
     message = build_daily_email_message(date_iso, report_text, note_html, resolved, attachment_path)
-    ssl_context = ssl.create_default_context()
-
-    if resolved.use_ssl:
-        with smtplib.SMTP_SSL(
-            resolved.smtp_host,
-            resolved.smtp_port,
-            timeout=30,
-            context=ssl_context,
-        ) as server:
-            if resolved.smtp_username and resolved.smtp_password:
-                server.login(resolved.smtp_username, resolved.smtp_password)
-            server.send_message(message)
-    else:
-        with smtplib.SMTP(resolved.smtp_host, resolved.smtp_port, timeout=30) as server:
-            server.ehlo()
-            server.starttls(context=ssl_context)
-            server.ehlo()
-            if resolved.smtp_username and resolved.smtp_password:
-                server.login(resolved.smtp_username, resolved.smtp_password)
-            server.send_message(message)
-
+    send_smtp_message(
+        message,
+        smtp_host=resolved.smtp_host,
+        smtp_port=resolved.smtp_port,
+        smtp_username=resolved.smtp_username,
+        smtp_password=resolved.smtp_password,
+        use_ssl=resolved.use_ssl,
+    )
     return message

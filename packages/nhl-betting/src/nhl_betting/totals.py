@@ -1,4 +1,14 @@
-"""Helpers for parsing over/under lines and goal totals from Covers pages."""
+"""Helpers for parsing over/under lines and goal totals from Covers pages.
+
+Big-picture role:
+    Shared O/U line extraction and linescore summation utilities used both at pregame
+    scrape time (`scraper.py`) to record `BetRow.line` and at postgame review time
+    (`reviewer.py`) to grade `over` bets even when Covers omits the `O/U (Margin)` cell.
+
+Dependencies:
+    - External: `beautifulsoup4`.
+    - Callers: `nhl_betting.scraper`, `nhl_betting.reviewer`.
+"""
 
 from __future__ import annotations
 
@@ -43,6 +53,21 @@ def _plausible(value: str) -> bool:
     return MIN_LINE <= float(value) <= MAX_LINE
 
 
+def _text_excluding_classes(soup: BeautifulSoup, skip_classes: tuple[str, ...]) -> str:
+    """Collect document text while ignoring descendants of `skip_classes` non-destructively."""
+    if not skip_classes:
+        return soup.get_text(" ", strip=True)
+    chunks: list[str] = []
+    for node in soup.find_all(string=True):
+        text = str(node).strip()
+        if not text:
+            continue
+        if any(node.find_parent(class_=name) for name in skip_classes):
+            continue
+        chunks.append(text)
+    return " ".join(chunks)
+
+
 def extract_total_line(soup: BeautifulSoup, *, skip_classes: tuple[str, ...] = ()) -> str | None:
     """Best-effort extraction of the game total line (e.g. '5.5') from a Covers page."""
     for table in soup.find_all("table"):
@@ -59,10 +84,7 @@ def extract_total_line(soup: BeautifulSoup, *, skip_classes: tuple[str, ...] = (
                 if line and _plausible(line):
                     return line
 
-    for name in skip_classes:
-        for section in soup.find_all(class_=name):
-            section.extract()
-    text = soup.get_text(" ", strip=True)
+    text = _text_excluding_classes(soup, skip_classes)
     for match in _LABELLED_LINE_RE.finditer(text):
         if _plausible(match.group(1)):
             return match.group(1)

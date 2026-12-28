@@ -1,4 +1,14 @@
-"""Previous-day bet review workflow CLI."""
+"""Previous-day bet review workflow CLI (`nhl-review`).
+
+Big-picture role:
+    Runs immediately before `nhl-daily` (daily workflow) and before `nhl-analyst` /
+    `nhl-monthly-analyst` (weekly/monthly workflows) so `data/bets.csv` reflects final
+    outcomes (`WIN`, `LOSS`, `PUSH`) for all completed prior-day games.
+
+Dependencies:
+    - Internal: `nhl_betting.{constants,reviewer,storage}`.
+    - Wrapper script: `scripts/review_previous_bets.py`.
+"""
 
 from __future__ import annotations
 

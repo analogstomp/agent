@@ -1,7 +1,15 @@
 """Suggestion box shared by the weekly and monthly analysts.
 
-Analysts append proposals to ``suggestions.json`` (beside the reports); a human, Copilot, or
-Antigravity then implements them and flips ``status``. The file is the whole contract.
+Big-picture role:
+    Persistent improvement backlog stored at `packages/nhl-betting/data/analyst/suggestions.json`.
+    Weekly (`nhl-analyst`) and monthly (`nhl-monthly-analyst`) runs read top open entries to
+    avoid duplicates, endorse existing proposals, and register new code/model proposals
+    (including deterministic `alt_model` backtests recomputed via `analytics.py`).
+
+Dependencies:
+    - Uses `my_agent.nhl_analyst.analytics` (`AnalystBetRow`, `run_challenger_backtest`).
+    - Called by `my_agent.nhl_analyst.analyst` and `my_agent.nhl_analyst.monthly`.
+    - Tested by `packages/agent/tests/test_suggestions.py`.
 
 Schema (``suggestions.json``)::
 
@@ -34,7 +42,7 @@ Schema (``suggestions.json``)::
             {"source": "monthly", "date": "2026-12-26", "confidence": "high"}
           ],
           "created": "2026-12-26",
-          "status": "open",                    # open | accepted | implemented | rejected | superseded
+          "status": "open",                    # open|accepted|implemented|rejected|superseded
           "resolution": {"by": "", "date": "", "note": ""}
         }
       ]
@@ -48,7 +56,9 @@ Analysts emit a fenced ``suggestions`` block containing a JSON array of entries 
 from __future__ import annotations
 
 import json
+import os
 import re
+import tempfile
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -70,7 +80,13 @@ KINDS = (
 LEVELS = ("low", "medium", "high")
 STATUSES = ("open", "accepted", "implemented", "rejected", "superseded")
 LEVEL_VALUE = {"low": 1, "medium": 2, "high": 3}
-RULE_KEYS = ("min_tot_ties", "min_recent_ties", "min_tot_overs", "min_recent_overs", "division_only")
+RULE_KEYS = (
+    "min_tot_ties",
+    "min_recent_ties",
+    "min_tot_overs",
+    "min_recent_overs",
+    "division_only",
+)
 
 # Monthly sees deeper evidence, so its tags count for more when ranking.
 SOURCE_WEIGHT = {"weekly": 1.0, "monthly": 1.5}
@@ -108,7 +124,7 @@ MONTHLY_EXTRA = (
     "Monthly should develop 1-3 alternative betting models (kind alt_model). Each needs "
     '"alt_model": {"name", "hypothesis", "rule": {run_challenger_rule params: '
     + ", ".join(RULE_KEYS)
-    + '}}; test the rule with run_challenger_rule first. Code re-runs the backtest itself. '
+    + "}}; test the rule with run_challenger_rule first. Code re-runs the backtest itself. "
     "Models that cannot be expressed as those filters may omit `rule` and describe the "
     "qualitative logic in the proposal."
 )
@@ -142,9 +158,18 @@ def load_suggestions(path: Path) -> list[dict[str, Any]]:
 
 
 def save_suggestions(path: Path, entries: Sequence[Mapping[str, Any]]) -> None:
+    """Atomically write suggestions JSON via a temp file and `os.replace`."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = {"version": SCHEMA_VERSION, "entries": list(entries)}
-    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    content = json.dumps({"version": SCHEMA_VERSION, "entries": list(entries)}, indent=2) + "\n"
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(content)
+        os.replace(tmp_name, path)
+    except Exception:
+        if os.path.exists(tmp_name):
+            os.unlink(tmp_name)
+        raise
 
 
 def priority_score(entry: Mapping[str, Any]) -> float:
@@ -175,9 +200,7 @@ def extract_suggestions(report_text: str) -> tuple[str, list[Any]]:
     return cleaned, parsed if isinstance(parsed, list) else []
 
 
-def _normalize(
-    raw: Any, *, source: str, rows: Sequence[AnalystBetRow]
-) -> dict[str, Any] | None:
+def _normalize(raw: Any, *, source: str, rows: Sequence[AnalystBetRow]) -> dict[str, Any] | None:
     if not isinstance(raw, Mapping):
         return None
     kind = str(raw.get("kind", "")).strip().lower()
@@ -301,9 +324,7 @@ def record_suggestions(
     return touched
 
 
-def render_suggestions_context(
-    path: Path, *, source: str, max_items: int
-) -> str:
+def render_suggestions_context(path: Path, *, source: str, max_items: int) -> str:
     """Prompt section: the output guide plus top-weighted open suggestions to avoid duplicates."""
     guide = SUGGESTION_PROMPT_GUIDE % {
         "kinds": ", ".join(SOURCE_KINDS[source]),

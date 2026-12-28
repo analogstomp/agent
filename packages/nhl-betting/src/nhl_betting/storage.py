@@ -1,4 +1,16 @@
-"""CSV worksheet, HTML snapshot cache, and daily run-guard storage."""
+"""CSV worksheet, HTML snapshot cache, and daily run-guard storage.
+
+Big-picture role:
+    Owns persistence for the `nhl-daily` / `nhl-review` pipeline:
+    - `data/bets.csv` (shared ledger also read by `packages/agent/src/my_agent/nhl_analyst`)
+    - `data/state/run_history.json` (single-run-per-day lock)
+    - `data/cache/YYYY-MM-DD/` (HTML snapshots opportunistically reused by `nhl_analyst`)
+    - `data/reports/` & `data/wix/`
+
+Dependencies:
+    - Internal: `nhl_betting.constants`.
+    - Callers: `daily`, `html_report`, `notes`, `review`, `reviewer`, `scraper`, `wix_cms`.
+"""
 
 from __future__ import annotations
 
@@ -76,6 +88,10 @@ class DataPaths:
     def wix_dir(self) -> Path:
         return self.root / "wix"
 
+    @property
+    def site_dir(self) -> Path:
+        return self.root / "site"
+
     def daily_cache_dir(self, date_iso: str) -> Path:
         return self.cache_dir / date_iso
 
@@ -94,7 +110,8 @@ def get_data_paths(data_dir: Path | None = None) -> DataPaths:
     return paths
 
 
-def _atomic_write_text(path: Path, content: str) -> None:
+def atomic_write_text(path: Path, content: str) -> None:
+    """Atomically write text to `path` via a temporary file in the same directory."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=str(path.parent))
     try:
@@ -105,6 +122,9 @@ def _atomic_write_text(path: Path, content: str) -> None:
         if os.path.exists(tmp_name):
             os.unlink(tmp_name)
         raise
+
+
+_atomic_write_text = atomic_write_text
 
 
 def load_bet_rows(csv_path: Path) -> list[BetRow]:
@@ -199,7 +219,7 @@ def record_daily_run(
         "note_updated": note_updated,
         "email_sent": email_sent,
     }
-    _atomic_write_text(history_path, json.dumps(history, indent=2, sort_keys=True) + "\n")
+    atomic_write_text(history_path, json.dumps(history, indent=2, sort_keys=True) + "\n")
 
 
 def cleanup_previous_reports(reports_dir: Path, current_report: Path) -> list[Path]:

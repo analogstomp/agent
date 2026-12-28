@@ -1,4 +1,9 @@
-"""Standalone script entry point for the daily NHL matchup scrape."""
+"""Standalone script wrapper for the daily NHL matchup scrape (`nhl_betting.daily:main`).
+
+Big-picture role:
+    Thin convenience entrypoint matching `nhl-daily` in `pyproject.toml`. Run from
+    `packages/nhl-betting/` so default `data/` paths resolve to `packages/nhl-betting/data/`.
+"""
 
 from nhl_betting.daily import main
 

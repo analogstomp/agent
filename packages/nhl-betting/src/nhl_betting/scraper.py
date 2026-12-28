@@ -1,11 +1,23 @@
-"""Respectful Covers.com scraper and matchup parser."""
+"""Respectful Covers.com scraper and matchup parser.
+
+Big-picture role:
+    Stage 1 of the daily `nhl-daily` pipeline: fetches Covers scoreboard & matchup pages
+    (respecting a 2s delay and `data/cache/YYYY-MM-DD/`), filters out future-dated games,
+    counts 30-game ties/overs (`10` H2H + `10` Home + `10` Away), extracts pregame O/U line,
+    and produces `MatchupAnalysis` objects converted into `BetRow` entries.
+
+Dependencies:
+    - Internal: `nhl_betting.{constants,storage,totals}`.
+    - Callers: `nhl_betting.daily`, `nhl_betting.html_report`, `nhl_betting.notes`.
+"""
 
 from __future__ import annotations
 
 import json
+import logging
 import re
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
@@ -33,6 +45,7 @@ from nhl_betting.storage import BetRow
 from nhl_betting.totals import extract_total_line, format_over_line
 
 _HEADING_TEAMS_RE = re.compile(r"^\s*([A-Z]+)\s+vs\s+([A-Z]+)\b")
+logger = logging.getLogger(__name__)
 _SCHEDULE_DATE_RE = re.compile(
     r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December|"
     r"Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+\d{1,2}(?:,?\s+\d{4})?\b",
@@ -89,6 +102,18 @@ class MatchupAnalysis:
             return "Conference game"
         return None
 
+    def qualifying_picks(self) -> list[str]:
+        """Return ordered human-readable pick labels for qualifying bets."""
+        return [
+            label
+            for enabled, label in (
+                (self.bet_combo, "Bet Combo Tie"),
+                (self.bet_single, "Bet Single Tie"),
+                (self.bet_over, "Bet Over"),
+            )
+            if enabled
+        ]
+
     def to_bet_rows(self) -> list[BetRow]:
         """Create worksheet BetRow entries determined by qualifying bet types."""
         rows: list[BetRow] = []
@@ -125,6 +150,15 @@ class MatchupAnalysis:
                 )
             )
         return rows
+
+
+def summarize_matchup_counts(analyses: Sequence[MatchupAnalysis]) -> tuple[int, int, int]:
+    """Return (combo_count, single_count, over_count) across a daily slate."""
+    return (
+        sum(matchup.bet_combo for matchup in analyses),
+        sum(matchup.bet_single for matchup in analyses),
+        sum(matchup.bet_over for matchup in analyses),
+    )
 
 
 def extract_matchup_urls(scoreboard_html: str) -> list[str]:
@@ -364,7 +398,7 @@ def scrape_daily_matchups(
 
             scheduled_date = _scheduled_game_date(page_html, target_date)
             if scheduled_date is None:
-                print(f"Skipping matchup with unknown scheduled date: {game_url}")
+                logger.info("Skipping matchup with unknown scheduled date: %s", game_url)
                 continue
             if scheduled_date > target_date:
                 continue

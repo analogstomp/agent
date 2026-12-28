@@ -1,4 +1,13 @@
-"""CLI entry point for the weekly NHL Analyst agent."""
+"""CLI entry point (`nhl-analyst`) and shared CLI helpers for NHL Analyst runs.
+
+Big-picture role:
+    Resolves default `packages/nhl-betting/data/` paths when run from the repo root (or
+    `data/` when run standalone) and delegates to `nhl_analyst.analyst.run_weekly_analysis`.
+
+Dependencies:
+    - Internal: `my_agent.nhl_analyst.analyst.run_weekly_analysis`.
+    - Also imported by: `my_agent.nhl_analyst.monthly_cli`.
+"""
 
 from __future__ import annotations
 
@@ -10,21 +19,21 @@ from dotenv import load_dotenv
 from my_agent.nhl_analyst.analyst import run_weekly_analysis
 
 
-def _resolve_default_data_root() -> Path:
+def resolve_default_data_root() -> Path:
+    """Resolve `packages/nhl-betting/data` in the monorepo or `data` standalone."""
     monorepo_data = Path("packages/nhl-betting/data")
     if (monorepo_data / "bets.csv").is_file() or monorepo_data.is_dir():
         return monorepo_data
     return Path("data")
 
 
-def main() -> int:
-    """Run the weekly NHL Analyst agent from the command line."""
-    load_dotenv()
-    default_data = _resolve_default_data_root()
-
-    parser = argparse.ArgumentParser(
-        description="Run the weekly NHL betting edge-tracking & refinement analyst agent."
-    )
+def add_common_analyst_args(
+    parser: argparse.ArgumentParser,
+    default_data: Path,
+    *,
+    default_max_scrape: int,
+) -> None:
+    """Register CLI arguments shared by weekly and monthly NHL analyst entrypoints."""
     parser.add_argument(
         "--bets-csv",
         type=Path,
@@ -47,14 +56,14 @@ def main() -> int:
         "--output-dir",
         type=Path,
         default=default_data / "analyst",
-        help="Directory to write weekly Markdown reports and JSON snapshots.",
+        help="Directory to write Markdown/HTML reports and JSON snapshots.",
     )
     parser.add_argument("--date", help="Report date in YYYY-MM-DD (defaults to today EST).")
     parser.add_argument(
         "--max-scrape",
         type=int,
-        default=25,
-        help="Maximum uncached Covers matchup pages to fetch ethically per run (default 25).",
+        default=default_max_scrape,
+        help=(f"Maximum uncached Covers pages to fetch ethically (default {default_max_scrape})."),
     )
     parser.add_argument(
         "--no-scrape",
@@ -69,8 +78,19 @@ def main() -> int:
     parser.add_argument(
         "--send-email",
         action="store_true",
-        help="Email the weekly report using SMTP_* / EMAIL_* environment variables.",
+        help="Email the analyst report using SMTP_* / EMAIL_* environment variables.",
     )
+
+
+def main() -> int:
+    """Run the weekly NHL Analyst agent from the command line."""
+    load_dotenv()
+    default_data = resolve_default_data_root()
+
+    parser = argparse.ArgumentParser(
+        description="Run the weekly NHL betting edge-tracking & refinement analyst agent."
+    )
+    add_common_analyst_args(parser, default_data, default_max_scrape=25)
     args = parser.parse_args()
 
     result = run_weekly_analysis(
