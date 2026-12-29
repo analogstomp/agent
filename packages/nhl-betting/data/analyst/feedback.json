@@ -39,8 +39,15 @@
     {
       "id": "technical-002",
       "category": "technical",
-      "note": "Assume bankroll allocation of 0.65 units to 2-leg bets, 0.25 units to 3-leg bets, and 0.1 units to N-leg bets, where N is the total number of tie games. This allocation may be expanded and challenged.",
-      "added": "2026-12-26",
+      "note": "Assume bankroll allocation of 0.65 total bet to 2-leg bets, 0.25 total to 3-leg bets, and 0.1 total to N-leg bets, where N is the total number of tie games. Total on combo cards to be around 4 units. Assume 0.5 unit on single ties, and 1 unit on overs. This allocation may be expanded and challenged.",
+      "added": "2026-12-29",
+      "active": true
+    },
+    {
+      "id": "technical-003",
+      "category": "technical",
+      "note": "Provide an alternative bankroll allocation or X-leg which would have performed better on past results. State the units staked per X-leg bet, and total units staked per slate",
+      "added": "2026-12-29",
       "active": true
     }
   ]
