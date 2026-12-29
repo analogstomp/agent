@@ -58,7 +58,16 @@ date,home_team,away_team,home_last_ten,away_last_ten,h2h_last_ten,bet_type,line,
 2026-12-27,NYI,OTT,5,2,2,tie,,LOSS,combo,https://www.covers.com/sport/hockey/nhl/matchup/382891,FINAL | 5.5u (2.5)
 2026-12-27,NJ,BOS,5,8,7,over,,LOSS,over,https://www.covers.com/sport/hockey/nhl/matchup/382892,FINAL | 6.5u (1.5)
 2026-12-27,ANA,COL,2,5,3,tie,,LOSS,combo,https://www.covers.com/sport/hockey/nhl/matchup/382894,FINAL | 6.5o (0.5)
-2026-12-28,MIN,VEG,2,4,3,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382895,
-2026-12-28,WIN,SJ,2,4,2,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382900,
-2026-12-28,BUF,DET,4,2,2,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382898,
-2026-12-28,BUF,DET,7,6,6,over,,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382898,
+2026-12-28,MIN,VEG,2,4,3,tie,,WIN,combo,https://www.covers.com/sport/hockey/nhl/matchup/382895,FINAL | OT/SO | 6.5o (0.5)
+2026-12-28,WIN,SJ,2,4,2,tie,,LOSS,combo,https://www.covers.com/sport/hockey/nhl/matchup/382900,FINAL | 6.5u (1.5)
+2026-12-28,BUF,DET,4,2,2,tie,,LOSS,combo,https://www.covers.com/sport/hockey/nhl/matchup/382898,FINAL | 6.5o (1.5)
+2026-12-28,BUF,DET,7,6,6,over,o6.5,WIN,over,https://www.covers.com/sport/hockey/nhl/matchup/382898,FINAL | 6.5o (1.5) | 8g vs o6.5
+2026-12-29,MON,CLB,6,5,3,tie,,PENDING,combo+single,https://www.covers.com/sport/hockey/nhl/matchup/382902,
+2026-12-29,MON,CLB,6,9,6,over,o5.5,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382902,
+2026-12-29,PIT,CAR,4,3,4,tie,,PENDING,combo+single,https://www.covers.com/sport/hockey/nhl/matchup/382906,
+2026-12-29,TB,NAS,3,4,4,tie,,PENDING,combo+single,https://www.covers.com/sport/hockey/nhl/matchup/382903,
+2026-12-29,CHI,VEG,0,5,3,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382907,
+2026-12-29,CHI,VEG,7,6,7,over,o6.5,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382907,
+2026-12-29,SEA,PHI,5,2,3,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382911,
+2026-12-29,SEA,PHI,9,5,4,over,o5.5,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382911,
+2026-12-29,ANA,TOR,2,4,4,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382912,
