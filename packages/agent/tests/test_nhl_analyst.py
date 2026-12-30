@@ -471,3 +471,22 @@ def test_allocation_keys_tolerate_llm_formats():
     }
     with pytest.raises(ValueError):
         normalize_allocation({"abc": 1})
+
+
+def test_add_feedback_appends_active_dated_entry(tmp_path):
+    from datetime import date
+
+    from my_agent.nhl_analyst.feedback import add_feedback, load_feedback
+
+    path = tmp_path / "feedback.json"
+    add_feedback(path, "Style", "A", today=date(2026, 1, 2))
+    entry = add_feedback(path, "style", " B ", today=date(2026, 1, 3))
+    other = add_feedback(path, "tone", "C")
+    assert (entry.id, entry.added, entry.active, entry.note) == (
+        "style-002",
+        "2026-01-03",
+        True,
+        "B",
+    )
+    assert other.id == "tone-001"
+    assert [e.id for e in load_feedback(path)] == ["style-001", "style-002", "tone-001"]

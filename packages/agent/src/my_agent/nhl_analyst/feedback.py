@@ -30,11 +30,14 @@ Categories are intentionally not enforced; new ones are grouped automatically.
 from __future__ import annotations
 
 import json
+import re
 from collections import defaultdict
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 FEEDBACK_FILENAME = "feedback.json"
+PRESET_CATEGORIES = ("style", "technical", "content")
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,3 +92,41 @@ def render_feedback_addendum(entries: list[FeedbackEntry]) -> str:
         lines.append(f"- {category}:")
         lines.extend(f"  * {item.note}" for item in items)
     return "\n".join(lines) + "\n"
+
+
+def add_feedback(
+    path: Path, category: str, note: str, *, today: date | None = None
+) -> FeedbackEntry:
+    """Append an active entry dated today with the next ``<category>-NNN`` id."""
+    category = category.strip().lower()
+    note = note.strip()
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", category):
+        raise ValueError(f"Invalid category: {category!r}")
+    if not note:
+        raise ValueError("Suggestion text is required.")
+    payload = (
+        json.loads(path.read_text(encoding="utf-8"))
+        if path.exists()
+        else {"version": 1, "entries": []}
+    )
+    entries = payload.setdefault("entries", [])
+    pattern = re.compile(rf"{re.escape(category)}-(\d+)")
+    numbers = [int(m.group(1)) for e in entries if (m := pattern.fullmatch(str(e.get("id", ""))))]
+    entry = FeedbackEntry(
+        id=f"{category}-{max(numbers, default=0) + 1:03d}",
+        category=category,
+        note=note,
+        added=(today or date.today()).isoformat(),
+        active=True,
+    )
+    entries.append(
+        {
+            "id": entry.id,
+            "category": entry.category,
+            "note": entry.note,
+            "added": entry.added,
+            "active": True,
+        }
+    )
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return entry

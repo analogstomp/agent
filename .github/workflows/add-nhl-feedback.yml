@@ -1,0 +1,57 @@
+name: Add NHL Analyst Feedback
+
+on:
+  workflow_dispatch:
+    inputs:
+      category:
+        description: "Feedback category"
+        required: true
+        default: style
+        type: choice
+        options:
+          - style
+          - technical
+          - content
+          - other
+      other_category:
+        description: "Category name (only when category is 'other')"
+        required: false
+        type: string
+      suggestion:
+        description: "Suggestion text"
+        required: true
+        type: string
+
+concurrency:
+  group: nhl-feedback
+  cancel-in-progress: false
+
+jobs:
+  add-feedback:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install agent package
+        run: pip install ./packages/agent
+
+      - name: Add feedback entry
+        env:
+          CATEGORY: ${{ inputs.category }}
+          OTHER_CATEGORY: ${{ inputs.other_category }}
+          SUGGESTION: ${{ inputs.suggestion }}
+        run: nhl-feedback -c "$CATEGORY" --other "$OTHER_CATEGORY" -n "$SUGGESTION"
+
+      - name: Commit feedback
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/nhl-betting/data/analyst/feedback.json
+          git commit -m "Add NHL analyst feedback entry"
+          git push
