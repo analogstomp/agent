@@ -49,6 +49,13 @@
       "note": "Provide an alternative bankroll allocation or X-leg which would have performed better on past results. State the units staked per X-leg bet, and total units staked per slate",
       "added": "2026-12-29",
       "active": true
+    },
+    {
+      "id": "content-003",
+      "category": "content",
+      "note": "Prototype a “margin” metric for defining how close a bet was to hitting.  For example with tie bets, X/60 minutes game was tied or Y minutes before end of game was within 1 goal, etc. For overs look at rate of scoring vs that required to hit. These examples are just ideas, use whatever available data you have and challenge and expand the margin metric",
+      "added": "2026-12-30",
+      "active": true
     }
   ]
 }
