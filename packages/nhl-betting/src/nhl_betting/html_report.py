@@ -15,12 +15,19 @@ Dependencies:
 from __future__ import annotations
 
 import html
+from collections.abc import Sequence
 from pathlib import Path
 
 from nhl_betting.scraper import MatchupAnalysis, summarize_matchup_counts
-from nhl_betting.storage import DataPaths, atomic_write_text
+from nhl_betting.storage import BetRow, DataPaths, atomic_write_text
 
 TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "daily-report.html"
+
+_OUTCOME_CODES = {
+    "WIN": "W",
+    "LOSS": "L",
+    "PUSH": "P",
+}
 
 
 def _render_matchup(matchup: MatchupAnalysis) -> str:
@@ -52,7 +59,32 @@ def _render_matchup(matchup: MatchupAnalysis) -> str:
     )
 
 
-def render_daily_report_html(date_iso: str, analyses: list[MatchupAnalysis]) -> str:
+def _render_result(bet: BetRow) -> str:
+    bet_type = bet.bet_type.strip().lower()
+    if bet_type == "over":
+        pick_label = bet.line.strip() or "OVER"
+    elif bet_type == "tie":
+        pick_label = "TIE"
+    else:
+        pick_label = bet.bet_type.strip().upper()
+
+    outcome_raw = bet.win_loss.strip().upper()
+    outcome = _OUTCOME_CODES.get(outcome_raw, outcome_raw)
+    matchup = html.escape(f"{bet.away_team} @ {bet.home_team}")
+    return (
+        '<div class="result-row">'
+        f'<span><span class="result-matchup">{matchup}</span> '
+        f'<span class="result-pick">({html.escape(pick_label)})</span></span>'
+        f'<span class="result-outcome">{html.escape(outcome)}</span>'
+        "</div>"
+    )
+
+
+def render_daily_report_html(
+    date_iso: str,
+    analyses: list[MatchupAnalysis],
+    reviewed_bets: Sequence[BetRow] = (),
+) -> str:
     """Render a date-specific ticket-style HTML report from parsed matchup data."""
     template = TEMPLATE_PATH.read_text(encoding="utf-8")
     combo_count, single_count, over_count = summarize_matchup_counts(analyses)
@@ -60,6 +92,11 @@ def render_daily_report_html(date_iso: str, analyses: list[MatchupAnalysis]) -> 
         "".join(_render_matchup(matchup) for matchup in analyses)
         if analyses
         else '<div class="game-card">No NHL matchups scheduled today.</div>'
+    )
+    results_html = (
+        "".join(_render_result(bet) for bet in reviewed_bets)
+        if reviewed_bets
+        else '<div class="result-empty">No picks graded yesterday.</div>'
     )
     serial = f"{date_iso[8:10]}-{date_iso[5:7]}{date_iso[2:4]}-001100-NHL-00"
     replacements = {
@@ -69,6 +106,7 @@ def render_daily_report_html(date_iso: str, analyses: list[MatchupAnalysis]) -> 
         "{{COMBO_COUNT}}": str(combo_count),
         "{{SINGLE_COUNT}}": str(single_count),
         "{{OVER_COUNT}}": str(over_count),
+        "{{RESULTS}}": results_html,
     }
     for token, value in replacements.items():
         template = template.replace(token, value)
@@ -78,10 +116,13 @@ def render_daily_report_html(date_iso: str, analyses: list[MatchupAnalysis]) -> 
 
 
 def write_daily_report_html(
-    paths: DataPaths, date_iso: str, analyses: list[MatchupAnalysis]
+    paths: DataPaths,
+    date_iso: str,
+    analyses: list[MatchupAnalysis],
+    reviewed_bets: Sequence[BetRow] = (),
 ) -> tuple[Path, Path]:
     """Write the stable hosted page and a date-stamped copy of the daily report."""
-    html_content = render_daily_report_html(date_iso, analyses)
+    html_content = render_daily_report_html(date_iso, analyses, reviewed_bets)
     latest_path = paths.site_dir / "index.html"
     dated_path = paths.site_dir / "reports" / f"NHL_DAILY_REPORT_{date_iso.replace('-', '_')}.html"
     atomic_write_text(latest_path, html_content)

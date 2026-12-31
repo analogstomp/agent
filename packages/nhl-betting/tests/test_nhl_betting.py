@@ -450,6 +450,46 @@ def test_email_config_validation_and_smtp_send(monkeypatch) -> None:
 
 def test_daily_workflow_writes_branded_html_report(tmp_path: Path, monkeypatch) -> None:
     data_dir = tmp_path / "data"
+    append_unique_bets(
+        data_dir / "bets.csv",
+        [
+            BetRow(
+                date="2026-12-13",
+                home_team="CLB",
+                away_team="MON",
+                home_last_ten=6,
+                away_last_ten=9,
+                h2h_last_ten=6,
+                bet_type="over",
+                line="o5.5",
+                win_loss="WIN",
+                bet_tier="over",
+            ),
+            BetRow(
+                date="2026-12-13",
+                home_team="CAR",
+                away_team="PIT",
+                home_last_ten=4,
+                away_last_ten=3,
+                h2h_last_ten=4,
+                bet_type="tie",
+                win_loss="LOSS",
+                bet_tier="combo",
+            ),
+            BetRow(
+                date="2026-12-13",
+                home_team="TOR",
+                away_team="ANA",
+                home_last_ten=7,
+                away_last_ten=6,
+                h2h_last_ten=5,
+                bet_type="over",
+                line="",
+                win_loss="PUSH",
+                bet_tier="over",
+            ),
+        ],
+    )
 
     def fake_scrape(date_iso, cache_dir, *, use_cache=True, delay_seconds=2.0, fetcher=None):
         analysis = parse_matchup_html(
@@ -477,6 +517,17 @@ def test_daily_workflow_writes_branded_html_report(tmp_path: Path, monkeypatch) 
     assert "Overs: 22 (H:10, A:3, H2H:9)" in content
     assert '<div class="pick">Bet Combo Tie</div>' in content
     assert "Total Tie Combo Games:</span><span>1" in content
+    assert '<div class="section-heading">Yesterday\'s Picks</div>' in content
+    assert '<section class="results">' in content
+    assert "MON @ CLB" in content
+    assert "(o5.5)" in content
+    assert '<span class="result-outcome">W</span>' in content
+    assert "PIT @ CAR" in content
+    assert "(TIE)" in content
+    assert '<span class="result-outcome">L</span>' in content
+    assert "ANA @ TOR" in content
+    assert "(OVER)" in content
+    assert '<span class="result-outcome">P</span>' in content
 
     history = load_run_history(data_dir / "state" / "run_history.json")
     assert history["2026-12-14"]["email_sent"] is False
@@ -491,10 +542,26 @@ def test_daily_html_renderer_escapes_dynamic_report_content() -> None:
     )
     assert analysis is not None
     analysis.matchup_label = "TB <script> vs STL"
+    reviewed = [
+        BetRow(
+            date="2026-12-13",
+            home_team="STL<script>",
+            away_team="TB",
+            home_last_ten=3,
+            away_last_ten=3,
+            h2h_last_ten=2,
+            bet_type="tie",
+            win_loss="WIN",
+        )
+    ]
 
-    content = render_daily_report_html("2026-12-14", [analysis])
+    content = render_daily_report_html("2026-12-14", [analysis], reviewed)
     assert "TB &lt;script&gt; vs STL" in content
+    assert "TB @ STL&lt;script&gt;" in content
     assert "<script>" not in content
+
+    empty_content = render_daily_report_html("2026-12-14", [analysis])
+    assert "No picks graded yesterday." in empty_content
 
 
 def test_weekly_wix_sync_converts_html_to_rich_content_and_saves_insight(

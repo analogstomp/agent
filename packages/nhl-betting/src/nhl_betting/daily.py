@@ -99,7 +99,9 @@ def run_daily_workflow(
 
     report_path = paths.report_file(target_date)
     report_path.write_text(report_text, encoding="utf-8")
-    html_latest_path, html_dated_path = write_daily_report_html(paths, target_date, analyses)
+    html_latest_path, html_dated_path = write_daily_report_html(
+        paths, target_date, analyses, reviewed_yesterday
+    )
     removed_reports = cleanup_previous_reports(paths.reports_dir, report_path)
 
     note_updated = False

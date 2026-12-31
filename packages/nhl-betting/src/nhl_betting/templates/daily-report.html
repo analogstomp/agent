@@ -77,12 +77,22 @@
       display: flex; justify-content: space-between; gap: 8px; width: 100%; max-width: 260px;
       margin: 0 auto; font-weight: 700;
     }
+    .results { display: flex; flex-direction: column; gap: 6px; width: 100%; font-size: 12px; line-height: 1.35; }
+    .result-row {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+      padding-bottom: 5px; border-bottom: 1px dotted #c5c5c0;
+    }
+    .result-row:last-child { padding-bottom: 0; border-bottom: 0; }
+    .result-matchup { font-weight: 700; }
+    .result-pick { color: #222; }
+    .result-outcome { font-weight: 700; }
+    .result-empty { color: #444; font-size: 12px; text-align: center; }
     .ticket-footer { margin-top: 14px; color: #444; font-size: 11px; letter-spacing: .8px; text-align: center; text-transform: uppercase; }
     @media (max-width: 600px) {
       body { padding: 8px 4px; }
       .ticket { grid-template-columns: 24px minmax(0, 1fr) 24px; }
       .ticket-body { padding: 16px 10px 20px; font-size: clamp(11px, 3.2vw, 12px); }
-      .game-card, .pick, .summary { font-size: clamp(10.5px, 3.1vw, 12px); }
+      .game-card, .pick, .summary, .results, .result-empty { font-size: clamp(10.5px, 3.1vw, 12px); }
       .divider { letter-spacing: 1px; }
     }
     @media print {
@@ -122,6 +132,10 @@
         <div class="summary-row"><span>Total Tie Single Games:</span><span>{{SINGLE_COUNT}}</span></div>
         <div class="summary-row"><span>Total Over Games:</span><span>{{OVER_COUNT}}</span></div>
       </section>
+      <div class="divider">********************************</div>
+      <div class="section-heading">Yesterday's Picks</div>
+      <section class="results">{{RESULTS}}</section>
+      <div class="divider">********************************</div>
       <div class="ticket-footer">Kosty Covers • Play Responsibly</div>
     </main>
     <aside class="side-strip right" aria-hidden="true">
