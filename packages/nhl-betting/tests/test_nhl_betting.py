@@ -215,13 +215,13 @@ def test_over_graded_from_goal_total_and_stored_line_without_ou_cell(tmp_path: P
     """
     url = "https://www.covers.com/sport/hockey/nhl/matchup/1"
     rows = [
-        BetRow("2026-12-26", "VEG", "SJ", 7, 6, 7, "over", line="o5.5", game_url=url),
-        BetRow("2026-12-26", "VEG", "SJ", 7, 6, 7, "over", line="o6", game_url=url + "2"),
+        BetRow("2026-12-26", "VEG", "SJ", 7, 6, 7, "over", line="o6.5", game_url=url),
+        BetRow("2026-12-26", "VEG", "SJ", 7, 6, 7, "over", line="o7", game_url=url + "2"),
     ]
     updated, _ = review_pending_bets(
         rows, "2026-12-27", tmp_path, delay_seconds=0, fetcher=lambda _u: html
     )
-    assert updated[0].win_loss == "WIN"  # 6 goals; the shootout goal is excluded
+    assert updated[0].win_loss == "WIN"  # 7 goals including the shootout winner
     assert updated[1].win_loss == "PUSH"
 
 
