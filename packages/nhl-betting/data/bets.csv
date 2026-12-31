@@ -71,7 +71,12 @@ date,home_team,away_team,home_last_ten,away_last_ten,h2h_last_ten,bet_type,line,
 2026-12-29,SEA,PHI,5,2,3,tie,,LOSS,combo,https://www.covers.com/sport/hockey/nhl/matchup/382911,FINAL
 2026-12-29,SEA,PHI,9,5,4,over,o5.5,LOSS,over,https://www.covers.com/sport/hockey/nhl/matchup/382911,FINAL | 4g vs o5.5
 2026-12-29,ANA,TOR,2,4,4,tie,,LOSS,combo,https://www.covers.com/sport/hockey/nhl/matchup/382912,FINAL | 6.5o (0.5)
-2026-12-30,FLA,BUF,4,4,1,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382914,
-2026-12-30,FLA,BUF,6,7,6,over,o6.5,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382914,
-2026-12-30,VAN,SEA,0,5,4,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382916,
-2026-12-30,LA,TOR,2,3,3,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382917,
+2026-12-30,FLA,BUF,4,4,1,tie,,WIN,combo,https://www.covers.com/sport/hockey/nhl/matchup/382914,FINAL | OT/SO | 6.5o (0.5)
+2026-12-30,FLA,BUF,6,7,6,over,o6.5,LOSS,over,https://www.covers.com/sport/hockey/nhl/matchup/382914,FINAL | OT/SO | 6.5o (0.5) | 6g vs o6.5
+2026-12-30,VAN,SEA,0,5,4,tie,,LOSS,combo,https://www.covers.com/sport/hockey/nhl/matchup/382916,FINAL | 6.5u (2.5)
+2026-12-30,LA,TOR,2,3,3,tie,,LOSS,combo,https://www.covers.com/sport/hockey/nhl/matchup/382917,FINAL | 6.5u (1.5)
+2026-12-31,OTT,PIT,2,4,5,tie,,PENDING,combo+single,https://www.covers.com/sport/hockey/nhl/matchup/382920,
+2026-12-31,TB,MON,4,6,4,tie,,PENDING,combo+single,https://www.covers.com/sport/hockey/nhl/matchup/382919,
+2026-12-31,VEG,STL,5,2,3,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382922,
+2026-12-31,VEG,STL,7,6,5,over,o6.5,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382922,
+2026-12-31,UTAH,COL,3,5,2,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382923,
