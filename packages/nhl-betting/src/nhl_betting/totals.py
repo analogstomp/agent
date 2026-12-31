@@ -22,7 +22,8 @@ _LINE_SIDE_LAST_RE = re.compile(rf"^\s*([ou])\s*({_NUM})\b(?:\s*\(([^)]*)\))?", 
 _LABELLED_LINE_RE = re.compile(
     rf"(?:over\s*/\s*under|o\s*/\s*u|totals?)\b[^0-9]{{0,25}}?({_NUM})\b", re.IGNORECASE
 )
-_PERIOD_HEADERS = {"1", "2", "3", "1ST", "2ND", "3RD", "OT", "2OT", "3OT"}
+_PERIOD_HEADERS = {"1", "2", "3", "1ST", "2ND", "3RD", "OT", "2OT", "3OT", "SO"}
+_TOTAL_HEADERS = {"T", "TOTAL", "F", "FINAL"}
 MIN_LINE = 3.0
 MAX_LINE = 10.0
 
@@ -92,13 +93,14 @@ def extract_total_line(soup: BeautifulSoup, *, skip_classes: tuple[str, ...] = (
 
 
 def extract_total_goals(soup: BeautifulSoup) -> int | None:
-    """Sum regulation and overtime goals from the linescore, excluding shootout goals."""
+    """Return the final goal total, counting the shootout winner's goal like sportsbooks do."""
     for table in soup.find_all("table"):
         first_row = table.find("tr")
         if first_row is None:
             continue
         headers = [th.get_text(" ", strip=True).upper() for th in first_row.find_all("th")]
-        period_idx = [i for i, h in enumerate(headers) if h in _PERIOD_HEADERS]
+        total_idx = [i for i, h in enumerate(headers) if h in _TOTAL_HEADERS]
+        period_idx = total_idx or [i for i, h in enumerate(headers) if h in _PERIOD_HEADERS]
         if len([h for h in headers if h in {"1", "2", "3", "1ST", "2ND", "3RD"}]) < 2:
             continue
         data_rows = [
