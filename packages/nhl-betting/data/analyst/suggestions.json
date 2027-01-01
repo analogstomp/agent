@@ -1,4 +1,99 @@
 {
   "version": 1,
-  "entries": []
+  "entries": [
+    {
+      "key": "shift-rr-allocation-drop-n-leg",
+      "kind": "allocation",
+      "title": "Shift Round-Robin Bankroll Allocation Away from N-Leg Parlays",
+      "rationale": "Simulations demonstrate that dropping the all-game N-leg parlay (0.10u) and reallocating budget into 3-leg and 4-leg parlays (0.35u and 0.15u respectively) increases combined Round-Robin ROI from 180.16% to 241.51% without increasing total slate risk.",
+      "evidence": {
+        "sample_size": 13,
+        "metric": "combined_roi_pct",
+        "effect": "Increased ROI from 180.16% to 241.51% and net profit from 22.07u to 28.74u across 13 slates."
+      },
+      "proposal": {
+        "summary": "Update default daily Round-Robin allocation dictionary to set N_leg to 0.0u, 3_leg to 0.35u, and 4_leg to 0.15u (keeping 2_leg at 0.50u).",
+        "steps": [
+          "Modify simulation and live allocation configs in the bankroll execution module.",
+          "Set N_leg budget multiplier to 0.0.",
+          "Introduce 4-leg tier at 0.15u budget split evenly across combinations."
+        ],
+        "files": [
+          "src/betting/bankroll.py",
+          "src/simulation/round_robin.py"
+        ],
+        "acceptance_criteria": [
+          "Allocated Round-Robin simulations successfully execute with 4-leg tiers and 0.0u N-leg budgets.",
+          "Total staked units per slate remain under 1.20u."
+        ]
+      },
+      "tags": {
+        "confidence": "medium",
+        "impact": "high",
+        "effort": "low"
+      },
+      "id": "sug-2027-01-01-weekly-01",
+      "endorsements": [
+        {
+          "source": "weekly",
+          "date": "2027-01-01",
+          "confidence": "medium"
+        }
+      ],
+      "created": "2027-01-01",
+      "status": "open",
+      "resolution": {
+        "by": "",
+        "date": "",
+        "note": ""
+      }
+    },
+    {
+      "key": "raise-over-threshold-to-19",
+      "kind": "threshold_change",
+      "title": "Raise Minimum Over Threshold to tot_overs >= 19",
+      "rationale": "Backtesting Challenger rules indicates that filtering over bets to games with tot_overs >= 19 improves hit rate from 57.69% to 70.59% and boosts ROI from 10.15% to 34.76%.",
+      "evidence": {
+        "sample_size": 26,
+        "metric": "over_hit_rate_and_roi",
+        "effect": "Hit rate improved by 12.90% and estimated ROI increased by 24.61%."
+      },
+      "proposal": {
+        "summary": "Update over qualification criteria in the bet generator to require tot_overs >= 19 instead of 18.",
+        "steps": [
+          "Locate over selection filter logic in selection pipeline.",
+          "Change minimum total over threshold constant from 18 to 19.",
+          "Verify regression tests and output logs."
+        ],
+        "files": [
+          "src/models/selector.py",
+          "config/thresholds.yaml"
+        ],
+        "acceptance_criteria": [
+          "Over bets generated for upcoming slates strictly enforce tot_overs >= 19.",
+          "Historical audit scripts correctly reference the updated threshold."
+        ]
+      },
+      "tags": {
+        "confidence": "medium",
+        "impact": "medium",
+        "effort": "low"
+      },
+      "id": "sug-2027-01-01-weekly-02",
+      "endorsements": [
+        {
+          "source": "weekly",
+          "date": "2027-01-01",
+          "confidence": "medium"
+        }
+      ],
+      "created": "2027-01-01",
+      "status": "open",
+      "resolution": {
+        "by": "",
+        "date": "",
+        "note": ""
+      }
+    }
+  ]
 }

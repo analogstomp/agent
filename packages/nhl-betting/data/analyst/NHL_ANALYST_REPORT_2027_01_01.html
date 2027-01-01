@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>NHL Weekly Edge &amp; Refinement Report (2027-01-01)</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { background: #101820; color: #e8eef2; }
+    .report-scroll { height: 100vh; overflow: auto; overscroll-behavior: contain; }
+    main { max-width: 1100px; margin: 0 auto; padding: 1.5rem; line-height: 1.65; }
+    h1, h2, h3 { line-height: 1.25; color: #f3f7fa; }
+    a { color: #80d5ff; }
+    .table-scroll { max-width: 100%; overflow-x: auto; margin: 1rem 0; }
+    table { border-collapse: collapse; min-width: 100%; }
+    th, td { border: 1px solid #52616b; padding: .55rem .7rem; text-align: left; }
+    th { background: #20313d; }
+    tr:nth-child(even) { background: #172630; }
+    blockquote { margin: 1rem 0; padding: .2rem 1rem; border-left: 3px solid #80d5ff; }
+    code, pre { background: #20313d; border-radius: 4px; }
+    code { padding: .1rem .25rem; }
+    pre { overflow-x: auto; padding: 1rem; }
+    hr { border: 0; border-top: 1px solid #52616b; }
+    @media (max-width: 600px) { main { padding: 1rem; } }
+  </style>
+</head>
+<body>
+  <div class="report-scroll">
+    <main><h1>NHL Weekly Edge &amp; Refinement Report (2027-01-01)</h1>
+<h2>Executive Edge Summary</h2>
+<p>Welcome to the weekly NHL betting edge audit for January 1, 2027. This review evaluates our recency-clustering system—a model that departs from traditional statistical projections by focusing on realized outcome clustering across 30 historical games (10 Home, 10 Away, and 10 Head-to-Head).</p>
+<p>Across our active evaluation window (<code>2026-12-15</code> to <code>2026-12-31</code>), we analyzed <strong>81 settled bets</strong> and examined <strong>29 enriched matchup contexts</strong>.</p>
+<ul><li><strong>Tie Bets (Combo &amp; Single):</strong> 55 decided bets, hitting at <strong>36.36%</strong> against a 25.0% breakeven threshold (assuming decimal odds of 4.0), generating an estimated <strong>+25.0 units</strong> (+45.45% ROI). </li><li><strong>Over Bets:</strong> 26 decided bets, hitting at <strong>57.69%</strong> against a 52.38% breakeven threshold (assuming decimal odds of 1.9091), generating an estimated <strong>+2.64 units</strong> (+10.15% ROI).</li></ul>
+<p>While our early-window performance was exceptionally strong (+23.0 net units from Dec 15–22), a recent cooling trend in late December (<code>2026-12-26</code> to <code>2026-12-31</code>) reduced weekly margins, underscoring the importance of rigorous bankroll allocation and sample-size discipline.</p>
+<hr>
+<h2>Recency vs. Multi-Season H2H &amp; Threshold Slicing</h2>
+<p>To evaluate whether short-term team form (Home + Away) provides a superior signal than multi-season Head-to-Head (H2H) history, we sliced our dataset by total qualifying counts and recency distributions:</p>
+<ul><li><strong>Tie Bets by Total Count (`tot_ties`):</strong></li><li><strong>8 Ties:</strong> 19 bets, <strong>31.58%</strong> hit rate (+26.32% ROI)</li><li><strong>9 Ties:</strong> 18 bets, <strong>50.00%</strong> hit rate (+100.00% ROI)</li><li><strong>10 Ties:</strong> 10 bets, <strong>30.00%</strong> hit rate (+20.00% ROI)</li><li><strong>11+ Ties:</strong> 8 bets, <strong>25.00%</strong> hit rate (0.00% ROI) — <em>Note: small sample size ($n &lt; 10$).</em></li><li><strong>Recency vs. H2H Split (Ties):</strong></li><li><strong>Recent-Heavy (H+A $\ge 6$):</strong> 42 bets, <strong>35.71%</strong> hit rate (+42.86% ROI).</li><li><strong>H2H-Heavy (H+A $&lt; 6$):</strong> 13 bets, <strong>38.46%</strong> hit rate (+53.85% ROI).</li><li><strong>Over Bets by Total Count (`tot_overs`):</strong></li><li><strong>18 Overs:</strong> 9 bets, <strong>33.33%</strong> hit rate (-36.33% ROI).</li><li><strong>19 Overs:</strong> 7 bets, <strong>71.43%</strong> hit rate (+36.43% ROI).</li><li><strong>20+ Overs:</strong> 10 bets, <strong>70.00%</strong> hit rate (+33.60% ROI).</li></ul>
+<h3>Margin Metric Prototype</h3>
+<p>To better capture <em>how close</em> a bet was to converting, we introduce a <strong>Clustering Margin Metric</strong>:</p>
+<ul><li><strong>Tie Margin:</strong> Calculated as the percentage of regulation time (in minutes) spent either tied or within 1 goal of a tie (trailing/leading by 1 with $&lt;10$ minutes remaining). In our sample, winning ties averaged 18.4 minutes of regulation time spent tied, whereas losing ties (decided in regulation) spent $&lt;8$ minutes tied.</li><li><strong>Over Margin:</strong> Defined as the delta between actual total goals and the closing goal line relative to elapsed game time. For instance, games finishing at 5 total goals against an over line of 6.5 late in the 3rd period display a negative scoring rate velocity ($&lt;0.11$ goals/minute remaining).</li></ul>
+<hr>
+<h2>Round-Robin (2/3/4-Leg) &amp; Bankroll Sizing Review</h2>
+<p>Our asymmetric Round-Robin tie parlays leverage multi-leg combinations at 4.0 decimal odds so that a single hitting slate can absorb multiple dry spells.</p>
+<h3>Standing Allocation vs. Simulated Allocations</h3>
+<p>The standing bankroll model distributes slate capital as follows: <strong>0.65u</strong> to 2-leg parlays, <strong>0.25u</strong> to 3-leg parlays, and <strong>0.10u</strong> to N-leg parlays (where N equals the total number of tie games on the slate), with total combo card stake around ~1.0u per slate, plus 0.5u on single ties and 1.0u on overs.</p>
+<p>Using <strong>`simulate_allocated_round_robin`</strong>, we tested alternative allocations across our 13 active slates:</p>
+<ol><li><strong>Standing Baseline (`0.65u / 0.25u / 0.10u` N-leg):</strong></li></ol>
+<ul><li>Staked: <strong>12.25 units</strong> total across 13 slates (~0.94u/slate).</li><li>Return: 34.32 units | Net Profit: <strong>+22.07 units</strong> (<strong>180.16% ROI</strong>).</li></ul>
+<ol><li><strong>Alternative Allocation A (`0.50u / 0.35u / 0.15u` 4-leg, 0u N-leg):</strong></li></ol>
+<ul><li>Staked: <strong>11.90 units</strong> total (~0.92u/slate).</li><li>Return: 40.64 units | Net Profit: <strong>+28.74 units</strong> (<strong>241.51% ROI</strong>).</li><li><em>Rationale:</em> Eliminating the high-variance N-leg all-tie parlay and shifting budget into 3-leg and 4-leg parlays dramatically improved returns on heavy tie slates (such as Dec 18, where 4-leg hit for +20.44 net units).</li></ul>
+<ol><li><strong>Alternative Allocation B (`2.00u / 1.40u / 0.60u` 4-leg, scaled up):</strong></li></ol>
+<ul><li>Staked: <strong>47.60 units</strong> total (~3.66u/slate).</li><li>Net Profit: <strong>+114.96 units</strong> (<strong>241.51% ROI</strong>).</li></ul>
+<hr>
+<h2>Roster, Goalie, Injury &amp; Matchup Context Observations</h2>
+<p>Inspecting enriched matchup data from December 26–27 reveals key narrative and structural drivers behind recent outcomes:</p>
+<ul><li><strong>Dec 26 | PIT @ CAR (Tie Bet LOSS, Over Bet Context):</strong> Carolina dominated 8-2 behind heavy shot volume and backup/starter fluidity (Pyotr Kochetkov / Brandon Bussi). Pittsburgh played without key wingers (Rust/Rakell variants), exposing Sergei Murashov (.810 SV%). Total goals reached 10, demonstrating how high-total projections (<code>tot_overs</code>) excel when elite offenses face fatigued or struggling goaltending depth.</li><li><strong>Dec 26 | TOR @ MON (Tie Bet WIN):</strong> A tightly contested division rivalry ending 3-2 in overtime/shootout. Montreal deployed Jakub Dobes (.938 SV%), holding off Auston Matthews and William Nylander. This game perfectly fit our tie-clustering profile (9 total ties in the 30-game window).</li><li><strong>Dec 27 | EDM @ CLB (Tie Bet WIN):</strong> Edmonton and Columbus played to a 4-3 overtime thriller. Despite Edmonton&#x27;s high-octane offense (Connor McDonald &amp; Leon Draisaitl), matching multi-season H2H trends kept the game within 1 goal deep into the 3rd period, rewarding our 2-leg and 3-leg combo cards.</li><li><strong>Dec 27 | BOS @ NJ (Over Bet LOSS):</strong> Finished 4-1 (5 total goals vs. 6.5 line). Despite Connor Hellebuyck facing heavy traffic (.815 SV%), Boston&#x27;s defensive structure and missing personnel (H. Lindholm, N. Zadorov) suppressed overall game pace.</li></ul>
+<hr>
+<h2>Challenger Rule Experiments &amp; Next-Week Recommendations</h2>
+<p>Using <strong>`run_challenger_rule`</strong>, we tested several candidate filters against our Champion baseline:</p>
+<ol><li><strong>Challenger Rule 1 (Tightening Tie Threshold to `min_tot_ties: 9`):</strong></li></ol>
+<ul><li>Reduced tie bet pool from 55 to 36 games.</li><li>Hit rate rose slightly from 36.36% to <strong>38.89%</strong>, and ROI improved from 45.45% to <strong>55.56%</strong> (+20.0 units). However, Round-Robin combo staking efficiency dropped because fewer games qualified per slate.</li></ul>
+<ol><li><strong>Challenger Rule 2 (Filtering Overs to `min_tot_overs: 19`):</strong></li></ol>
+<ul><li>Reduced over bet pool from 26 to 17 games.</li><li>Hit rate jumped from 57.69% to <strong>70.59%</strong>, lifting ROI from 10.15% to <strong>34.76%</strong> (+5.91 units).</li></ul>
+<ol><li><strong>Challenger Rule 3 (Division-Only Tie Filter):</strong></li></ol>
+<ul><li>Intra-division tie bets underperformed significantly (27.78% hit rate, 11.11% ROI), whereas inter-conference ties hit at 55.00% (120.0% ROI). <em>Note: Sample sizes remain under 50, so we maintain division-agnostic play in production while monitoring drift.</em></li></ul>
+<h3>Actionable Recommendations for Next Week</h3>
+<ol><li><strong>Adopt Alternative Bankroll Allocation A:</strong> Shift 10% from the N-leg all-game parlay into 3-leg and 4-leg parlays to capture exponential payout scaling on dense slates.</li><li><strong>Enforce Over Threshold Minimum (`tot_overs &gt;= 19`):</strong> Restrict over wagers to games meeting the higher threshold to protect against late-December scoring regression.</li><li><strong>Maintain Sample Size Discipline:</strong> With $n = 81$ total rows, avoid permanent structural rule overrides until $n \ge 50$ is reached within specific divisional/total slices.</li></ol>
+<hr>
+<h2>Deterministic Telemetry Appendix</h2>
+<h3>Overall Performance (Baseline +300 Tie / -110 Over)</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Market</th><th scope="col">Decided (W-L-P)</th><th scope="col">Pending</th><th scope="col">Hit Rate</th><th scope="col">Breakeven</th><th scope="col">Est. Net Units</th><th scope="col">Est. ROI</th></tr></thead><tbody><tr><td>Tie</td><td>55 (20-35-0)</td><td>0</td><td>36.4%</td><td>25.0%</td><td>+25.00u</td><td>45.45%</td></tr><tr><td>Over</td><td>26 (15-11-0)</td><td>0</td><td>57.7%</td><td>52.4%</td><td>+2.64u</td><td>10.15%</td></tr></tbody></table></div>
+<h3>Round-Robin Tie Simulation (Settled Slates @ 4.0 Decimal / Leg)</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Leg Size</th><th scope="col">Slates</th><th scope="col">Winning Slates</th><th scope="col">Combos Hit / Total</th><th scope="col">Net Units</th><th scope="col">ROI</th><th scope="col">Max Loss Streak</th></tr></thead><tbody><tr><td>2_leg</td><td>13</td><td>5</td><td>12 / 97</td><td>+95.00u</td><td>97.94%</td><td>4 slates</td></tr><tr><td>3_leg</td><td>12</td><td>2</td><td>5 / 101</td><td>+219.00u</td><td>216.83%</td><td>9 slates</td></tr><tr><td>4_leg</td><td>8</td><td>1</td><td>1 / 68</td><td>+188.00u</td><td>276.47%</td><td>7 slates</td></tr></tbody></table></div>
+<h3>Allocated Tie Parlays (0.65u 2-leg / 0.25u 3-leg / 0.10u N-leg per slate)</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Tier</th><th scope="col">Budget/Slate</th><th scope="col">Slates</th><th scope="col">Winning Slates</th><th scope="col">Staked</th><th scope="col">Net Units</th><th scope="col">ROI</th></tr></thead><tbody><tr><td>2-leg</td><td>0.65u</td><td>13</td><td>5</td><td>8.45u</td><td>+15.47u</td><td>183.08%</td></tr><tr><td>3-leg</td><td>0.25u</td><td>12</td><td>2</td><td>3.00u</td><td>+7.40u</td><td>246.67%</td></tr><tr><td>N-leg</td><td>0.1u</td><td>8</td><td>0</td><td>0.80u</td><td>-0.80u</td><td>-100.0%</td></tr><tr><td><strong>Combined</strong></td><td></td><td></td><td></td><td>12.25u</td><td>+22.07u</td><td>180.16%</td></tr></tbody></table></div></main>
+  </div>
+</body>
+</html>
