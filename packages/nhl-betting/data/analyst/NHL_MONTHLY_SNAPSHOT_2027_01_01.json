@@ -1,0 +1,991 @@
+{
+  "generated_for_date": "2027-01-01",
+  "overall": {
+    "date_range": {
+      "start": "2026-12-15",
+      "end": "2027-01-01"
+    },
+    "total_rows": 85,
+    "tie": {
+      "total": 58,
+      "wins": 20,
+      "losses": 35,
+      "pushes": 0,
+      "pending": 3,
+      "decided": 55,
+      "hit_rate": 0.3636,
+      "assumed_decimal_odds": 4.0,
+      "breakeven_hit_rate": 0.25,
+      "edge_vs_breakeven": 0.1136,
+      "estimated_net_units": 25.0,
+      "estimated_roi_pct": 45.45
+    },
+    "tie_tiers": {
+      "combo": {
+        "total": 49,
+        "wins": 18,
+        "losses": 29,
+        "pushes": 0,
+        "pending": 2,
+        "decided": 47,
+        "hit_rate": 0.383,
+        "assumed_decimal_odds": 4.0,
+        "breakeven_hit_rate": 0.25,
+        "edge_vs_breakeven": 0.133,
+        "estimated_net_units": 25.0,
+        "estimated_roi_pct": 53.19
+      },
+      "combo+single": {
+        "total": 9,
+        "wins": 2,
+        "losses": 6,
+        "pushes": 0,
+        "pending": 1,
+        "decided": 8,
+        "hit_rate": 0.25,
+        "assumed_decimal_odds": 4.0,
+        "breakeven_hit_rate": 0.25,
+        "edge_vs_breakeven": 0.0,
+        "estimated_net_units": 0.0,
+        "estimated_roi_pct": 0.0
+      }
+    },
+    "over": {
+      "total": 27,
+      "wins": 15,
+      "losses": 11,
+      "pushes": 0,
+      "pending": 1,
+      "decided": 26,
+      "hit_rate": 0.5769,
+      "assumed_decimal_odds": 1.9091,
+      "breakeven_hit_rate": 0.5238,
+      "edge_vs_breakeven": 0.0531,
+      "estimated_net_units": 2.64,
+      "estimated_roi_pct": 10.15
+    }
+  },
+  "thresholds": {
+    "tie_by_total_count": {
+      "10": {
+        "total": 10,
+        "wins": 3,
+        "losses": 7,
+        "pushes": 0,
+        "pending": 0,
+        "decided": 10,
+        "hit_rate": 0.3,
+        "assumed_decimal_odds": 4.0,
+        "breakeven_hit_rate": 0.25,
+        "edge_vs_breakeven": 0.05,
+        "estimated_net_units": 2.0,
+        "estimated_roi_pct": 20.0
+      },
+      "11+": {
+        "total": 9,
+        "wins": 2,
+        "losses": 6,
+        "pushes": 0,
+        "pending": 1,
+        "decided": 8,
+        "hit_rate": 0.25,
+        "assumed_decimal_odds": 4.0,
+        "breakeven_hit_rate": 0.25,
+        "edge_vs_breakeven": 0.0,
+        "estimated_net_units": 0.0,
+        "estimated_roi_pct": 0.0
+      },
+      "8": {
+        "total": 20,
+        "wins": 6,
+        "losses": 13,
+        "pushes": 0,
+        "pending": 1,
+        "decided": 19,
+        "hit_rate": 0.3158,
+        "assumed_decimal_odds": 4.0,
+        "breakeven_hit_rate": 0.25,
+        "edge_vs_breakeven": 0.0658,
+        "estimated_net_units": 5.0,
+        "estimated_roi_pct": 26.32
+      },
+      "9": {
+        "total": 19,
+        "wins": 9,
+        "losses": 9,
+        "pushes": 0,
+        "pending": 1,
+        "decided": 18,
+        "hit_rate": 0.5,
+        "assumed_decimal_odds": 4.0,
+        "breakeven_hit_rate": 0.25,
+        "edge_vs_breakeven": 0.25,
+        "estimated_net_units": 18.0,
+        "estimated_roi_pct": 100.0
+      }
+    },
+    "over_by_total_count": {
+      "18": {
+        "total": 9,
+        "wins": 3,
+        "losses": 6,
+        "pushes": 0,
+        "pending": 0,
+        "decided": 9,
+        "hit_rate": 0.3333,
+        "assumed_decimal_odds": 1.9091,
+        "breakeven_hit_rate": 0.5238,
+        "edge_vs_breakeven": -0.1905,
+        "estimated_net_units": -3.27,
+        "estimated_roi_pct": -36.33
+      },
+      "19": {
+        "total": 7,
+        "wins": 5,
+        "losses": 2,
+        "pushes": 0,
+        "pending": 0,
+        "decided": 7,
+        "hit_rate": 0.7143,
+        "assumed_decimal_odds": 1.9091,
+        "breakeven_hit_rate": 0.5238,
+        "edge_vs_breakeven": 0.1905,
+        "estimated_net_units": 2.55,
+        "estimated_roi_pct": 36.43
+      },
+      "20+": {
+        "total": 11,
+        "wins": 7,
+        "losses": 3,
+        "pushes": 0,
+        "pending": 1,
+        "decided": 10,
+        "hit_rate": 0.7,
+        "assumed_decimal_odds": 1.9091,
+        "breakeven_hit_rate": 0.5238,
+        "edge_vs_breakeven": 0.1762,
+        "estimated_net_units": 3.36,
+        "estimated_roi_pct": 33.6
+      }
+    },
+    "recency_vs_h2h_split": {
+      "tie": {
+        "recent_heavy_ha_gte_6": {
+          "total": 44,
+          "wins": 15,
+          "losses": 27,
+          "pushes": 0,
+          "pending": 2,
+          "decided": 42,
+          "hit_rate": 0.3571,
+          "assumed_decimal_odds": 4.0,
+          "breakeven_hit_rate": 0.25,
+          "edge_vs_breakeven": 0.1071,
+          "estimated_net_units": 18.0,
+          "estimated_roi_pct": 42.86
+        },
+        "h2h_heavy_ha_lt_6": {
+          "total": 14,
+          "wins": 5,
+          "losses": 8,
+          "pushes": 0,
+          "pending": 1,
+          "decided": 13,
+          "hit_rate": 0.3846,
+          "assumed_decimal_odds": 4.0,
+          "breakeven_hit_rate": 0.25,
+          "edge_vs_breakeven": 0.1346,
+          "estimated_net_units": 7.0,
+          "estimated_roi_pct": 53.85
+        }
+      },
+      "over": {
+        "recent_heavy_ha_gte_12": {
+          "total": 23,
+          "wins": 12,
+          "losses": 10,
+          "pushes": 0,
+          "pending": 1,
+          "decided": 22,
+          "hit_rate": 0.5455,
+          "assumed_decimal_odds": 1.9091,
+          "breakeven_hit_rate": 0.5238,
+          "edge_vs_breakeven": 0.0217,
+          "estimated_net_units": 0.91,
+          "estimated_roi_pct": 4.14
+        },
+        "h2h_heavy_ha_lt_12": {
+          "total": 4,
+          "wins": 3,
+          "losses": 1,
+          "pushes": 0,
+          "pending": 0,
+          "decided": 4,
+          "hit_rate": 0.75,
+          "assumed_decimal_odds": 1.9091,
+          "breakeven_hit_rate": 0.5238,
+          "edge_vs_breakeven": 0.2262,
+          "estimated_net_units": 1.73,
+          "estimated_roi_pct": 43.25
+        }
+      }
+    }
+  },
+  "division": {
+    "tie": {
+      "conference": {
+        "total": 17,
+        "wins": 4,
+        "losses": 13,
+        "pushes": 0,
+        "pending": 0,
+        "decided": 17,
+        "hit_rate": 0.2353,
+        "assumed_decimal_odds": 4.0,
+        "breakeven_hit_rate": 0.25,
+        "edge_vs_breakeven": -0.0147,
+        "estimated_net_units": -1.0,
+        "estimated_roi_pct": -5.88
+      },
+      "division": {
+        "total": 18,
+        "wins": 5,
+        "losses": 13,
+        "pushes": 0,
+        "pending": 0,
+        "decided": 18,
+        "hit_rate": 0.2778,
+        "assumed_decimal_odds": 4.0,
+        "breakeven_hit_rate": 0.25,
+        "edge_vs_breakeven": 0.0278,
+        "estimated_net_units": 2.0,
+        "estimated_roi_pct": 11.11
+      },
+      "inter_conference": {
+        "total": 23,
+        "wins": 11,
+        "losses": 9,
+        "pushes": 0,
+        "pending": 3,
+        "decided": 20,
+        "hit_rate": 0.55,
+        "assumed_decimal_odds": 4.0,
+        "breakeven_hit_rate": 0.25,
+        "edge_vs_breakeven": 0.3,
+        "estimated_net_units": 24.0,
+        "estimated_roi_pct": 120.0
+      }
+    },
+    "over": {
+      "conference": {
+        "total": 14,
+        "wins": 9,
+        "losses": 5,
+        "pushes": 0,
+        "pending": 0,
+        "decided": 14,
+        "hit_rate": 0.6429,
+        "assumed_decimal_odds": 1.9091,
+        "breakeven_hit_rate": 0.5238,
+        "edge_vs_breakeven": 0.1191,
+        "estimated_net_units": 3.18,
+        "estimated_roi_pct": 22.71
+      },
+      "division": {
+        "total": 10,
+        "wins": 6,
+        "losses": 4,
+        "pushes": 0,
+        "pending": 0,
+        "decided": 10,
+        "hit_rate": 0.6,
+        "assumed_decimal_odds": 1.9091,
+        "breakeven_hit_rate": 0.5238,
+        "edge_vs_breakeven": 0.0762,
+        "estimated_net_units": 1.45,
+        "estimated_roi_pct": 14.5
+      },
+      "inter_conference": {
+        "total": 3,
+        "wins": 0,
+        "losses": 2,
+        "pushes": 0,
+        "pending": 1,
+        "decided": 2,
+        "hit_rate": 0.0,
+        "assumed_decimal_odds": 1.9091,
+        "breakeven_hit_rate": 0.5238,
+        "edge_vs_breakeven": -0.5238,
+        "estimated_net_units": -2.0,
+        "estimated_roi_pct": -100.0
+      }
+    }
+  },
+  "round_robin": {
+    "assumed_single_tie_decimal_odds": 4.0,
+    "stake_per_combo_units": 1.0,
+    "by_leg_size": {
+      "2_leg": {
+        "leg_size": 2,
+        "slates_played": 13,
+        "winning_slates": 5,
+        "total_combos": 97,
+        "winning_combos": 12,
+        "total_staked_units": 97.0,
+        "total_return_units": 192.0,
+        "net_profit_units": 95.0,
+        "roi_pct": 97.94,
+        "max_losing_streak_slates": 4,
+        "best_slate": {
+          "date": "2026-12-18",
+          "games": 5,
+          "wins": 4,
+          "winning_combos": 6,
+          "net_units": 86.0
+        }
+      },
+      "3_leg": {
+        "leg_size": 3,
+        "slates_played": 12,
+        "winning_slates": 2,
+        "total_combos": 101,
+        "winning_combos": 5,
+        "total_staked_units": 101.0,
+        "total_return_units": 320.0,
+        "net_profit_units": 219.0,
+        "roi_pct": 216.83,
+        "max_losing_streak_slates": 9,
+        "best_slate": {
+          "date": "2026-12-18",
+          "games": 5,
+          "wins": 4,
+          "winning_combos": 4,
+          "net_units": 246.0
+        }
+      },
+      "4_leg": {
+        "leg_size": 4,
+        "slates_played": 8,
+        "winning_slates": 1,
+        "total_combos": 68,
+        "winning_combos": 1,
+        "total_staked_units": 68.0,
+        "total_return_units": 256.0,
+        "net_profit_units": 188.0,
+        "roi_pct": 276.47,
+        "max_losing_streak_slates": 7,
+        "best_slate": {
+          "date": "2026-12-18",
+          "games": 5,
+          "wins": 4,
+          "winning_combos": 1,
+          "net_units": 251.0
+        }
+      }
+    },
+    "combined": {
+      "total_staked_units": 266.0,
+      "total_return_units": 768.0,
+      "net_profit_units": 502.0,
+      "roi_pct": 188.72
+    }
+  },
+  "allocated_round_robin": {
+    "assumed_single_tie_decimal_odds": 4.0,
+    "allocation_units_per_slate": {
+      "2_leg": 0.65,
+      "3_leg": 0.25,
+      "N_leg": 0.1
+    },
+    "by_tier": {
+      "2_leg": {
+        "budget_per_slate_units": 0.65,
+        "slates_played": 13,
+        "winning_slates": 5,
+        "total_staked_units": 8.45,
+        "total_return_units": 23.92,
+        "net_profit_units": 15.47,
+        "roi_pct": 183.08
+      },
+      "3_leg": {
+        "budget_per_slate_units": 0.25,
+        "slates_played": 12,
+        "winning_slates": 2,
+        "total_staked_units": 3.0,
+        "total_return_units": 10.4,
+        "net_profit_units": 7.4,
+        "roi_pct": 246.67
+      },
+      "N_leg": {
+        "budget_per_slate_units": 0.1,
+        "slates_played": 8,
+        "winning_slates": 0,
+        "total_staked_units": 0.8,
+        "total_return_units": 0.0,
+        "net_profit_units": -0.8,
+        "roi_pct": -100.0
+      }
+    },
+    "combined": {
+      "total_staked_units": 12.25,
+      "total_return_units": 34.32,
+      "net_profit_units": 22.07,
+      "roi_pct": 180.16
+    },
+    "daily_net": [
+      {
+        "date": "2026-12-15",
+        "net_units": 9.75
+      },
+      {
+        "date": "2026-12-17",
+        "net_units": -0.9
+      },
+      {
+        "date": "2026-12-18",
+        "net_units": 11.64
+      },
+      {
+        "date": "2026-12-19",
+        "net_units": 8.2
+      },
+      {
+        "date": "2026-12-20",
+        "net_units": -1.0
+      },
+      {
+        "date": "2026-12-21",
+        "net_units": -0.9
+      },
+      {
+        "date": "2026-12-22",
+        "net_units": -1.0
+      },
+      {
+        "date": "2026-12-26",
+        "net_units": 0.04
+      },
+      {
+        "date": "2026-12-27",
+        "net_units": 0.04
+      },
+      {
+        "date": "2026-12-28",
+        "net_units": -0.9
+      },
+      {
+        "date": "2026-12-29",
+        "net_units": -1.0
+      },
+      {
+        "date": "2026-12-30",
+        "net_units": -0.9
+      },
+      {
+        "date": "2026-12-31",
+        "net_units": -1.0
+      }
+    ]
+  },
+  "rolling_7d": {
+    "window_days": 7,
+    "window_start": "2026-12-26",
+    "window_end": "2027-01-01",
+    "recent": {
+      "date_range": {
+        "start": "2026-12-26",
+        "end": "2027-01-01"
+      },
+      "total_rows": 42,
+      "tie": {
+        "total": 29,
+        "wins": 7,
+        "losses": 19,
+        "pushes": 0,
+        "pending": 3,
+        "decided": 26,
+        "hit_rate": 0.2692,
+        "assumed_decimal_odds": 4.0,
+        "breakeven_hit_rate": 0.25,
+        "edge_vs_breakeven": 0.0192,
+        "estimated_net_units": 2.0,
+        "estimated_roi_pct": 7.69
+      },
+      "tie_tiers": {
+        "combo": {
+          "total": 22,
+          "wins": 6,
+          "losses": 14,
+          "pushes": 0,
+          "pending": 2,
+          "decided": 20,
+          "hit_rate": 0.3,
+          "assumed_decimal_odds": 4.0,
+          "breakeven_hit_rate": 0.25,
+          "edge_vs_breakeven": 0.05,
+          "estimated_net_units": 4.0,
+          "estimated_roi_pct": 20.0
+        },
+        "combo+single": {
+          "total": 7,
+          "wins": 1,
+          "losses": 5,
+          "pushes": 0,
+          "pending": 1,
+          "decided": 6,
+          "hit_rate": 0.1667,
+          "assumed_decimal_odds": 4.0,
+          "breakeven_hit_rate": 0.25,
+          "edge_vs_breakeven": -0.0833,
+          "estimated_net_units": -2.0,
+          "estimated_roi_pct": -33.33
+        }
+      },
+      "over": {
+        "total": 13,
+        "wins": 6,
+        "losses": 6,
+        "pushes": 0,
+        "pending": 1,
+        "decided": 12,
+        "hit_rate": 0.5,
+        "assumed_decimal_odds": 1.9091,
+        "breakeven_hit_rate": 0.5238,
+        "edge_vs_breakeven": -0.0238,
+        "estimated_net_units": -0.55,
+        "estimated_roi_pct": -4.58
+      }
+    },
+    "prior": {
+      "date_range": {
+        "start": "2026-12-15",
+        "end": "2026-12-22"
+      },
+      "total_rows": 43,
+      "tie": {
+        "total": 29,
+        "wins": 13,
+        "losses": 16,
+        "pushes": 0,
+        "pending": 0,
+        "decided": 29,
+        "hit_rate": 0.4483,
+        "assumed_decimal_odds": 4.0,
+        "breakeven_hit_rate": 0.25,
+        "edge_vs_breakeven": 0.1983,
+        "estimated_net_units": 23.0,
+        "estimated_roi_pct": 79.31
+      },
+      "tie_tiers": {
+        "combo": {
+          "total": 27,
+          "wins": 12,
+          "losses": 15,
+          "pushes": 0,
+          "pending": 0,
+          "decided": 27,
+          "hit_rate": 0.4444,
+          "assumed_decimal_odds": 4.0,
+          "breakeven_hit_rate": 0.25,
+          "edge_vs_breakeven": 0.1944,
+          "estimated_net_units": 21.0,
+          "estimated_roi_pct": 77.78
+        },
+        "combo+single": {
+          "total": 2,
+          "wins": 1,
+          "losses": 1,
+          "pushes": 0,
+          "pending": 0,
+          "decided": 2,
+          "hit_rate": 0.5,
+          "assumed_decimal_odds": 4.0,
+          "breakeven_hit_rate": 0.25,
+          "edge_vs_breakeven": 0.25,
+          "estimated_net_units": 2.0,
+          "estimated_roi_pct": 100.0
+        }
+      },
+      "over": {
+        "total": 14,
+        "wins": 9,
+        "losses": 5,
+        "pushes": 0,
+        "pending": 0,
+        "decided": 14,
+        "hit_rate": 0.6429,
+        "assumed_decimal_odds": 1.9091,
+        "breakeven_hit_rate": 0.5238,
+        "edge_vs_breakeven": 0.1191,
+        "estimated_net_units": 3.18,
+        "estimated_roi_pct": 22.71
+      }
+    }
+  },
+  "context_summary": {
+    "enriched_unique_games": 50,
+    "avg_injuries_on_wins": 7.04,
+    "avg_injuries_on_losses": 7.03,
+    "recent_enriched_games": [
+      {
+        "date": "2026-12-20",
+        "matchup": "PHI @ BOS",
+        "bet_type": "over",
+        "win_loss": "LOSS",
+        "injury_count": 6,
+        "starter_count": 45,
+        "recent_goalies": [
+          "away:J.Woll(.933)",
+          "away:J.Woll(.926)",
+          "away:J.Woll(.906)",
+          "away:J.Woll(1.00)"
+        ],
+        "odds_snapshot": {
+          "PHI Philadelphia_ml": "-102",
+          "PHI Philadelphia_ou": "6.5o",
+          "BOS Boston_ml": "-118",
+          "BOS Boston_ou": "6.5u (1.5)"
+        },
+        "final_scores": {
+          "PHI Philadelphia": "4",
+          "BOS Boston": "1"
+        }
+      },
+      {
+        "date": "2026-12-20",
+        "matchup": "DAL @ WIN",
+        "bet_type": "over",
+        "win_loss": "WIN",
+        "injury_count": 8,
+        "starter_count": 45,
+        "recent_goalies": [
+          "away:J.Oettinger(.889)",
+          "away:C.DeSmith(.846)",
+          "away:J.Oettinger(.864)",
+          "away:J.Oettinger(.826)"
+        ],
+        "odds_snapshot": {
+          "DAL Dallas_ml": "-130",
+          "DAL Dallas_ou": "5.5o (2.5)",
+          "WIN Winnipeg_ml": "+110",
+          "WIN Winnipeg_ou": "5.5u"
+        },
+        "final_scores": {
+          "DAL Dallas": "5",
+          "WIN Winnipeg": "3"
+        }
+      },
+      {
+        "date": "2026-12-20",
+        "matchup": "TB @ DET",
+        "bet_type": "tie",
+        "win_loss": "LOSS",
+        "injury_count": 9,
+        "starter_count": 45,
+        "recent_goalies": [
+          "away:D.Hildeby(.971)",
+          "away:D.Hildeby(.893)",
+          "away:A.Vasilevskiy(.667)",
+          "away:D.Hildeby(.875)"
+        ],
+        "odds_snapshot": {
+          "TB Tampa Bay_ml": "-105",
+          "TB Tampa Bay_ou": "5.5o",
+          "DET Detroit_ml": "-115",
+          "DET Detroit_ou": "5.5u (0.5)"
+        },
+        "final_scores": {
+          "TB Tampa Bay": "1",
+          "DET Detroit": "4"
+        }
+      },
+      {
+        "date": "2026-12-20",
+        "matchup": "LA @ BUF",
+        "bet_type": "tie",
+        "win_loss": "LOSS",
+        "injury_count": 7,
+        "starter_count": 46,
+        "recent_goalies": [
+          "away:A.Forsberg(.839)",
+          "away:D.Kuemper(.750)",
+          "away:A.Forsberg(1.00)",
+          "away:D.Kuemper(.897)"
+        ],
+        "odds_snapshot": {
+          "LA Los Angeles_ml": "+114",
+          "LA Los Angeles_ou": "6.5o (0.5)",
+          "BUF Buffalo_ml": "-135",
+          "BUF Buffalo_ou": "6.5u"
+        },
+        "final_scores": {
+          "LA Los Angeles": "2",
+          "BUF Buffalo": "5"
+        }
+      },
+      {
+        "date": "2026-12-20",
+        "matchup": "ANA @ EDM",
+        "bet_type": "tie",
+        "win_loss": "LOSS",
+        "injury_count": 9,
+        "starter_count": 45,
+        "recent_goalies": [
+          "away:V.Husso(.880)",
+          "away:V.Husso(.895)",
+          "away:V.Husso(.880)",
+          "away:V.Husso(.903)"
+        ],
+        "odds_snapshot": {
+          "ANA Anaheim_ml": "+114",
+          "ANA Anaheim_ou": "6.5o",
+          "EDM Edmonton_ml": "-135",
+          "EDM Edmonton_ou": "6.5u (1.5)"
+        },
+        "final_scores": {
+          "ANA Anaheim": "2",
+          "EDM Edmonton": "3"
+        }
+      },
+      {
+        "date": "2026-12-20",
+        "matchup": "SEA @ COL",
+        "bet_type": "tie",
+        "win_loss": "WIN",
+        "injury_count": 3,
+        "starter_count": 46,
+        "recent_goalies": [
+          "away:J.Daccord(.875)",
+          "away:P.Grubauer(.892)",
+          "away:P.Grubauer(.941)",
+          "away:P.Grubauer(.909)"
+        ],
+        "odds_snapshot": {
+          "SEA Seattle_ml": "+310",
+          "SEA Seattle_ou": "6.5o (2.5)",
+          "COL Colorado_ml": "-395",
+          "COL Colorado_ou": "6.5u"
+        },
+        "final_scores": {
+          "SEA Seattle": "4",
+          "COL Colorado": "5"
+        }
+      },
+      {
+        "date": "2026-12-21",
+        "matchup": "CLB @ PHI",
+        "bet_type": "tie",
+        "win_loss": "WIN",
+        "injury_count": 4,
+        "starter_count": 46,
+        "recent_goalies": [
+          "away:J.Greaves(.865)",
+          "away:C.Talbot(.885)",
+          "away:J.Greaves(.692)",
+          "away:C.Talbot(.750)"
+        ],
+        "odds_snapshot": {
+          "CLB Columbus_ml": "-115",
+          "CLB Columbus_ou": "5.5o (1.5)",
+          "PHI Philadelphia_ml": "-105",
+          "PHI Philadelphia_ou": "5.5u"
+        },
+        "final_scores": {
+          "CLB Columbus": "4",
+          "PHI Philadelphia": "3"
+        }
+      },
+      {
+        "date": "2026-12-21",
+        "matchup": "STL @ FLA",
+        "bet_type": "tie",
+        "win_loss": "LOSS",
+        "injury_count": 3,
+        "starter_count": 44,
+        "recent_goalies": [
+          "away:J.Hofer(.933)",
+          "away:J.Hofer(.903)",
+          "away:J.Hofer(.970)",
+          "away:J.Binnington(.774)"
+        ],
+        "odds_snapshot": {
+          "STL St. Louis_ml": "+185",
+          "STL St. Louis_ou": "6.5o (5.5)",
+          "FLA Florida_ml": "-225",
+          "FLA Florida_ou": "6.5u"
+        },
+        "final_scores": {
+          "STL St. Louis": "7",
+          "FLA Florida": "5"
+        }
+      },
+      {
+        "date": "2026-12-21",
+        "matchup": "CAR @ VEG",
+        "bet_type": "tie",
+        "win_loss": "LOSS",
+        "injury_count": 3,
+        "starter_count": 46,
+        "recent_goalies": [
+          "away:P.Kochetkov(.914)",
+          "away:B.Bussi(.964)",
+          "away:P.Kochetkov(.882)",
+          "away:P.Kochetkov(.938)"
+        ],
+        "odds_snapshot": {
+          "CAR Carolina_ml": "-162",
+          "CAR Carolina_ou": "6.5o",
+          "VEG Vegas_ml": "+136",
+          "VEG Vegas_ou": "6.5u (1.5)"
+        },
+        "final_scores": {
+          "CAR Carolina": "1",
+          "VEG Vegas": "4"
+        }
+      },
+      {
+        "date": "2026-12-22",
+        "matchup": "TOR @ DET",
+        "bet_type": "tie",
+        "win_loss": "LOSS",
+        "injury_count": 10,
+        "starter_count": 46,
+        "recent_goalies": [
+          "away:S.Bobrovsky(.912)",
+          "away:A.Stolarz(.871)",
+          "away:A.Stolarz(.905)",
+          "away:A.Stolarz(.932)"
+        ],
+        "odds_snapshot": {
+          "TOR Toronto_ml": "+142",
+          "TOR Toronto_ou": "5.5o (3.5)",
+          "DET Detroit_ml": "-170",
+          "DET Detroit_ou": "5.5u"
+        },
+        "final_scores": {
+          "TOR Toronto": "3",
+          "DET Detroit": "6"
+        }
+      },
+      {
+        "date": "2026-12-22",
+        "matchup": "BUF @ PIT",
+        "bet_type": "tie",
+        "win_loss": "LOSS",
+        "injury_count": 9,
+        "starter_count": 46,
+        "recent_goalies": [
+          "away:U.Luukkonen(.929)",
+          "away:C.Ellis(.885)",
+          "away:U.Luukkonen(.903)",
+          "away:C.Ellis(.857)"
+        ],
+        "odds_snapshot": {
+          "BUF Buffalo_ml": "-118",
+          "BUF Buffalo_ou": "6.5o (0.5)",
+          "PIT Pittsburgh_ml": "-102",
+          "PIT Pittsburgh_ou": "6.5u"
+        },
+        "final_scores": {
+          "BUF Buffalo": "4",
+          "PIT Pittsburgh": "3"
+        }
+      },
+      {
+        "date": "2026-12-22",
+        "matchup": "BOS @ NYI",
+        "bet_type": "tie",
+        "win_loss": "LOSS",
+        "injury_count": 12,
+        "starter_count": 45,
+        "recent_goalies": [
+          "away:J.Swayman(.897)",
+          "away:M.DiPietro(.895)",
+          "away:J.Swayman(.643)",
+          "away:M.DiPietro(1.00)"
+        ],
+        "odds_snapshot": {
+          "BOS Boston_ml": "-118",
+          "BOS Boston_ou": "6.5o (0.5)",
+          "NYI NY Islanders_ml": "-102",
+          "NYI NY Islanders_ou": "6.5u"
+        },
+        "final_scores": {
+          "BOS Boston": "2",
+          "NYI NY Islanders": "5"
+        }
+      }
+    ]
+  },
+  "rolling_30d": {
+    "window_days": 30,
+    "window_start": "2026-12-03",
+    "window_end": "2027-01-01",
+    "recent": {
+      "date_range": {
+        "start": "2026-12-15",
+        "end": "2027-01-01"
+      },
+      "total_rows": 85,
+      "tie": {
+        "total": 58,
+        "wins": 20,
+        "losses": 35,
+        "pushes": 0,
+        "pending": 3,
+        "decided": 55,
+        "hit_rate": 0.3636,
+        "assumed_decimal_odds": 4.0,
+        "breakeven_hit_rate": 0.25,
+        "edge_vs_breakeven": 0.1136,
+        "estimated_net_units": 25.0,
+        "estimated_roi_pct": 45.45
+      },
+      "tie_tiers": {
+        "combo": {
+          "total": 49,
+          "wins": 18,
+          "losses": 29,
+          "pushes": 0,
+          "pending": 2,
+          "decided": 47,
+          "hit_rate": 0.383,
+          "assumed_decimal_odds": 4.0,
+          "breakeven_hit_rate": 0.25,
+          "edge_vs_breakeven": 0.133,
+          "estimated_net_units": 25.0,
+          "estimated_roi_pct": 53.19
+        },
+        "combo+single": {
+          "total": 9,
+          "wins": 2,
+          "losses": 6,
+          "pushes": 0,
+          "pending": 1,
+          "decided": 8,
+          "hit_rate": 0.25,
+          "assumed_decimal_odds": 4.0,
+          "breakeven_hit_rate": 0.25,
+          "edge_vs_breakeven": 0.0,
+          "estimated_net_units": 0.0,
+          "estimated_roi_pct": 0.0
+        }
+      },
+      "over": {
+        "total": 27,
+        "wins": 15,
+        "losses": 11,
+        "pushes": 0,
+        "pending": 1,
+        "decided": 26,
+        "hit_rate": 0.5769,
+        "assumed_decimal_odds": 1.9091,
+        "breakeven_hit_rate": 0.5238,
+        "edge_vs_breakeven": 0.0531,
+        "estimated_net_units": 2.64,
+        "estimated_roi_pct": 10.15
+      }
+    },
+    "prior": null
+  }
+}

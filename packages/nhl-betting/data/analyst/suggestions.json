@@ -38,6 +38,11 @@
           "source": "weekly",
           "date": "2027-01-01",
           "confidence": "medium"
+        },
+        {
+          "source": "monthly",
+          "date": "2027-01-01",
+          "confidence": "medium"
         }
       ],
       "created": "2027-01-01",
@@ -83,6 +88,430 @@
       "endorsements": [
         {
           "source": "weekly",
+          "date": "2027-01-01",
+          "confidence": "medium"
+        },
+        {
+          "source": "monthly",
+          "date": "2027-01-01",
+          "confidence": "low"
+        }
+      ],
+      "created": "2027-01-01",
+      "status": "open",
+      "resolution": {
+        "by": "",
+        "date": "",
+        "note": ""
+      }
+    },
+    {
+      "key": "alt-model-recency-rr-ties",
+      "kind": "alt_model",
+      "title": "Alternative Model: Recency-Anchored Round-Robin Tie Engine (tot_ties >= 8 & recent_ties >= 6)",
+      "rationale": "Requiring at least 6 of the qualifying ties to come from the teams' recent 10-game home and away windows (H+A >= 6) trims multi-season H2H-stale legs, reducing Round-Robin 2+3-leg capital staked by 35.9% (127u vs 198u) while raising RR ROI from 158.59% to 202.36% (+257u net).",
+      "evidence": {
+        "sample_size": 42,
+        "metric": "2+3-Leg Round-Robin ROI & Capital Efficiency",
+        "effect": "RR ROI +202.36% (+257u on 127u staked) vs Champion +158.59% (+314u on 198u staked); straight ties 35.71% (15-27)"
+      },
+      "proposal": {
+        "summary": "Run min_tot_ties=8, min_recent_ties=6 as a parallel shadow Round-Robin portfolio to evaluate capital-adjusted ROI and drawdown reduction over a 50+ game sample.",
+        "steps": [
+          "Register alt-model-recency-rr-ties in the challenger backtest harness.",
+          "Log shadow daily Round-Robin P&L alongside the Champion portfolio.",
+          "Compare Sharpe/drawdown and total net units once decided sample >= 50."
+        ],
+        "files": [
+          "nhl_betting/challengers.py",
+          "nhl_betting/backtest.py"
+        ],
+        "acceptance_criteria": [
+          "Shadow tracker outputs daily staked, net units, max drawdown, and RR ROI for min_tot_ties=8, min_recent_ties=6.",
+          "Backtest matches run_challenger_rule baseline."
+        ]
+      },
+      "tags": {
+        "confidence": "medium",
+        "impact": "medium",
+        "effort": "low"
+      },
+      "alt_model": {
+        "name": "Recency-Anchored Round-Robin Tie Engine",
+        "hypothesis": "Filtering tie slates to active recent parity (H+A >= 6) concentrates Round-Robin capital on higher-efficiency legs and reduces dead-weight combo exposure.",
+        "rule": {
+          "min_tot_ties": 8,
+          "min_recent_ties": 6,
+          "division_only": false
+        },
+        "backtest": {
+          "filters": {
+            "min_tot_ties": 8,
+            "min_recent_ties": 6,
+            "min_tot_overs": null,
+            "min_recent_overs": null,
+            "division_only": false
+          },
+          "tie": {
+            "champion": {
+              "total": 58,
+              "wins": 20,
+              "losses": 35,
+              "pushes": 0,
+              "pending": 3,
+              "decided": 55,
+              "hit_rate": 0.3636,
+              "assumed_decimal_odds": 4.0,
+              "breakeven_hit_rate": 0.25,
+              "edge_vs_breakeven": 0.1136,
+              "estimated_net_units": 25.0,
+              "estimated_roi_pct": 45.45
+            },
+            "challenger": {
+              "total": 44,
+              "wins": 15,
+              "losses": 27,
+              "pushes": 0,
+              "pending": 2,
+              "decided": 42,
+              "hit_rate": 0.3571,
+              "assumed_decimal_odds": 4.0,
+              "breakeven_hit_rate": 0.25,
+              "edge_vs_breakeven": 0.1071,
+              "estimated_net_units": 18.0,
+              "estimated_roi_pct": 42.86
+            },
+            "champion_rr_2_3": {
+              "total_staked_units": 198.0,
+              "total_return_units": 512.0,
+              "net_profit_units": 314.0,
+              "roi_pct": 158.59
+            },
+            "challenger_rr_2_3": {
+              "total_staked_units": 127.0,
+              "total_return_units": 384.0,
+              "net_profit_units": 257.0,
+              "roi_pct": 202.36
+            }
+          },
+          "over": {
+            "champion": {
+              "total": 27,
+              "wins": 15,
+              "losses": 11,
+              "pushes": 0,
+              "pending": 1,
+              "decided": 26,
+              "hit_rate": 0.5769,
+              "assumed_decimal_odds": 1.9091,
+              "breakeven_hit_rate": 0.5238,
+              "edge_vs_breakeven": 0.0531,
+              "estimated_net_units": 2.64,
+              "estimated_roi_pct": 10.15
+            },
+            "challenger": {
+              "total": 27,
+              "wins": 15,
+              "losses": 11,
+              "pushes": 0,
+              "pending": 1,
+              "decided": 26,
+              "hit_rate": 0.5769,
+              "assumed_decimal_odds": 1.9091,
+              "breakeven_hit_rate": 0.5238,
+              "edge_vs_breakeven": 0.0531,
+              "estimated_net_units": 2.64,
+              "estimated_roi_pct": 10.15
+            }
+          }
+        }
+      },
+      "id": "sug-2027-01-01-monthly-01",
+      "endorsements": [
+        {
+          "source": "monthly",
+          "date": "2027-01-01",
+          "confidence": "medium"
+        }
+      ],
+      "created": "2027-01-01",
+      "status": "open",
+      "resolution": {
+        "by": "",
+        "date": "",
+        "note": ""
+      }
+    },
+    {
+      "key": "alt-model-high-threshold-dual",
+      "kind": "alt_model",
+      "title": "Alternative Model: Dual High-Threshold Straight & Selective Over Filter (tot_ties >= 9, tot_overs >= 19)",
+      "rationale": "Raising both thresholds simultaneously improves single-bet hit rates on Ties (38.89%, +55.56% ROI vs 36.36% / +45.45%) and Overs (70.59%, +34.76% ROI vs 57.69% / +10.15%), though it reduces Round-Robin 2+3-leg net profit (+136u vs +314u) due to fewer combo legs per slate.",
+      "evidence": {
+        "sample_size": 53,
+        "metric": "Single-Bet Hit Rate & ROI across Ties (n=36) and Overs (n=17)",
+        "effect": "Ties 38.89% (+55.56% ROI), Overs 70.59% (+34.76% ROI); RR 2+3-leg +136u (130.77% ROI)"
+      },
+      "proposal": {
+        "summary": "Track min_tot_ties=9, min_tot_overs=19 as a straight-wager shadow model and compare flat-staking efficiency against Champion.",
+        "steps": [
+          "Add alt-model-high-threshold-dual to shadow tracking without altering Champion RR combo generation.",
+          "Track straight tie ROI separately from RR combo ROI to measure combo-starvation trade-offs.",
+          "Re-evaluate once both tie and over legs reach n >= 50."
+        ],
+        "files": [
+          "nhl_betting/challengers.py",
+          "nhl_betting/backtest.py"
+        ],
+        "acceptance_criteria": [
+          "Shadow report displays both straight-bet ROI and RR combo impact side-by-side against Champion."
+        ]
+      },
+      "tags": {
+        "confidence": "low",
+        "impact": "medium",
+        "effort": "low"
+      },
+      "alt_model": {
+        "name": "Dual High-Threshold Straight Specialist",
+        "hypothesis": "Tightening both tot_ties >= 9 and tot_overs >= 19 maximizes straight-bet ROI at the expense of Round-Robin combo volume, making it suited for straight-only bankrolls.",
+        "rule": {
+          "min_tot_ties": 9,
+          "min_tot_overs": 19,
+          "division_only": false
+        },
+        "backtest": {
+          "filters": {
+            "min_tot_ties": 9,
+            "min_recent_ties": null,
+            "min_tot_overs": 19,
+            "min_recent_overs": null,
+            "division_only": false
+          },
+          "tie": {
+            "champion": {
+              "total": 58,
+              "wins": 20,
+              "losses": 35,
+              "pushes": 0,
+              "pending": 3,
+              "decided": 55,
+              "hit_rate": 0.3636,
+              "assumed_decimal_odds": 4.0,
+              "breakeven_hit_rate": 0.25,
+              "edge_vs_breakeven": 0.1136,
+              "estimated_net_units": 25.0,
+              "estimated_roi_pct": 45.45
+            },
+            "challenger": {
+              "total": 38,
+              "wins": 14,
+              "losses": 22,
+              "pushes": 0,
+              "pending": 2,
+              "decided": 36,
+              "hit_rate": 0.3889,
+              "assumed_decimal_odds": 4.0,
+              "breakeven_hit_rate": 0.25,
+              "edge_vs_breakeven": 0.1389,
+              "estimated_net_units": 20.0,
+              "estimated_roi_pct": 55.56
+            },
+            "champion_rr_2_3": {
+              "total_staked_units": 198.0,
+              "total_return_units": 512.0,
+              "net_profit_units": 314.0,
+              "roi_pct": 158.59
+            },
+            "challenger_rr_2_3": {
+              "total_staked_units": 104.0,
+              "total_return_units": 240.0,
+              "net_profit_units": 136.0,
+              "roi_pct": 130.77
+            }
+          },
+          "over": {
+            "champion": {
+              "total": 27,
+              "wins": 15,
+              "losses": 11,
+              "pushes": 0,
+              "pending": 1,
+              "decided": 26,
+              "hit_rate": 0.5769,
+              "assumed_decimal_odds": 1.9091,
+              "breakeven_hit_rate": 0.5238,
+              "edge_vs_breakeven": 0.0531,
+              "estimated_net_units": 2.64,
+              "estimated_roi_pct": 10.15
+            },
+            "challenger": {
+              "total": 18,
+              "wins": 12,
+              "losses": 5,
+              "pushes": 0,
+              "pending": 1,
+              "decided": 17,
+              "hit_rate": 0.7059,
+              "assumed_decimal_odds": 1.9091,
+              "breakeven_hit_rate": 0.5238,
+              "edge_vs_breakeven": 0.1821,
+              "estimated_net_units": 5.91,
+              "estimated_roi_pct": 34.76
+            }
+          }
+        }
+      },
+      "id": "sug-2027-01-01-monthly-02",
+      "endorsements": [
+        {
+          "source": "monthly",
+          "date": "2027-01-01",
+          "confidence": "low"
+        }
+      ],
+      "created": "2027-01-01",
+      "status": "open",
+      "resolution": {
+        "by": "",
+        "date": "",
+        "note": ""
+      }
+    },
+    {
+      "key": "alt-model-inter-conference-tie-specialist",
+      "kind": "alt_model",
+      "title": "Alternative Model: Inter-Conference Tie Specialist",
+      "rationale": "Inter-conference tie bets hit 55.00% (11-9, +24.0u, +120.0% ROI, z=+3.10 vs 25% breakeven) and accounted for 96% of all flat tie profits, whereas intra-conference ties (division + conference combined) hit just 25.71% (9-26, +1.0u, +2.86% ROI).",
+      "evidence": {
+        "sample_size": 55,
+        "metric": "Inter-Conference vs Intra-Conference Tie Hit Rate & ROI",
+        "effect": "Inter-conference 55.00% (+120.0% ROI, n=20) vs Intra-conference 25.71% (+2.86% ROI, n=35)"
+      },
+      "proposal": {
+        "summary": "Add an inter_conference_only boolean filter to run_challenger_rule and backtest an Inter-Conference Tie Specialist model.",
+        "steps": [
+          "Add `inter_conference_only: bool = False` (or `matchup_scope: str = 'all'|'division'|'conference'|'inter_conference'`) to `run_challenger_rule` using the existing division/conference mapping from `get_division_breakdown`.",
+          "Backtest `tot_ties >= 8` restricted to `inter_conference` across both straight bets and Round-Robin slates.",
+          "Monitor inter-conference sample until n >= 50 decided bets."
+        ],
+        "files": [
+          "nhl_betting/challengers.py",
+          "nhl_betting/tools.py"
+        ],
+        "acceptance_criteria": [
+          "run_challenger_rule supports filtering by inter-conference matchups.",
+          "Shadow backtest reports both straight and Round-Robin ROI for inter-conference ties."
+        ]
+      },
+      "tags": {
+        "confidence": "medium",
+        "impact": "high",
+        "effort": "medium"
+      },
+      "alt_model": {
+        "name": "Inter-Conference Tie Specialist",
+        "hypothesis": "Cross-conference matchups have lower tactical familiarity and higher late-game parity than intra-conference games, yielding a dramatically higher regulation tie rate.",
+        "rule": {}
+      },
+      "id": "sug-2027-01-01-monthly-03",
+      "endorsements": [
+        {
+          "source": "monthly",
+          "date": "2027-01-01",
+          "confidence": "medium"
+        }
+      ],
+      "created": "2027-01-01",
+      "status": "open",
+      "resolution": {
+        "by": "",
+        "date": "",
+        "note": ""
+      }
+    },
+    {
+      "key": "freeze-pregame-context-and-margin-fields",
+      "kind": "data",
+      "title": "Freeze Pregame Context Snapshots & Log Boxscore Goalie / Auditable Margin Fields",
+      "rationale": "Inspection of 2026-12-20..22 contexts revealed post-hoc injury leakage (e.g., Dec 25-30 injuries appearing in Dec 20 games) and confusion between prior 5-game goalie logs and actual starters. Additionally, computable margin fields (tie_goal_margin, ou_goal_margin) are needed so agents stop fabricating minute-by-minute tie times.",
+      "evidence": {
+        "sample_size": 50,
+        "metric": "Context Data Integrity & Margin Metric Coverage",
+        "effect": "Eliminates post-hoc injury leakage across Dec 20-22 contexts and provides auditable 1-goal / EN / blowout margin buckets"
+      },
+      "proposal": {
+        "summary": "Snapshot matchup context strictly pregame (or filter injuries by date <= game_date), parse actual boxscore starting goalies postgame, and compute auditable tie_goal_margin and ou_goal_margin fields.",
+        "steps": [
+          "In the matchup scraper, filter or timestamp `injuries` so injuries dated after `game_date` are excluded or flagged as post-game.",
+          "Add `actual_goalies` (postgame boxscore starter + SV%) distinct from `recent_goalies` (pregame last-5 form).",
+          "Compute and store `tie_goal_margin` (`abs(away_score - home_score)` and bucket: `OT_WIN`, `REG_1G_LOSS`, `EN_2G_LOSS`, `BLOWOUT_3G_PLUS`) and `ou_goal_margin` (`total_goals - closing_ou_line`)."
+        ],
+        "files": [
+          "nhl_betting/scraper.py",
+          "nhl_betting/context_store.py",
+          "nhl_betting/tools.py"
+        ],
+        "acceptance_criteria": [
+          "No injury with date > game_date appears in active pregame injuries for settled games.",
+          "inspect_game_context exposes `actual_goalies`, `tie_goal_margin`, and `ou_goal_margin`."
+        ]
+      },
+      "tags": {
+        "confidence": "high",
+        "impact": "high",
+        "effort": "medium"
+      },
+      "id": "sug-2027-01-01-monthly-04",
+      "endorsements": [
+        {
+          "source": "monthly",
+          "date": "2027-01-01",
+          "confidence": "high"
+        }
+      ],
+      "created": "2027-01-01",
+      "status": "open",
+      "resolution": {
+        "by": "",
+        "date": "",
+        "note": ""
+      }
+    },
+    {
+      "key": "weekly-audit-guardrails",
+      "kind": "process",
+      "title": "Enforce Weekly Agent Analytical Guardrails (No Fabricated Timestamps, Strict n >= 50 Gate)",
+      "rationale": "Weekly reports across Dec 24, Dec 25, and Jan 1 repeatedly recommended premature rule changes on n=8..17 samples, misread recent_goalies as current-game performance, and (on Jan 1) fabricated 18.4-minute time-spent-tied metrics not present in any tool.",
+      "evidence": {
+        "sample_size": 3,
+        "metric": "Weekly Report Audit Accuracy (3 audited weekly reports)",
+        "effect": "6 unsupported/untestable/overstated claims flagged across 3 weekly reports"
+      },
+      "proposal": {
+        "summary": "Update the weekly analyst prompt to prohibit unverified play-by-play claims, clarify recent_goalies semantics, and forbid production rule promotion recommendations when n < 50.",
+        "steps": [
+          "Add explicit prompt instruction: 'Never cite minute-by-minute or time-spent-tied statistics unless returned verbatim by a tool; use final_scores and odds_snapshot margins.'",
+          "Clarify tool schema note: `recent_goalies` lists prior starts before the bet game, and `injuries` may reflect scrape-date updates unless filtered.",
+          "Enforce a hard check: if `decided < 50` in any slice or challenger, label recommendations as 'Watch Item Only', never 'Enforce/Blacklist in Production'."
+        ],
+        "files": [
+          "nhl_betting/prompts/weekly_analyst.txt"
+        ],
+        "acceptance_criteria": [
+          "Weekly reports cite only tool-verified margin metrics.",
+          "Zero production-override recommendations appear for slices with n < 50."
+        ]
+      },
+      "tags": {
+        "confidence": "medium",
+        "impact": "medium",
+        "effort": "low"
+      },
+      "id": "sug-2027-01-01-monthly-05",
+      "endorsements": [
+        {
+          "source": "monthly",
           "date": "2027-01-01",
           "confidence": "medium"
         }
