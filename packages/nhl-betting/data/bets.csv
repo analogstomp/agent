@@ -80,7 +80,21 @@ date,home_team,away_team,home_last_ten,away_last_ten,h2h_last_ten,bet_type,line,
 2026-12-31,VEG,STL,5,2,3,tie,,LOSS,combo,https://www.covers.com/sport/hockey/nhl/matchup/382922,FINAL | 6.5u (0.5)
 2026-12-31,VEG,STL,7,6,5,over,o6.5,LOSS,over,https://www.covers.com/sport/hockey/nhl/matchup/382922,FINAL | 6.5u (0.5) | 6g vs o6.5
 2026-12-31,UTAH,COL,3,5,2,tie,,LOSS,combo,https://www.covers.com/sport/hockey/nhl/matchup/382923,FINAL | 6.5u (3.5)
-2027-01-01,NAS,FLA,4,5,2,tie,,PENDING,combo+single,https://www.covers.com/sport/hockey/nhl/matchup/382926,
-2027-01-01,CHI,BOS,8,6,7,over,o6.5,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382927,
-2027-01-01,SJ,PHI,3,2,4,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382929,
-2027-01-01,PIT,MIN,3,3,2,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382930,
+2027-01-01,NAS,FLA,4,5,2,tie,,WIN,combo+single,https://www.covers.com/sport/hockey/nhl/matchup/382926,FINAL | OT/SO | 6.5o (0.5)
+2027-01-01,CHI,BOS,8,6,7,over,o6.5,LOSS,over,https://www.covers.com/sport/hockey/nhl/matchup/382927,FINAL | 6.5u (1.5) | 5g vs o6.5
+2027-01-01,SJ,PHI,3,2,4,tie,,LOSS,combo,https://www.covers.com/sport/hockey/nhl/matchup/382929,FINAL | 6.5u (3.5)
+2027-01-01,PIT,MIN,3,3,2,tie,,LOSS,combo,https://www.covers.com/sport/hockey/nhl/matchup/382930,FINAL | 6.5o (0.5)
+2027-01-02,FLA,MON,6,6,4,tie,,PENDING,combo+single,https://www.covers.com/sport/hockey/nhl/matchup/382932,
+2027-01-02,FLA,MON,6,6,6,over,o5.5,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382932,
+2027-01-02,DET,EDM,1,3,5,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382931,
+2027-01-02,MIN,STL,6,6,6,over,o6.5,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382935,
+2027-01-02,CLB,BOS,5,1,2,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382937,
+2027-01-02,WAS,OTT,5,7,6,over,o6.5,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382938,
+2027-01-02,TB,BUF,3,5,2,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382936,
+2027-01-02,TB,BUF,5,7,7,over,o6.5,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382936,
+2027-01-02,SJ,TOR,2,3,4,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382933,
+2027-01-02,CAR,NAS,2,5,1,tie,,PENDING,combo,https://www.covers.com/sport/hockey/nhl/matchup/382939,
+2027-01-02,WIN,CAL,5,5,8,over,o6.5,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382934,
+2027-01-02,DAL,CHI,7,7,5,over,o6.5,PENDING,over,https://www.covers.com/sport/hockey/nhl/matchup/382940,
+2027-01-02,VEG,COL,5,4,4,tie,,PENDING,combo+single,https://www.covers.com/sport/hockey/nhl/matchup/382944,
+2027-01-02,SEA,NYI,5,4,3,tie,,PENDING,combo+single,https://www.covers.com/sport/hockey/nhl/matchup/382942,

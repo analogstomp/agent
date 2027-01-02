@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KOSTY COVERS — NHL Daily Report</title>
+  <style>
+    html, body {
+      width: 100%; max-width: 100%; margin: 0; padding: 0; overflow-x: hidden;
+      background: transparent !important; color: #111;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      display: flex; justify-content: center; padding: 16px 12px;
+      font-family: "Courier New", Courier, monospace;
+    }
+    img, svg, video { max-width: 100%; height: auto; }
+    .ticket {
+      display: grid; grid-template-columns: minmax(24px, 38px) minmax(0, 1fr) minmax(24px, 38px);
+      width: 100%; max-width: 440px; min-width: 0; margin: 0 auto;
+      background: #fcfcf9; box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+      border-top: 2px dashed #ccc; border-bottom: 2px dashed #ccc; overflow: hidden;
+    }
+    .side-strip {
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      min-width: 0; overflow: hidden; padding: 16px 0; user-select: none;
+      background: #000; border-right: 1px dashed #ddffff;
+    }
+    .side-strip.right { border-right: 0; border-left: 1px dashed #ddffff; }
+    .strip-item { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .brand-text, .brand-sub { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+    .brand-text {
+      font-family: Impact, "Arial Black", sans-serif; font-size: clamp(12px, 3.6vw, 16px);
+      letter-spacing: 1.5px; line-height: 1; text-transform: uppercase; color: #ddffff;
+    }
+    .brand-text .accent { color: #ddffff; font-style: italic; }
+    .brand-sub {
+      font: 700 8px Arial, Helvetica, sans-serif; letter-spacing: .8px;
+      text-transform: uppercase; color: #ddffff;
+    }
+    .dot-marker {
+      width: 14px; height: 14px; flex-shrink: 0; margin: 6px 0; transform: rotate(-45deg);
+      border-radius: 50% 50% 50% 15%; background: #ddffff;
+      box-shadow: inset 0 0 0 3px #000;
+    }
+    .ticket-body {
+      display: flex; flex-direction: column; align-items: center; width: 100%; min-width: 0;
+      padding: 24px 18px 28px; background: #fcfcf9;
+    }
+    .ticket-logo { width: clamp(96px, 28vw, 128px); height: auto; margin-bottom: 14px; }
+    .ticket-serial { margin-bottom: 4px; color: #222; font-size: 11px; letter-spacing: .5px; }
+    .ticket-title { margin-top: 2px; font-size: clamp(13px, 3.8vw, 15px); font-weight: 700; letter-spacing: 1px; text-align: center; }
+    .ticket-date { margin-top: 2px; font-size: clamp(11.5px, 3.3vw, 13px); font-weight: 700; letter-spacing: .5px; }
+    .divider {
+      width: 100%; margin: 12px 0; overflow: hidden; color: #222; font-size: 12px;
+      letter-spacing: 2px; text-align: center; white-space: nowrap;
+    }
+    .section-heading {
+      width: 100%; margin-bottom: 10px; padding-bottom: 3px; border-bottom: 1px solid #222;
+      font-size: 12.5px; font-weight: 700; letter-spacing: .5px; text-align: left; text-transform: uppercase;
+    }
+    .matchups { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+    .game-card { padding-bottom: 8px; border-bottom: 1px dotted #c5c5c0; font-size: 12px; line-height: 1.35; }
+    .game-card:last-child { padding-bottom: 0; border-bottom: 0; }
+    .game-matchup {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      gap: 4px 8px; font-size: 13px; font-weight: 700;
+    }
+    .game-tag { color: #444; font-size: 10.5px; font-weight: 400; text-transform: uppercase; }
+    .game-stats { margin-top: 2px; color: #222; }
+    .game-picks { display: flex; flex-direction: column; gap: 1px; margin-top: 3px; }
+    .pick { font-size: 12px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; }
+    .pick::before { content: "PICK: "; }
+    .summary { width: 100%; font-size: 12px; line-height: 1.5; text-align: center; }
+    .summary-title { margin-bottom: 6px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+    .summary-row {
+      display: flex; justify-content: space-between; gap: 8px; width: 100%; max-width: 260px;
+      margin: 0 auto; font-weight: 700;
+    }
+    .results { display: flex; flex-direction: column; gap: 6px; width: 100%; font-size: 12px; line-height: 1.35; }
+    .result-row {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+      padding-bottom: 5px; border-bottom: 1px dotted #c5c5c0;
+    }
+    .result-row:last-child { padding-bottom: 0; border-bottom: 0; }
+    .result-matchup { font-weight: 700; }
+    .result-pick { color: #222; }
+    .result-outcome { font-weight: 700; }
+    .result-empty { color: #444; font-size: 12px; text-align: center; }
+    .ticket-footer { margin-top: 14px; color: #444; font-size: 11px; letter-spacing: .8px; text-align: center; text-transform: uppercase; }
+    @media (max-width: 600px) {
+      body { padding: 8px 4px; }
+      .ticket { grid-template-columns: 24px minmax(0, 1fr) 24px; }
+      .ticket-body { padding: 16px 10px 20px; font-size: clamp(11px, 3.2vw, 12px); }
+      .game-card, .pick, .summary, .results, .result-empty { font-size: clamp(10.5px, 3.1vw, 12px); }
+      .divider { letter-spacing: 1px; }
+    }
+    @media print {
+      html, body { padding: 0; background: transparent !important; }
+      .ticket { max-width: 100%; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <article class="ticket">
+    <aside class="side-strip left" aria-hidden="true">
+      <div class="strip-item"><div class="brand-sub">Daily Hockey Analytics</div><div class="dot-marker"></div><div class="brand-text">KOSTY <span class="accent">COVERS!</span></div></div>
+      <div class="strip-item"><div class="dot-marker"></div><div class="brand-text">KOSTY <span class="accent">COVERS!</span></div></div>
+      <div class="strip-item"><div class="dot-marker"></div><div class="brand-text">KOSTY <span class="accent">COVERS!</span></div></div>
+      <div class="strip-item"><div class="dot-marker"></div><div class="brand-text">KOSTY <span class="accent">COVERS!</span></div></div>
+    </aside>
+    <main class="ticket-body">
+      <svg class="ticket-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Kosty Covers logo">
+        <path fill="#000000" fill-rule="evenodd" d="m200 354c-85.16 0-154-68.84-154-154 0-85.16 68.84-154 154-154 85.16 0 154 68.84 154 154 0 85.16-68.84 154-154 154z"/>
+        <path fill="#ddffff" fill-rule="evenodd" d="m199.23 344.2c-80.17 0-144.98-64.8-144.98-144.97 0-80.17 64.81-144.98 144.98-144.98 80.17 0 144.97 64.81 144.97 144.98 0 80.17-64.8 144.97-144.97 144.97z"/>
+        <path fill="#000000" fill-rule="evenodd" d="m199.74 328.72c-71.32 0-128.98-57.65-128.98-128.98 0-71.32 57.66-128.98 128.98-128.98 71.33 0 128.98 57.66 128.98 128.98 0 71.33-57.65 128.98-128.98 128.98z"/>
+        <path fill="#ffffff" d="m181.6 264.8h-42.5l13.9-140.1-10.9-0.1 3.1-31.9h54.1l-9.7 97.1 25.8-43.5 43.1-0.1-26.2 43.2 21.9-0.1-11.9 118.7h-43.1l8.7-86.2h-22.1z"/>
+        <path fill="#000000" fill-rule="evenodd" d="m256.95 185.97v60.06h-116.95v-60.06z"/>
+        <path fill="#ddffff" fill-rule="evenodd" d="m146.46 193.72l41.98 0.06-3.76 43.11h-42.68"/>
+        <path fill="#ddffff" fill-rule="evenodd" d="m211.75 192.72l41.98 0.06-3.75 43.11h-42.69"/>
+      </svg>
+      <div class="ticket-serial">02-0127-001100-NHL-00</div>
+      <div class="ticket-title">*NHL DAILY REPORT*</div>
+      <div class="ticket-date">DATE: 2027-01-02</div>
+      <div class="divider">********************************</div>
+      <div class="section-heading">Today's Matchups</div>
+      <section class="matchups"><div class="game-card"><div class="game-matchup"><span>MON vs FLA</span><span class="game-tag">Division game</span></div><div class="game-stats">Ties: 16 (H:6, A:6, H2H:4)<br />Overs: 18 (H:6, A:6, H2H:6)</div><div class="game-picks"><div class="pick">Bet Combo Tie</div><div class="pick">Bet Single Tie</div><div class="pick">Bet Over</div></div></div><div class="game-card"><div class="game-matchup"><span>EDM vs DET</span></div><div class="game-stats">Ties: 9 (H:1, A:3, H2H:5)<br />Overs: 15 (H:6, A:3, H2H:6)</div><div class="game-picks"><div class="pick">Bet Combo Tie</div></div></div><div class="game-card"><div class="game-matchup"><span>STL vs MIN</span><span class="game-tag">Division game</span></div><div class="game-stats">Ties: 7 (H:3, A:2, H2H:2)<br />Overs: 18 (H:6, A:6, H2H:6)</div><div class="game-picks"><div class="pick">Bet Over</div></div></div><div class="game-card"><div class="game-matchup"><span>BOS vs CLB</span><span class="game-tag">Conference game</span></div><div class="game-stats">Ties: 8 (H:5, A:1, H2H:2)<br />Overs: 17 (H:9, A:5, H2H:3)</div><div class="game-picks"><div class="pick">Bet Combo Tie</div></div></div><div class="game-card"><div class="game-matchup"><span>OTT vs WAS</span><span class="game-tag">Conference game</span></div><div class="game-stats">Ties: 7 (H:0, A:2, H2H:5)<br />Overs: 18 (H:5, A:7, H2H:6)</div><div class="game-picks"><div class="pick">Bet Over</div></div></div><div class="game-card"><div class="game-matchup"><span>BUF vs TB</span><span class="game-tag">Division game</span></div><div class="game-stats">Ties: 10 (H:3, A:5, H2H:2)<br />Overs: 19 (H:5, A:7, H2H:7)</div><div class="game-picks"><div class="pick">Bet Combo Tie</div><div class="pick">Bet Over</div></div></div><div class="game-card"><div class="game-matchup"><span>TOR vs SJ</span></div><div class="game-stats">Ties: 9 (H:2, A:3, H2H:4)<br />Overs: 13 (H:6, A:4, H2H:3)</div><div class="game-picks"><div class="pick">Bet Combo Tie</div></div></div><div class="game-card"><div class="game-matchup"><span>NAS vs CAR</span></div><div class="game-stats">Ties: 8 (H:2, A:5, H2H:1)<br />Overs: 15 (H:6, A:3, H2H:6)</div><div class="game-picks"><div class="pick">Bet Combo Tie</div></div></div><div class="game-card"><div class="game-matchup"><span>CAL vs WIN</span><span class="game-tag">Conference game</span></div><div class="game-stats">Ties: 5 (H:2, A:2, H2H:1)<br />Overs: 18 (H:5, A:5, H2H:8)</div><div class="game-picks"><div class="pick">Bet Over</div></div></div><div class="game-card"><div class="game-matchup"><span>CHI vs DAL</span><span class="game-tag">Division game</span></div><div class="game-stats">Ties: 3 (H:1, A:0, H2H:2)<br />Overs: 19 (H:7, A:7, H2H:5)</div><div class="game-picks"><div class="pick">Bet Over</div></div></div><div class="game-card"><div class="game-matchup"><span>NJ vs LA</span></div><div class="game-stats">Ties: 3 (H:2, A:0, H2H:1)<br />Overs: 10 (H:4, A:3, H2H:3)</div></div><div class="game-card"><div class="game-matchup"><span>COL vs VEG</span><span class="game-tag">Conference game</span></div><div class="game-stats">Ties: 13 (H:5, A:4, H2H:4)<br />Overs: 15 (H:6, A:6, H2H:3)</div><div class="game-picks"><div class="pick">Bet Combo Tie</div><div class="pick">Bet Single Tie</div></div></div><div class="game-card"><div class="game-matchup"><span>NYI vs SEA</span></div><div class="game-stats">Ties: 12 (H:5, A:4, H2H:3)<br />Overs: 15 (H:7, A:5, H2H:3)</div><div class="game-picks"><div class="pick">Bet Combo Tie</div><div class="pick">Bet Single Tie</div></div></div><div class="game-card"><div class="game-matchup"><span>VAN vs UTAH</span><span class="game-tag">Conference game</span></div><div class="game-stats">Ties: 4 (H:3, A:0, H2H:1)<br />Overs: 5 (H:2, A:1, H2H:2)</div></div></section>
+      <div class="divider">********************************</div>
+      <section class="summary">
+        <div class="summary-title">Ticket Summary</div>
+        <div class="summary-row"><span>Total Tie Combo Games:</span><span>8</span></div>
+        <div class="summary-row"><span>Total Tie Single Games:</span><span>3</span></div>
+        <div class="summary-row"><span>Total Over Games:</span><span>6</span></div>
+      </section>
+      <div class="divider">********************************</div>
+      <div class="section-heading">Yesterday's Picks</div>
+      <section class="results"><div class="result-row"><span><span class="result-matchup">FLA @ NAS</span> <span class="result-pick">(TIE)</span></span><span class="result-outcome">W</span></div><div class="result-row"><span><span class="result-matchup">BOS @ CHI</span> <span class="result-pick">(o6.5)</span></span><span class="result-outcome">L</span></div><div class="result-row"><span><span class="result-matchup">PHI @ SJ</span> <span class="result-pick">(TIE)</span></span><span class="result-outcome">L</span></div><div class="result-row"><span><span class="result-matchup">MIN @ PIT</span> <span class="result-pick">(TIE)</span></span><span class="result-outcome">L</span></div></section>
+      <div class="divider">********************************</div>
+      <div class="ticket-footer">Kosty Covers • Play Responsibly</div>
+    </main>
+    <aside class="side-strip right" aria-hidden="true">
+      <div class="strip-item"><div class="brand-text">KOSTY <span class="accent">COVERS!</span></div><div class="dot-marker"></div></div>
+      <div class="strip-item"><div class="brand-text">KOSTY <span class="accent">COVERS!</span></div><div class="dot-marker"></div></div>
+      <div class="strip-item"><div class="brand-text">KOSTY <span class="accent">COVERS!</span></div><div class="dot-marker"></div></div>
+      <div class="strip-item"><div class="brand-text">KOSTY <span class="accent">COVERS!</span></div><div class="dot-marker"></div></div>
+    </aside>
+  </article>
+</body>
+</html>
